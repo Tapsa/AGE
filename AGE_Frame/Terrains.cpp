@@ -2,12 +2,12 @@
 #include "../AGE_Frame.h"
 #include "../Loaders.h"
 
-std::vector<std::function<wxString(genie::Terrain*)>> TerrainFilterFunctions;
+std::vector<std::function<std::string(genie::Terrain *)>> TerrainFilterFunctions;
 bool UseTerrainName;
 
-wxString AGE_Frame::GetTerrainName(int index, bool filter)
+std::string AGE_Frame::GetTerrainName(int index, bool filter) const
 {
-    wxString name;
+    std::string name;
     if (filter)
     {
         for (auto &f : TerrainFilterFunctions)
@@ -15,14 +15,16 @@ wxString AGE_Frame::GetTerrainName(int index, bool filter)
             name += f(&dataset->TerrainBlock.Terrains[index]) + ", ";
         }
     }
+
     if (UseTerrainName)
     {
-        wxString DynamicName = TranslatedText(dataset->TerrainBlock.Terrains[index].StringID, 64);
+        std::string DynamicName = GetLocalizedString(dataset->TerrainBlock.Terrains[index].StringID, 64);
         if (!DynamicName.empty())
         {
             return name + DynamicName;
         }
     }
+
     if (!dataset->TerrainBlock.Terrains[index].Name.empty())
     {
         return name + dataset->TerrainBlock.Terrains[index].Name;
@@ -88,15 +90,17 @@ void AGE_Frame::PrepTerrainSearch()
         else if (label.compare("Colors") == 0)
             TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "H" + FormatInt(terrain_ptr->Colors[0])
-                + " M" + FormatInt(terrain_ptr->Colors[1])
-                + " L" + FormatInt(terrain_ptr->Colors[2]);
+            return std::format("H{} M{} L{}",
+                FormatInt(terrain_ptr->Colors[0]),
+                FormatInt(terrain_ptr->Colors[1]),
+                FormatInt(terrain_ptr->Colors[2]));
         });
         else if (label.compare("Cliff Colors") == 0)
             TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "LT" + FormatInt(terrain_ptr->CliffColors.first)
-                + " RT" + FormatInt(terrain_ptr->CliffColors.second);
+            return std::format("LT{} RT{}",
+                FormatInt(terrain_ptr->CliffColors.first),
+                FormatInt(terrain_ptr->CliffColors.second));
         });
         else if (label.compare("Passable Terrain") == 0)
             TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
@@ -126,8 +130,9 @@ void AGE_Frame::PrepTerrainSearch()
         else if (label.compare("Terrain Dimensions") == 0)
             TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "R" + FormatInt(terrain_ptr->TerrainDimensions.first)
-                + " C" + FormatInt(terrain_ptr->TerrainDimensions.second);
+            return std::format("R{} C{}",
+                FormatInt(terrain_ptr->TerrainDimensions.first),
+                FormatInt(terrain_ptr->TerrainDimensions.second));
         });
         else if (label.compare("Terrain Units Used") == 0)
             TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
@@ -192,14 +197,19 @@ void AGE_Frame::ListTerrainNumbers()
 void AGE_Frame::OnTerrainCountChange(wxFocusEvent &event)
 {
     event.Skip();
-    if(static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() != 0) return;
-    uint16_t UsedTerrains = lexical_cast<uint16_t>(static_cast<wxTextCtrl*>(event.GetEventObject())->GetValue());
+    if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() != 0)
+    {
+        return;
+    }
+    uint16_t UsedTerrains = wxAtoi(static_cast<wxTextCtrl *>(event.GetEventObject())->GetValue());
     // Resize terrain restrictions
-    for(size_t loop = 0; loop < dataset->TerrainRestrictions.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TerrainRestrictions.size(); ++loop)
     {
         dataset->TerrainRestrictions[loop].PassableBuildableDmgMultiplier.resize(UsedTerrains);
-        if(GenieVersion >= genie::GV_AoKA)
-        dataset->TerrainRestrictions[loop].TerrainPassGraphics.resize(UsedTerrains);
+        if (GenieVersion >= genie::GV_AoKA)
+        {
+            dataset->TerrainRestrictions[loop].TerrainPassGraphics.resize(UsedTerrains);
+        }
     }
 
     wxCommandEvent e;
@@ -211,7 +221,10 @@ void AGE_Frame::ListTerrains1(bool all)
     InitTerrains1(all);
     wxCommandEvent e;
     OnTerrainSelect(e);
-    if(all) OnTerrainRestrictionsTerrainSelect(e);
+    if (all)
+    {
+        OnTerrainRestrictionsTerrainSelect(e);
+    }
 }
 
 void AGE_Frame::ListTerrains2()
@@ -223,30 +236,31 @@ void AGE_Frame::ListTerrains2()
 
 void AGE_Frame::InitTerrains1(bool all)
 {
-    InitSearch(Terrains_Terrains_Search->GetValue().MakeLower(), Terrains_Terrains_Search_R->GetValue().MakeLower());
+    InitSearch(Terrains_Terrains_Search, Terrains_Terrains_Search_R);
     SearchAnd = Terrains_Terrains_UseAnd[0]->GetValue();
     ExcludeAnd = Terrains_Terrains_UseAnd[1]->GetValue();
     PrepTerrainSearch();
 
     Terrains_Terrains_ListV->Sweep();
-    if(all)
+    if (all)
     {
         terrain_names.Clear();
         terrain_names.Alloc(1 + dataset->TerrainBlock.Terrains.size());
         terrain_names.Add("-1 - None");
     }
 
-    for(size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetTerrainName(loop, true);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetTerrainName(loop, true));
+        if (SearchMatches(Name))
         {
             Terrains_Terrains_ListV->names.Add(Name);
             Terrains_Terrains_ListV->indexes.push_back(loop);
         }
+
         if (all)
         {
-            terrain_names.Add(FormatInt(loop) + " - " + GetTerrainName(loop));
+            terrain_names.Add(std::format("{} - {}", FormatInt(loop), GetTerrainName(loop)));
         }
     }
 
@@ -265,19 +279,21 @@ void AGE_Frame::InitTerrains1(bool all)
 
 void AGE_Frame::InitTerrains2()
 {
-    InitSearch(TerRestrict_Terrains_Search->GetValue().MakeLower(), TerRestrict_Terrains_Search_R->GetValue().MakeLower());
+    InitSearch(TerRestrict_Terrains_Search, TerRestrict_Terrains_Search_R);
 
     TerRestrict_Terrains_ListV->Sweep();
 
-    if (TerRestrictIDs.size())
-    for(size_t loop = 0; loop < dataset->TerrainRestrictions.front().PassableBuildableDmgMultiplier.size(); ++loop)
+    if (!TerRestrictIDs.empty())
     {
-        float val = dataset->TerrainRestrictions[TerRestrictIDs.front()].PassableBuildableDmgMultiplier[loop];
-        wxString Name = FormatInt(loop)+" - M"+FormatFloat(val)+" P"+(val > 0.f ? "1" : "0")+" B"+(val > 0.05f ? "1" : "0")+" - "+GetTerrainName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TerrainRestrictions.front().PassableBuildableDmgMultiplier.size(); ++loop)
         {
-            TerRestrict_Terrains_ListV->names.Add(Name);
-            TerRestrict_Terrains_ListV->indexes.push_back(loop);
+            float val = dataset->TerrainRestrictions[TerRestrictIDs.front()].PassableBuildableDmgMultiplier[loop];
+            std::string Name = std::format("{} - M{} P{} B{} - {}", FormatInt(loop), FormatFloat(val), (val > 0.f ? "1" : "0"), (val > 0.05f ? "1" : "0"), GetTerrainName(loop));
+            if (SearchMatches(Name))
+            {
+                TerRestrict_Terrains_ListV->names.Add(Name);
+                TerRestrict_Terrains_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TerRestrict_Terrains_ListV, &TerRestrictTerIDs);
@@ -573,20 +589,24 @@ void AGE_Frame::ListTerrainsBorders()
     if (GenieVersion == genie::GV_TCV || GenieVersion == genie::GV_CCV || GenieVersion == genie::GV_CCV2)
         return;
 
-    InitSearch(Terrains_Borders_Search->GetValue().MakeLower(), Terrains_Borders_Search_R->GetValue().MakeLower());
+    InitSearch(Terrains_Borders_Search, Terrains_Borders_Search_R);
 
     Terrains_Borders_ListV->Sweep();
 
-    if (TerrainIDs.size())
-    for(size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
+    if (!TerrainIDs.empty())
     {
-        wxString Name = FormatInt(loop) + " " + GetTerrainName(loop) + " - "
-        + FormatInt(dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders[loop]) + " "
-        + GetTerrainBorderName(dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
         {
-            Terrains_Borders_ListV->names.Add(Name);
-            Terrains_Borders_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} {} - {} {}",
+                FormatInt(loop),
+                GetTerrainName(loop),
+                FormatInt(dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders[loop]),
+                GetTerrainBorderName(dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders[loop]));
+            if (SearchMatches(Name))
+            {
+                Terrains_Borders_ListV->names.Add(Name);
+                Terrains_Borders_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(Terrains_Borders_ListV, &TerBorderIDs);

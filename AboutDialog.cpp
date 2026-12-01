@@ -2,14 +2,13 @@
 #include "AboutDialog.h"
 #include "AppIcon64.xpm"
 #include "CustomWidgets.h"
-#include "Licenses/boost.h"
 #include "Licenses/GPLv3.h"
 #include "Licenses/liblz4.h"
 #include "Licenses/miniaudio.h"
 #include "Licenses/wxWidgets.h"
 #include "Licenses/zlib.h"
 
-const wxString AboutDialog::AGE_VER = "2026.10.22";
+const wxString AboutDialog::AGE_VER = "2026.12.1";
 
 AboutDialog::AboutDialog(wxWindow *parent, const wxFont &font)
     : wxDialog(parent, -1, "About Advanced Genie Editor", wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxNO_DEFAULT)
@@ -32,7 +31,6 @@ AboutDialog::AboutDialog(wxWindow *parent, const wxFont &font)
     SolidText *LibCredits = new SolidText(this, "Libraries used:"
         "\nwxWidgets - wxWindows Library Licence, Version 3.1, 2005"
         "\nzlib - zlib License"
-        "\nboost - Boost Software License, Version 1.0, 17 August 2003"
         "\nminiaudio - Public Domain"
         "\nlibiconv - GNU General Public License, Version 3, 29 June 2007"
         "\nlz4 - BSD 2-Clause License");
@@ -49,7 +47,6 @@ AboutDialog::AboutDialog(wxWindow *parent, const wxFont &font)
     wxBoxSizer *MainRight = new wxBoxSizer(wxHORIZONTAL);
     wxBoxSizer *MainAbout = new wxBoxSizer(wxVERTICAL);
     wxSizer *Buttons = new wxGridSizer(5, 2, 2);
-    wxButton *ButtonBoost = new wxButton(this, wxID_ANY, "boost");
     wxButton *ButtonGPLv3 = new wxButton(this, wxID_ANY, "GPLv3");
     wxButton *ButtonLz4 = new wxButton(this, wxID_ANY, "lz4");
     wxButton *ButtonMiniaudio = new wxButton(this, wxID_ANY, "miniaudio");
@@ -57,10 +54,6 @@ AboutDialog::AboutDialog(wxWindow *parent, const wxFont &font)
     wxButton *ButtonZlib = new wxButton(this, wxID_ANY, "zlib");
     wxButton *ButtonOK = new wxButton(this, wxID_OK, "All right");
 
-    ButtonBoost->Bind(wxEVT_COMMAND_BUTTON_CLICKED, [](wxCommandEvent &)
-    {
-        wxMessageBox(licenseBoost, "Boost Software License, Version 1.0, 17 August 2003");
-    });
     ButtonGPLv3->Bind(wxEVT_COMMAND_BUTTON_CLICKED, [](wxCommandEvent &)
     {
         wxMessageBox(licenseGPLv3, "GNU General Public License, Version 3, 29 June 2007");
@@ -82,7 +75,6 @@ AboutDialog::AboutDialog(wxWindow *parent, const wxFont &font)
         wxMessageBox(licenseZlib, "zlib License");
     });
 
-    Buttons->Add(ButtonBoost);
     Buttons->Add(ButtonGPLv3);
     Buttons->Add(ButtonLz4);
     Buttons->Add(ButtonMiniaudio);

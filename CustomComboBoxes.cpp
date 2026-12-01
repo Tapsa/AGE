@@ -57,7 +57,7 @@ LinkedComboBox::LinkedComboBox(wxWindow *parent, AGETextCtrl *link, wxArrayStrin
 
 void LinkedComboBox::OnChoose(wxCommandEvent &)
 {
-    TextControl->ChangeValue(lexical_cast<std::string>(GetSelection() - 1));
+    TextControl->ChangeValue(std::to_string(GetSelection() - 1));
     TextControl->SaveEdits();
 }
 

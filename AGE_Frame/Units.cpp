@@ -2,16 +2,16 @@
 #include "../AGE_Frame.h"
 #include "genie/resource/Color.h"
 
-std::vector<std::function<wxString(genie::Unit*)>> UnitFilterFunctions;
+std::vector<std::function<std::string(genie::Unit *)>> UnitFilterFunctions;
 bool UseDynamicUnitName;
 
-wxString AGE_Frame::GetUnitName(int index, short civ, bool filter)
+std::string AGE_Frame::GetUnitName(int index, short civ, bool filter) const
 {
     if (dataset->Civs[civ].UnitPointers[index] == 0)
     {
         return "Nonexistent";
     }
-    wxString name;
+    std::string name;
     if (filter)
     {
         for (auto &f : UnitFilterFunctions)
@@ -60,7 +60,7 @@ wxString AGE_Frame::GetUnitName(int index, short civ, bool filter)
                 }
             };
 
-        wxString DynamicName = TranslatedText(ConvertStringID(dataset->Civs[civ].Units[index].LanguageDLLName), 64);
+        std::string DynamicName = GetLocalizedString(ConvertStringID(dataset->Civs[civ].Units[index].LanguageDLLName), 64);
         if (!DynamicName.empty())
         {
             return name + DynamicName;
@@ -73,12 +73,12 @@ wxString AGE_Frame::GetUnitName(int index, short civ, bool filter)
     return name + "New Unit";
 }
 
-#define UF30 unit_ptr->Type < 30 || unit_ptr->Type > 80 ? wxString("NA") :
-#define UF40 unit_ptr->Type < 40 || unit_ptr->Type > 80 ? wxString("NA") :
-#define UF50 unit_ptr->Type < 50 || unit_ptr->Type > 80 ? wxString("NA") :
-#define UF60 unit_ptr->Type != 60 ? wxString("NA") :
-#define UF70 unit_ptr->Type != 70 && unit_ptr->Type != 80 ? wxString("NA") :
-#define UF80 unit_ptr->Type != 80 ? wxString("NA") :
+#define UF30 unit_ptr->Type < 30 || unit_ptr->Type > 80 ? "NA" :
+#define UF40 unit_ptr->Type < 40 || unit_ptr->Type > 80 ? "NA" :
+#define UF50 unit_ptr->Type < 50 || unit_ptr->Type > 80 ? "NA" :
+#define UF60 unit_ptr->Type != 60 ? "NA" :
+#define UF70 unit_ptr->Type != 70 && unit_ptr->Type != 80 ? "NA" :
+#define UF80 unit_ptr->Type != 80 ? "NA" :
 
 void AGE_Frame::PrepUnitSearch()
 {
@@ -118,14 +118,16 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Standing Graphics") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "SG " + FormatInt(unit_ptr->StandingGraphic.first) + " "
-                    + FormatInt(unit_ptr->StandingGraphic.second);
+            return std::format("SG {} {}",
+                FormatInt(unit_ptr->StandingGraphic.first),
+                FormatInt(unit_ptr->StandingGraphic.second));
         });
         else if (label.compare("Dying Graphics") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "DG " + FormatInt(unit_ptr->DyingGraphic) + " "
-                    + FormatInt(unit_ptr->UndeadGraphic);
+            return std::format("DG {} {}",
+                FormatInt(unit_ptr->DyingGraphic),
+                FormatInt(unit_ptr->UndeadGraphic));
         });
         else if (label.compare("Undead Mode") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -150,8 +152,9 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Collision Size XY") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "SR " + FormatFloat(unit_ptr->CollisionSize.x) + " "
-                    + FormatFloat(unit_ptr->CollisionSize.y);
+            return std::format("SR {} {}",
+                FormatFloat(unit_ptr->CollisionSize.x),
+                FormatFloat(unit_ptr->CollisionSize.y));
         });
         else if (label.compare("Collision Size Z") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -216,22 +219,23 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Placement Side Terrain x2") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "PBT " + FormatInt(unit_ptr->PlacementSideTerrain.first) +
-                " PBT " + FormatInt(unit_ptr->PlacementSideTerrain.second) + " ";
-            return name;
+            return std::format("PBT {} PBT {}",
+                FormatInt(unit_ptr->PlacementSideTerrain.first),
+                FormatInt(unit_ptr->PlacementSideTerrain.second));
         });
         else if (label.compare("Placement Terrain x2") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "PT " + FormatInt(unit_ptr->PlacementTerrain.first) +
-                " PT " + FormatInt(unit_ptr->PlacementTerrain.second) + " ";
-            return name;
+            return std::format("PT {} PT {}",
+                FormatInt(unit_ptr->PlacementTerrain.first),
+                FormatInt(unit_ptr->PlacementTerrain.second));
         });
         else if (label.compare("Clearance Size XY") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "ER " + FormatFloat(unit_ptr->ClearanceSize.first) + " "
-                    + FormatFloat(unit_ptr->ClearanceSize.second);
+            return std::format("ER {} {}",
+                FormatFloat(unit_ptr->ClearanceSize.first),
+                FormatFloat(unit_ptr->ClearanceSize.second));
         });
         else if (label.compare("Hill Mode") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -311,10 +315,10 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Hot Key") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
             {
-                name += "HK" + FormatInt(unit_ptr->Creatable.TrainLocations[i].HotKeyID) + " ";
+                name += std::format("HK{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].HotKeyID));
             }
             return UF70 name;
         });
@@ -381,8 +385,9 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Selection Size XY") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "OS " + FormatFloat(unit_ptr->OutlineSize.x) + " "
-                    + FormatFloat(unit_ptr->OutlineSize.y);
+            return std::format("OS {} {}",
+                FormatFloat(unit_ptr->OutlineSize.x),
+                FormatFloat(unit_ptr->OutlineSize.y));
         });
         else if (label.compare("Selection Size Z") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -392,12 +397,13 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Resource Storages") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->ResourceStorages.size(); ++i)
             {
-                name += "RSD " + FormatInt(unit_ptr->ResourceStorages[i].Type) + " " +
-                    FormatInt(unit_ptr->ResourceStorages[i].Amount) + " " +
-                    FormatInt(unit_ptr->ResourceStorages[i].Flag) + " ";
+                name += std::format("RSD {} {} {} ",
+                    FormatInt(unit_ptr->ResourceStorages[i].Type),
+                    FormatFloat(unit_ptr->ResourceStorages[i].Amount),
+                    FormatInt(unit_ptr->ResourceStorages[i].Flag));
             }
             return name;
         });
@@ -409,14 +415,15 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Damage Graphics") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->DamageGraphics.size(); ++i)
             {
-                name += "DGD " + FormatInt(unit_ptr->DamageGraphics[i].GraphicID) + " " +
-                    FormatInt(unit_ptr->DamageGraphics[i].DamagePercent) + " " +
-                    FormatInt(unit_ptr->DamageGraphics[i].ApplyMode) + " ";
+                name += std::format("DGD {} {} {} ",
+                    FormatInt(unit_ptr->DamageGraphics[i].GraphicID),
+                    FormatInt(unit_ptr->DamageGraphics[i].DamagePercent),
+                    FormatInt(unit_ptr->DamageGraphics[i].ApplyMode));
             }
-            return name.empty() ? wxString("No DGD") : name;
+            return name.empty() ? "No DGD" : name;
         });
         else if (label.compare("Selection Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -446,7 +453,7 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Internal Name 2") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return wxString(unit_ptr->Name2);
+            return unit_ptr->Name2;
         });
         else if (label.compare("Unitline") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -481,29 +488,30 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Train Wwise Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "TW " + FormatUnsigned(unit_ptr->WwiseTrainSoundID);
+            return "TW " + FormatInt(unit_ptr->WwiseTrainSoundID);
         });
         else if (label.compare("Damage Wwise Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "VW " + FormatUnsigned(unit_ptr->WwiseDamageSoundID);
+            return "VW " + FormatInt(unit_ptr->WwiseDamageSoundID);
         });
         else if (label.compare("Selection Wwise Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "SW " + FormatUnsigned(unit_ptr->WwiseSelectionSoundID);
+            return "SW " + FormatInt(unit_ptr->WwiseSelectionSoundID);
         });
         else if (label.compare("Dying Wwise Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "DW " + FormatUnsigned(unit_ptr->WwiseDyingSoundID);
+            return "DW " + FormatInt(unit_ptr->WwiseDyingSoundID);
         });
 
         else if (label.compare("Walking Graphics") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "WG " + FormatInt(unit_ptr->DeadFish.WalkingGraphic) + " "
-                    + FormatInt(unit_ptr->DeadFish.RunningGraphic);
+            return UF30 std::format("WG {} {}",
+                FormatInt(unit_ptr->DeadFish.WalkingGraphic),
+                FormatInt(unit_ptr->DeadFish.RunningGraphic));
         });
         else if (label.compare("Rotation Speed") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -538,11 +546,12 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Rotation Angles") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "r" + FormatFloat(unit_ptr->DeadFish.TurnRadius)
-                    + " s" + FormatFloat(unit_ptr->DeadFish.TurnRadiusSpeed)
-                    + " m" + FormatFloat(unit_ptr->DeadFish.MaxYawPerSecondMoving)
-                    + " t" + FormatFloat(unit_ptr->DeadFish.StationaryYawRevolutionTime)
-                    + " y" + FormatFloat(unit_ptr->DeadFish.MaxYawPerSecondStationary);
+            return UF30 std::format("r{} s{} m{} t{} y{}",
+                FormatFloat(unit_ptr->DeadFish.TurnRadius),
+                FormatFloat(unit_ptr->DeadFish.TurnRadiusSpeed),
+                FormatFloat(unit_ptr->DeadFish.MaxYawPerSecondMoving),
+                FormatFloat(unit_ptr->DeadFish.StationaryYawRevolutionTime),
+                FormatFloat(unit_ptr->DeadFish.MaxYawPerSecondStationary));
         });
         else if (label.compare("Min Collision Size Multiplier") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -573,9 +582,11 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Drop Sites") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
-            for(size_t i = 0; i < unit_ptr->Bird.DropSites.size(); ++i)
-            name += "DS" + FormatInt(unit_ptr->Bird.DropSites[i]) + " ";
+            std::string name = "";
+            for (size_t i = 0; i < unit_ptr->Bird.DropSites.size(); ++i)
+            {
+                name += std::format("DS{} ", FormatInt(unit_ptr->Bird.DropSites[i]));
+            }
             return UF40 name;
         });
         else if (label.compare("Task Swap Group") == 0)
@@ -606,22 +617,22 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Tasks") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->Bird.TaskList.size(); ++i)
             {
-                name += "TD " + FormatInt(unit_ptr->Bird.TaskList[i].ActionType) + " ";
+                name += std::format("TD {} ", FormatInt(unit_ptr->Bird.TaskList[i].ActionType));
             }
-            return UF40 name.empty() ? wxString("No TD") : name;
+            return UF40 name.empty() ? "No TD" : name;
         });
         else if (label.compare("Attack Wave Works Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "AW " + FormatUnsigned(unit_ptr->Bird.WwiseAttackSoundID);
+            return UF40 "AW " + FormatInt(unit_ptr->Bird.WwiseAttackSoundID);
         });
         else if (label.compare("Move Wave Works Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "MW " + FormatUnsigned(unit_ptr->Bird.WwiseMoveSoundID);
+            return UF40 "MW " + FormatInt(unit_ptr->Bird.WwiseMoveSoundID);
         });
 
         if (label.compare("Base Armor") == 0)
@@ -637,10 +648,12 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Attacks") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
-            for(size_t i = 0; i < unit_ptr->Type50.Attacks.size(); ++i)
-            name += "C" + FormatInt(unit_ptr->Type50.Attacks[i].Class) + " ";
-            return UF50 name.empty() ? wxString("No AtC") : name;
+            std::string name = "";
+            for (size_t i = 0; i < unit_ptr->Type50.Attacks.size(); ++i)
+            {
+                name += std::format("C{} ", FormatInt(unit_ptr->Type50.Attacks[i].Class));
+            }
+            return UF50 name.empty() ? "No AtC" : name;
         });
         else if (label.compare("Armor Count") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -650,10 +663,12 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Armors") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
-            for(size_t i = 0; i < unit_ptr->Type50.Armours.size(); ++i)
-            name += "C" + FormatInt(unit_ptr->Type50.Armours[i].Class) + " ";
-            return UF50 name.empty() ? wxString("No ArC") : name;
+            std::string name = "";
+            for (size_t i = 0; i < unit_ptr->Type50.Armours.size(); ++i)
+            {
+                name += std::format("C{} ", FormatInt(unit_ptr->Type50.Armours[i].Class));
+            }
+            return UF50 name.empty() ? "No ArC" : name;
         });
         else if (label.compare("Terrain Defense Bonus") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -698,9 +713,10 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Graphic Displacement") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "x" + FormatFloat(unit_ptr->Type50.GraphicDisplacement[0])
-                    + " y" + FormatFloat(unit_ptr->Type50.GraphicDisplacement[1])
-                    + " z" + FormatFloat(unit_ptr->Type50.GraphicDisplacement[2]);
+            return UF50 std::format("x{} y{} z{}",
+                FormatFloat(unit_ptr->Type50.GraphicDisplacement[0]),
+                FormatFloat(unit_ptr->Type50.GraphicDisplacement[1]),
+                FormatFloat(unit_ptr->Type50.GraphicDisplacement[2]));
         });
         else if (label.compare("Blast Attack Level") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -815,42 +831,43 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Resource Costs") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->Creatable.ResourceCosts.size(); ++i)
             {
-                name += "RCD " + FormatInt(unit_ptr->Creatable.ResourceCosts[i].Type) + " " +
-                    FormatInt(unit_ptr->Creatable.ResourceCosts[i].Amount) + " " +
-                    FormatInt(unit_ptr->Creatable.ResourceCosts[i].Flag) + " ";
+                name += std::format("RCD {} {} {} ",
+                    FormatInt(unit_ptr->Creatable.ResourceCosts[i].Type),
+                    FormatInt(unit_ptr->Creatable.ResourceCosts[i].Amount),
+                    FormatInt(unit_ptr->Creatable.ResourceCosts[i].Flag));
             }
             return UF70 name;
         });
         else if (label.compare("Train Time") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
             {
-                name += "TT" + FormatInt(unit_ptr->Creatable.TrainLocations[i].QueueTime) + " ";
+                name += std::format("TT{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].QueueTime));
             }
             return UF70 name;
         });
         else if (label.compare("Train Location") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
             {
-                name += "TL" + FormatInt(unit_ptr->Creatable.TrainLocations[i].LocationID) + " ";
+                name += std::format("TL{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].LocationID));
             }
             return UF70 name;
         });
         else if (label.compare("Train Button") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
             {
-                name += "TB" + FormatInt(unit_ptr->Creatable.TrainLocations[i].ButtonID) + " ";
+                name += std::format("TB{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].ButtonID));
             }
             return UF70 name;
         });
@@ -892,9 +909,10 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Projectile Spawning Area") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "x" + FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[0])
-                    + " y" + FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[1])
-                    + " z" + FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[2]);
+            return UF70 std::format("x{} y{} z{}",
+                FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[0]),
+                FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[1]),
+                FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[2]));
         });
         else if (label.compare("Secondary Projectile Unit") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -914,7 +932,7 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Invulnerability Level") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "IL " + FormatInt(unit_ptr->Creatable.InvulnerabilityLevel);
+            return UF70 "IL " + FormatFloat(unit_ptr->Creatable.InvulnerabilityLevel);
         });
         else if (label.compare("Special Graphic") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -964,12 +982,12 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Max Charge") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "TC " + FormatInt(unit_ptr->Creatable.MaxCharge);
+            return UF70 "TC " + FormatFloat(unit_ptr->Creatable.MaxCharge);
         });
         else if (label.compare("Recharge Rate") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "RR " + FormatInt(unit_ptr->Creatable.RechargeRate);
+            return UF70 "RR " + FormatFloat(unit_ptr->Creatable.RechargeRate);
         });
         else if (label.compare("Charge Event") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -999,22 +1017,22 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Min Conversion Time Mod") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "MinCT " + FormatInt(unit_ptr->Creatable.MinConversionTimeMod);
+            return UF70 "MinCT " + FormatFloat(unit_ptr->Creatable.MinConversionTimeMod);
         });
         else if (label.compare("Max Conversion Time Mod") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "MaxCT " + FormatInt(unit_ptr->Creatable.MaxConversionTimeMod);
+            return UF70 "MaxCT " + FormatFloat(unit_ptr->Creatable.MaxConversionTimeMod);
         });
         else if (label.compare("Garrison Firepower") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-            return UF70 "GF " + FormatInt(unit_ptr->Type50.GarrisonFirepower);
+            return UF70 "GF " + FormatFloat(unit_ptr->Type50.GarrisonFirepower);
         });
         else if (label.compare("Conversion Chance Mod") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "CCM " + FormatInt(unit_ptr->Creatable.ConversionChanceMod);
+            return UF70 "CCM " + FormatFloat(unit_ptr->Creatable.ConversionChanceMod);
         });
 
         else if (label.compare("Construction Graphic") == 0)
@@ -1070,10 +1088,10 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Annexes") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->Building.Annexes.size(); ++i)
             {
-                name += "AU " + FormatInt(unit_ptr->Building.Annexes[i].UnitID) + " ";
+                name += std::format("AU {} ", FormatInt(unit_ptr->Building.Annexes[i].UnitID));
             }
             return UF80 name;
         });
@@ -1120,20 +1138,22 @@ void AGE_Frame::PrepUnitSearch()
         else if (label.compare("Looting Table") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            wxString name = "";
+            std::string name = "";
             for (size_t i = 0; i < unit_ptr->Building.LootingTable.size(); ++i)
-                name += "LTD " + FormatInt(unit_ptr->Building.LootingTable[i]) + " ";
+            {
+                name += std::format("LTD {} ", FormatInt(unit_ptr->Building.LootingTable[i]));
+            }
             return UF80 name;
         });
         else if (label.compare("Transform Wave Works Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "UW " + FormatUnsigned(unit_ptr->Building.WwiseTransformSoundID);
+            return UF80 "UW " + FormatInt(unit_ptr->Building.WwiseTransformSoundID);
         });
         else if (label.compare("Construction Wave Works Sound") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "CW " + FormatUnsigned(unit_ptr->Building.WwiseConstructionSoundID);
+            return UF80 "CW " + FormatInt(unit_ptr->Building.WwiseConstructionSoundID);
         });
         else if (label.compare("Foundation Destruction Graphic") == 0)
         UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
@@ -1176,7 +1196,7 @@ void AGE_Frame::ListUnits(short civ, bool all)
 
 void AGE_Frame::InitUnits(short civ, bool all)
 {
-    InitSearch(Units_Search->GetValue().MakeLower(), Units_Search_R->GetValue().MakeLower());
+    InitSearch(Units_Search, Units_Search_R);
     SearchAnd = Units_UseAnd[0]->GetValue();
     ExcludeAnd = Units_UseAnd[1]->GetValue();
     PrepUnitSearch();
@@ -1184,7 +1204,7 @@ void AGE_Frame::InitUnits(short civ, bool all)
     Units_Civs_List->SetSelection(civ);
 
     Units_ListV->Sweep();
-    if(all)
+    if (all)
     {
         unit_names.Clear();
         unit_names.Alloc(1 + dataset->Civs.front().Units.size());
@@ -1192,7 +1212,7 @@ void AGE_Frame::InitUnits(short civ, bool all)
     }
 
     short matcher = genie::UT_Trees;
-    switch(Units_FilterSelector->GetSelection())
+    switch (Units_FilterSelector->GetSelection())
     {
         case 0: matcher = genie::UT_25; break;
         case 1: matcher = genie::UT_Dead_Fish; break;
@@ -1202,27 +1222,39 @@ void AGE_Frame::InitUnits(short civ, bool all)
         case 5: matcher = genie::UT_Creatable; break;
         case 6: matcher = genie::UT_Building; break;
     }
-    for(size_t loop = 0; loop < dataset->Civs[civ].Units.size(); ++loop)
+
+    for (size_t loop = 0; loop < dataset->Civs[civ].Units.size(); ++loop)
     {
-        if(all)
+        if (all)
         {
             short cult = 0;
-            wxString name = GetUnitName(loop, 0);
-            while("Nonexistent" == name && ++cult < dataset->Civs.size() && loop < dataset->Civs[cult].Units.size())
+            std::string name = GetUnitName(loop, 0);
+            while ("Nonexistent" == name && ++cult < dataset->Civs.size() && loop < dataset->Civs[cult].Units.size())
             {
                 name = GetUnitName(loop, cult);
             }
-            unit_names.Add(FormatInt(loop)+" - "+name);
+            unit_names.Add(std::format("{} - {}", FormatInt(loop), name));
         }
-        if(matcher > genie::UT_25)
+
+        if (matcher > genie::UT_25)
         {
-            if(matcher == genie::UT_Projectile)
-            if(dataset->Civs[civ].Units[loop].Type != genie::UT_Projectile) continue;
-            if(dataset->Civs[civ].Units[loop].Type < matcher) continue;
-            if(dataset->Civs[civ].Units[loop].Type == genie::UT_AoeTrees) continue;
+            if (matcher == genie::UT_Projectile && dataset->Civs[civ].Units[loop].Type != genie::UT_Projectile)
+            {
+                continue;
+            }
+
+            if (dataset->Civs[civ].Units[loop].Type < matcher)
+            {
+                continue;
+            }
+
+            if (dataset->Civs[civ].Units[loop].Type == genie::UT_AoeTrees)
+            {
+                continue;
+            }
         }
-        wxString name = FormatInt(loop)+" - "+GetUnitName(loop, civ, true);
-        if(SearchMatches(" " + name.Lower() + " "))
+        std::string name = std::format("{} - {}", FormatInt(loop), GetUnitName(loop, civ, true));
+        if (SearchMatches(name))
         {
             Units_ListV->names.Add(name);
             Units_ListV->indexes.push_back(loop);
@@ -1230,13 +1262,14 @@ void AGE_Frame::InitUnits(short civ, bool all)
     }
 
     RefreshList(Units_ListV, &UnitIDs);
-    if(all)
+    if (all)
     {
         for (AGEComboBox *list : UnitComboBoxList)
         {
             list->Flash();
         }
-        if(GenieVersion >= genie::GV_AoKA)
+
+        if (GenieVersion >= genie::GV_AoKA)
         {
             TechTrees_Ages_Items.ItemCombo->Flash();
             TechTrees_Buildings_Items.ItemCombo->Flash();
@@ -1718,19 +1751,19 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
             Units_DLL_LanguageHKText->index = (uint16_t)UnitPointer->LanguageDLLHotKeyText;
         }
         Units_DLL_HotKey4->index = UnitPointer->Creatable.TrainLocations.front().HotKeyID;
-        if(GenieVersion >= genie::GV_AoKB)
+        if (GenieVersion >= genie::GV_AoKB)
         {
-            std::string newLabel = " ( ", aste = "° ";
-            const float closure = 57.2957802f;
+            std::string newLabel = " ( ";
+            constexpr float RadToDeg = 57.2957802f;
 
-            #define UGLY_CODE if(angle == 0x80000000) newLabel += "max" + aste;\
-            else newLabel += lexical_cast<std::string>(angle) + aste;
+            auto AppendAngle = [&](int degrees)
+            { newLabel += (degrees == 0x80000000) ? "max° " : std::format("{}° ", degrees); };
 
-            int angle = UnitPointer->DeadFish.TurnRadius * closure; UGLY_CODE
-            angle = UnitPointer->DeadFish.TurnRadiusSpeed * closure; UGLY_CODE
-            angle = UnitPointer->DeadFish.MaxYawPerSecondMoving * closure; UGLY_CODE
-            angle = UnitPointer->DeadFish.StationaryYawRevolutionTime * closure; UGLY_CODE
-            angle = UnitPointer->DeadFish.MaxYawPerSecondStationary * closure; UGLY_CODE
+            AppendAngle(static_cast<int>(UnitPointer->DeadFish.TurnRadius * RadToDeg));
+            AppendAngle(static_cast<int>(UnitPointer->DeadFish.TurnRadiusSpeed * RadToDeg));
+            AppendAngle(static_cast<int>(UnitPointer->DeadFish.MaxYawPerSecondMoving * RadToDeg));
+            AppendAngle(static_cast<int>(UnitPointer->DeadFish.StationaryYawRevolutionTime * RadToDeg));
+            AppendAngle(static_cast<int>(UnitPointer->DeadFish.MaxYawPerSecondStationary * RadToDeg));
 
             Units_RotationAngles_Text->SetLabel(Units_RotationAngles_Label + newLabel + ")");
         }
@@ -1771,13 +1804,13 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
         visibleUnitCiv->SetLabel("None");
         iconSLP.slpID = museum.datID = -1;
     }
-    Units_DLL_LanguageName->ChangeValue(TranslatedText(Units_DLL_LanguageName->index, 64));
-    Units_DLL_LanguageCreation->ChangeValue(TranslatedText(Units_DLL_LanguageCreation->index, 64));
-    Units_DLL_LanguageHelp->ChangeValue(TranslatedText(Units_DLL_LanguageHelp->index, 512));
-    Units_LanguageDLLConverter[0]->ChangeValue(lexical_cast<std::string>(Units_DLL_LanguageHelp->index));
-    Units_DLL_LanguageHKText->ChangeValue(TranslatedText(Units_DLL_LanguageHKText->index, 64));
-    Units_LanguageDLLConverter[1]->ChangeValue(lexical_cast<std::string>(Units_DLL_LanguageHKText->index));
-    Units_DLL_HotKey4->ChangeValue(TranslatedText(Units_DLL_HotKey4->index, 16));
+    Units_DLL_LanguageName->ChangeValue(GetLocalizedString(Units_DLL_LanguageName->index, 64));
+    Units_DLL_LanguageCreation->ChangeValue(GetLocalizedString(Units_DLL_LanguageCreation->index, 64));
+    Units_DLL_LanguageHelp->ChangeValue(GetLocalizedString(Units_DLL_LanguageHelp->index, 512));
+    Units_LanguageDLLConverter[0]->ChangeValue(std::to_string(Units_DLL_LanguageHelp->index));
+    Units_DLL_LanguageHKText->ChangeValue(GetLocalizedString(Units_DLL_LanguageHKText->index, 64));
+    Units_LanguageDLLConverter[1]->ChangeValue(std::to_string(Units_DLL_LanguageHKText->index));
+    Units_DLL_HotKey4->ChangeValue(GetLocalizedString(Units_DLL_HotKey4->index, 16));
 
     Units_Type_ComboBox->Enable(showUnitData);
     Units_DLL_LanguageName->Enable(showUnitData);
@@ -1820,7 +1853,7 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
             Units_Exists->prepend(&UnitHeadPointer->Exists);
         }
 
-        Units_UnitHeads_Name->SetLabel(" "+lexical_cast<std::string>(UnitIDs.front())+" - "+GetUnitName(UnitIDs.front(), 0));
+        Units_UnitHeads_Name->SetLabel(std::format(" {} - {}", UnitIDs.front(), GetUnitName(UnitIDs.front(), 0)));
     }
     else    // AoE or RoR
     {
@@ -2170,10 +2203,11 @@ void AGE_Frame::UnitsGraphicsPaste(GraphicCopies &store, short civ, short unit)
 
 //  SubVectors
 
-wxString AGE_Frame::GetUnitDamageGraphicName(int index)
+std::string AGE_Frame::GetUnitDamageGraphicName(int index) const
 {
-    return lexical_cast<std::string>((short)dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics[index].DamagePercent)
-    +" % - ID: "+lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics[index].GraphicID);
+    return std::format("{} % - ID: {}",
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics[index].DamagePercent,
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics[index].GraphicID);
 }
 
 void AGE_Frame::OnUnitDamageGraphicsSearch(wxCommandEvent &event)
@@ -2184,18 +2218,17 @@ void AGE_Frame::OnUnitDamageGraphicsSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListUnitDamageGraphics()
 {
-    InitSearch(Units_DamageGraphics_Search->GetValue().MakeLower(), Units_DamageGraphics_Search_R->GetValue().MakeLower());
+    InitSearch(Units_DamageGraphics_Search, Units_DamageGraphics_Search_R);
 
     Units_DamageGraphics_ListV->Sweep();
 
-    if(Units_ListV->GetSelectedCount()
-    && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0)
+    if (Units_ListV->GetSelectedCount() && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0)
     {
         Units_DamageGraphics_Add->Enable(true);
-        for(size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics.size(); ++loop)
         {
-            wxString Name = FormatInt(loop)+" - "+GetUnitDamageGraphicName(loop);
-            if(SearchMatches(" " + Name.Lower() + " "))
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitDamageGraphicName(loop));
+            if (SearchMatches(Name))
             {
                 Units_DamageGraphics_ListV->names.Add(Name);
                 Units_DamageGraphics_ListV->indexes.push_back(loop);
@@ -2216,22 +2249,27 @@ void AGE_Frame::OnUnitDamageGraphicSelect(wxCommandEvent &event)
 {
     size_t selections = Units_DamageGraphics_ListV->GetSelectedCount();
     wxBusyCursor WaitCursor;
-    for (AGETextCtrl *box : uiGroupUnitDmgGraphic) box->clear();
-    if(selections > 0)
+    for (AGETextCtrl *box : uiGroupUnitDmgGraphic)
+    {
+        box->clear();
+    }
+
+    if (selections > 0)
     {
         getSelectedItems(selections, Units_DamageGraphics_ListV, DamageGraphicIDs);
         // This and attacks/armors/commands need a lot of thinking.
 
         bool showWarning = false;
         wxString warning = "Damage graphic count of civs\n";
-        genie::unit::DamageGraphic * DamageGraphicPointer;
-        for(size_t sel = selections; sel--> 0;)
+        genie::unit::DamageGraphic *DamageGraphicPointer;
+        for (size_t sel = selections; sel-- > 0;)
         {
-            for(short vecCiv = (CopyGraphics) ? SelectedCivs.size() : 1; vecCiv--> 0;)
+            for (short vecCiv = CopyGraphics ? SelectedCivs.size() : 1; vecCiv-- > 0;)
             {
-                if(sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].DamageGraphics.size() != dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics.size())
+                if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].DamageGraphics.size() !=
+                    dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics.size())
                 {
-                    warning.Append(lexical_cast<std::string>(SelectedCivs[vecCiv])+" ");
+                    warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
                 DamageGraphicPointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].DamageGraphics[DamageGraphicIDs[sel]];
@@ -2241,14 +2279,20 @@ void AGE_Frame::OnUnitDamageGraphicSelect(wxCommandEvent &event)
                 DamageGraphics_ApplyMode->prepend(&DamageGraphicPointer->ApplyMode);
             }
         }
-        if(showWarning)
+
+        if (showWarning)
         {
-            warning.Append("\ndiffers from civ "+lexical_cast<std::string>(UnitCivID));
+            warning.Append(std::format("\ndiffers from civ {}", UnitCivID));
             wxMessageBox(warning);
         }
     }
-    for (AGETextCtrl *box : uiGroupUnitDmgGraphic) box->update();
-    if(slp_dmg_unit->GetValue())
+
+    for (AGETextCtrl *box : uiGroupUnitDmgGraphic)
+    {
+        box->update();
+    }
+
+    if (slp_dmg_unit->GetValue())
     {
         wxCommandEvent E;
         OnChooseGraphic(E);
@@ -2426,7 +2470,7 @@ void AGE_Frame::OnUnitDropSitesSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListUnitDropSites()
 {
-    InitSearch(Units_DropSites_Search->GetValue().MakeLower(), Units_DropSites_Search_R->GetValue().MakeLower());
+    InitSearch(Units_DropSites_Search, Units_DropSites_Search_R);
 
     Units_DropSites_ListV->Sweep();
 
@@ -2438,8 +2482,9 @@ void AGE_Frame::ListUnitDropSites()
         Units_DropSites_Add->Enable(true);
         for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites.size(); ++loop)
         {
-            wxString Name = FormatInt(loop) + " - " + GetUnitLineUnitName(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites[loop]);
-            if (SearchMatches(" " + Name.Lower() + " "))
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetUnitLineUnitName(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites[loop]));
+            if (SearchMatches(Name))
             {
                 Units_DropSites_ListV->names.Add(Name);
                 Units_DropSites_ListV->indexes.push_back(loop);
@@ -2467,35 +2512,37 @@ void AGE_Frame::OnUnitDropSiteSelect(wxCommandEvent &event)
 
         bool showWarning = false;
         wxString warning = "Drop site count of civs\n";
-        short * DropSitePointer;
+        short *DropSitePointer;
         for (size_t sel = selections; sel-- > 0;)
         {
             for (short vecCiv = SelectedCivs.size(); vecCiv-- > 0;)
             {
                 if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.DropSites.size() != dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites.size())
                 {
-                    warning.Append(lexical_cast<std::string>(SelectedCivs[vecCiv]) + " ");
+                    warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
                 DropSitePointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.DropSites[DropSiteIDs[sel]];
                 DropSites_UnitID->prepend(DropSitePointer);
             }
         }
+
         if (showWarning)
         {
-            warning.Append("\ndiffers from civ " + lexical_cast<std::string>(UnitCivID));
+            warning.Append(std::format("\ndiffers from civ {}", UnitCivID));
             wxMessageBox(warning);
         }
     }
     DropSites_UnitID->update();
 }
 
-wxString AGE_Frame::GetUnitTrainLocationName(int index)
+std::string AGE_Frame::GetUnitTrainLocationName(int index) const
 {
-    return "Unit: " + lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations[index].LocationID)
-        + " - Time: " + lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations[index].QueueTime)
-        + " - Button: " + lexical_cast<std::string>(static_cast<short>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations[index].ButtonID))
-        + " - Hotkey: " + lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations[index].HotKeyID);
+    return std::format("Unit: {} - Time: {} - Button: {} - Hotkey: {}",
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations[index].LocationID,
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations[index].QueueTime,
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations[index].ButtonID,
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations[index].HotKeyID);
 }
 
 void AGE_Frame::OnUnitTrainLocationsSearch(wxCommandEvent &event)
@@ -2506,7 +2553,7 @@ void AGE_Frame::OnUnitTrainLocationsSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListUnitTrainLocations()
 {
-    InitSearch(Units_TrainLocations_Search->GetValue().MakeLower(), Units_TrainLocations_Search_R->GetValue().MakeLower());
+    InitSearch(Units_TrainLocations_Search, Units_TrainLocations_Search_R);
 
     Units_TrainLocations_ListV->Sweep();
 
@@ -2518,8 +2565,8 @@ void AGE_Frame::ListUnitTrainLocations()
         Units_TrainLocations_Add->Enable(true);
         for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations.size(); ++loop)
         {
-            wxString Name = FormatInt(loop) + " - " + GetUnitTrainLocationName(loop);
-            if (SearchMatches(" " + Name.Lower() + " "))
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitTrainLocationName(loop));
+            if (SearchMatches(Name))
             {
                 Units_TrainLocations_ListV->names.Add(Name);
                 Units_TrainLocations_ListV->indexes.push_back(loop);
@@ -2557,9 +2604,11 @@ void AGE_Frame::OnUnitTrainLocationSelect(wxCommandEvent &event)
         {
             for (short vecCiv = SelectedCivs.size(); vecCiv-- > 0;)
             {
-                if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Creatable.TrainLocations.size() != dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations.size())
+                if (sel == 0 &&
+                    dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Creatable.TrainLocations.size() !=
+                    dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations.size())
                 {
-                    warning.Append(lexical_cast<std::string>(SelectedCivs[vecCiv]) + " ");
+                    warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
                 TrainLocationPointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Creatable.TrainLocations[TrainLocationIDs[sel]];
@@ -2570,9 +2619,10 @@ void AGE_Frame::OnUnitTrainLocationSelect(wxCommandEvent &event)
                 TrainLocations_HotkeyID->prepend(&TrainLocationPointer->HotKeyID);
             }
         }
+
         if (showWarning)
         {
-            warning.Append("\ndiffers from civ " + lexical_cast<std::string>(UnitCivID));
+            warning.Append(std::format("\ndiffers from civ {}", UnitCivID));
             wxMessageBox(warning);
         }
     }
@@ -2746,10 +2796,11 @@ void AGE_Frame::OnUnitTrainLocationsCopyToUnits(wxCommandEvent &event)
     }
 }
 
-wxString AGE_Frame::GetUnitAttackName(int index)
+std::string AGE_Frame::GetUnitAttackName(int index) const
 {
-    return "Amount: "+lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks[index].Amount)
-    +" - Class "+lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks[index].Class);
+    return std::format("Amount: {} - Class {}",
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks[index].Amount,
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks[index].Class);
 }
 
 void AGE_Frame::OnUnitAttacksSearch(wxCommandEvent &event)
@@ -2760,7 +2811,7 @@ void AGE_Frame::OnUnitAttacksSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListUnitAttacks()
 {
-    InitSearch(Units_Attacks_Search->GetValue().MakeLower(), Units_Attacks_Search_R->GetValue().MakeLower());
+    InitSearch(Units_Attacks_Search, Units_Attacks_Search_R);
 
     Units_Attacks_ListV->Sweep();
 
@@ -2770,10 +2821,10 @@ void AGE_Frame::ListUnitAttacks()
     && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
     {
         Units_Attacks_Add->Enable(true);
-        for(size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks.size(); ++loop)
         {
-            wxString Name = FormatInt(loop)+" - "+GetUnitAttackName(loop);
-            if(SearchMatches(" " + Name.Lower() + " "))
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitAttackName(loop));
+            if (SearchMatches(Name))
             {
                 Units_Attacks_ListV->names.Add(Name);
                 Units_Attacks_ListV->indexes.push_back(loop);
@@ -2796,20 +2847,21 @@ void AGE_Frame::OnUnitAttackSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     Attacks_Class->clear();
     Attacks_Amount->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, Units_Attacks_ListV, AttackIDs);
 
         bool showWarning = false;
         wxString warning = "Attack count of civs\n";
-        genie::unit::AttackOrArmor * AttackPointer;
-        for(size_t sel = selections; sel--> 0;)
+        genie::unit::AttackOrArmor *AttackPointer;
+        for (size_t sel = selections; sel-- > 0;)
         {
-            for(short vecCiv = SelectedCivs.size(); vecCiv--> 0;)
+            for (short vecCiv = SelectedCivs.size(); vecCiv-- > 0;)
             {
-                if(sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Attacks.size() != dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks.size())
+                if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Attacks.size() !=
+                    dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks.size())
                 {
-                    warning.Append(lexical_cast<std::string>(SelectedCivs[vecCiv])+" ");
+                    warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
                 AttackPointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Attacks[AttackIDs[sel]];
@@ -2818,9 +2870,10 @@ void AGE_Frame::OnUnitAttackSelect(wxCommandEvent &event)
                 Attacks_Amount->prepend(&AttackPointer->Amount);
             }
         }
-        if(showWarning)
+
+        if (showWarning)
         {
-            warning.Append("\ndiffers from civ "+lexical_cast<std::string>(UnitCivID));
+            warning.Append(std::format("\ndiffers from civ {}", UnitCivID));
             wxMessageBox(warning);
         }
     }
@@ -2990,10 +3043,11 @@ void AGE_Frame::OnUnitAttacksCopyToUnits(wxCommandEvent &event)
     }
 }
 
-wxString AGE_Frame::GetUnitArmorName(int index)
+std::string AGE_Frame::GetUnitArmorName(int index) const
 {
-    return "Amount: "+lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours[index].Amount)
-    +" - Class "+lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours[index].Class);
+    return std::format("Amount: {} - Class {}",
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours[index].Amount,
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours[index].Class);
 }
 
 void AGE_Frame::OnUnitArmorsSearch(wxCommandEvent &event)
@@ -3004,7 +3058,7 @@ void AGE_Frame::OnUnitArmorsSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListUnitArmors()
 {
-    InitSearch(Units_Armors_Search->GetValue().MakeLower(), Units_Armors_Search_R->GetValue().MakeLower());
+    InitSearch(Units_Armors_Search, Units_Armors_Search_R);
 
     Units_Armors_ListV->Sweep();
 
@@ -3014,10 +3068,10 @@ void AGE_Frame::ListUnitArmors()
     && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
     {
         Units_Armors_Add->Enable(true);
-        for(size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours.size(); ++loop)
         {
-            wxString Name = FormatInt(loop)+" - "+GetUnitArmorName(loop);
-            if(SearchMatches(" " + Name.Lower() + " "))
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitArmorName(loop));
+            if (SearchMatches(Name))
             {
                 Units_Armors_ListV->names.Add(Name);
                 Units_Armors_ListV->indexes.push_back(loop);
@@ -3040,20 +3094,21 @@ void AGE_Frame::OnUnitArmorSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     Armors_Class->clear();
     Armors_Amount->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, Units_Armors_ListV, ArmorIDs);
 
         bool showWarning = false;
         wxString warning = "Armor count of civs\n";
-        genie::unit::AttackOrArmor * ArmorPointer;
-        for(size_t sel = selections; sel--> 0;)
+        genie::unit::AttackOrArmor *ArmorPointer;
+        for (size_t sel = selections; sel-- > 0;)
         {
-            for(short vecCiv = SelectedCivs.size(); vecCiv--> 0;)
+            for (short vecCiv = SelectedCivs.size(); vecCiv-- > 0;)
             {
-                if(sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Armours.size() != dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours.size())
+                if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Armours.size() !=
+                    dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours.size())
                 {
-                    warning.Append(lexical_cast<std::string>(SelectedCivs[vecCiv])+" ");
+                    warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
                 ArmorPointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Armours[ArmorIDs[sel]];
@@ -3062,9 +3117,10 @@ void AGE_Frame::OnUnitArmorSelect(wxCommandEvent &event)
                 Armors_Amount->prepend(&ArmorPointer->Amount);
             }
         }
-        if(showWarning)
+
+        if (showWarning)
         {
-            warning.Append("\ndiffers from civ "+lexical_cast<std::string>(UnitCivID));
+            warning.Append(std::format("\ndiffers from civ {}", UnitCivID));
             wxMessageBox(warning);
         }
     }
@@ -3236,7 +3292,7 @@ void AGE_Frame::OnUnitArmorsCopyToUnits(wxCommandEvent &event)
 
 //  AoE/TC/SWGB/CC Unit TaskList
 
-wxString AGE_Frame::GetUnitCommandName(int index)
+std::string AGE_Frame::GetUnitCommandName(int index) const
 {
     short CommandType = (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
         ? dataset->UnitHeaders[UnitIDs.front()].TaskList[index].ActionType
@@ -3296,11 +3352,11 @@ wxString AGE_Frame::GetUnitCommandName(int index)
     }
     if (taskNameId < task_names.size())
     {
-        return task_names[taskNameId];
+        return task_names[taskNameId].ToStdString();
     }
     else
     {
-        return "Unk. Type " + lexical_cast<std::string>(CommandType);
+        return "Unk. Type " + FormatInt(CommandType);
     }
 }
 
@@ -3312,47 +3368,58 @@ void AGE_Frame::OnUnitCommandsSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListUnitCommands()
 {
-    InitSearch(Units_Tasks_Search->GetValue().MakeLower(), Units_Tasks_Search_R->GetValue().MakeLower());
+    InitSearch(Units_Tasks_Search, Units_Tasks_Search_R);
 
     Units_Tasks_ListV->Sweep();
     action_names.Clear();
     action_names.Add("-1 - None");
 
     // AoK, TC, SWGB or CC
-    if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
     {
-        if(Units_ListV->GetSelectedCount())
-        for(size_t loop = 0; loop < dataset->UnitHeaders[UnitIDs.front()].TaskList.size(); ++loop)
+        if (Units_ListV->GetSelectedCount())
         {
-            wxString Name = FormatInt(loop)+" - "+GetUnitCommandName(loop);
-            if(dataset->UnitHeaders[UnitIDs.front()].TaskList[loop].ClassID != -1)
-            Name += " class "+lexical_cast<std::string>(dataset->UnitHeaders[UnitIDs.front()].TaskList[loop].ClassID);
-            else if(dataset->UnitHeaders[UnitIDs.front()].TaskList[loop].UnitID != -1)
-            Name += " unit "+lexical_cast<std::string>(dataset->UnitHeaders[UnitIDs.front()].TaskList[loop].UnitID);
-            if(SearchMatches(" " + Name.Lower() + " "))
+            for (size_t loop = 0; loop < dataset->UnitHeaders[UnitIDs.front()].TaskList.size(); ++loop)
             {
-                Units_Tasks_ListV->names.Add(Name);
-                Units_Tasks_ListV->indexes.push_back(loop);
+                std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitCommandName(loop));
+                if (dataset->UnitHeaders[UnitIDs.front()].TaskList[loop].ClassID != -1)
+                {
+                    Name += " class " + FormatInt(dataset->UnitHeaders[UnitIDs.front()].TaskList[loop].ClassID);
+                }
+                else if (dataset->UnitHeaders[UnitIDs.front()].TaskList[loop].UnitID != -1)
+                {
+                    Name += " unit " + FormatInt(dataset->UnitHeaders[UnitIDs.front()].TaskList[loop].UnitID);
+                }
+
+                if (SearchMatches(Name))
+                {
+                    Units_Tasks_ListV->names.Add(Name);
+                    Units_Tasks_ListV->indexes.push_back(loop);
+                }
+                action_names.Add(Name);
             }
-            action_names.Add(Name);
         }
     }
-    else    // AoE or RoR or AoK DE
+    else // AoE or RoR or AoK DE
     {
-        if(Units_ListV->GetSelectedCount()
-        && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0
-        && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 40
-        && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
+        if (Units_ListV->GetSelectedCount() && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0 &&
+            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 40 &&
+            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
         {
             Units_Tasks_Add->Enable(true);
-            for(size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList.size(); ++loop)
+            for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList.size(); ++loop)
             {
-                wxString Name = FormatInt(loop)+" - "+GetUnitCommandName(loop);
-                if(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].ClassID != -1)
-                Name += " class "+lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].ClassID);
-                else if(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].UnitID != -1)
-                Name += " unit "+lexical_cast<std::string>(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].UnitID);
-                if(SearchMatches(" " + Name.Lower() + " "))
+                std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitCommandName(loop));
+                if (dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].ClassID != -1)
+                {
+                    Name += " class " + FormatInt(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].ClassID);
+                }
+                else if (dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].UnitID != -1)
+                {
+                    Name += " unit " + FormatInt(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].UnitID);
+                }
+
+                if (SearchMatches(Name))
                 {
                     Units_Tasks_ListV->names.Add(Name);
                     Units_Tasks_ListV->indexes.push_back(loop);
@@ -3382,22 +3449,23 @@ void AGE_Frame::OnUnitCommandSelect(wxCommandEvent &event)
     }
     Tasks_ID->clear();
     genie::Task *task_ptr = nullptr;
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, Units_Tasks_ListV, CommandIDs);
 
         bool showWarning = false;
         bool uniqueTasks = (GenieVersion < genie::GV_AoK || GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2);
         wxString warning = "Command count of civs\n";
-        for(size_t sel = selections; sel--> 0;)
+        for (size_t sel = selections; sel-- > 0;)
         {
-            for(short vecCiv = uniqueTasks ? SelectedCivs.size() : 1; vecCiv--> 0;)
+            for (short vecCiv = uniqueTasks ? SelectedCivs.size() : 1; vecCiv-- > 0;)
             {
-                if(uniqueTasks)
+                if (uniqueTasks)
                 {
-                    if(sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.TaskList.size() != dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList.size())
+                    if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.TaskList.size() !=
+                        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList.size())
                     {
-                        warning.Append(lexical_cast<std::string>(SelectedCivs[vecCiv])+" ");
+                        warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                         showWarning = true;
                     }
                     task_ptr = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.TaskList[CommandIDs[sel]];
@@ -3436,20 +3504,22 @@ void AGE_Frame::OnUnitCommandSelect(wxCommandEvent &event)
                 Tasks_Graphics[3]->prepend(&task_ptr->CarryingGraphicID);
                 Tasks_Graphics[4]->prepend(&task_ptr->ResourceGatheringSoundID);
                 Tasks_Graphics[5]->prepend(&task_ptr->ResourceDepositSoundID);
-                if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
                 {
                     Tasks_Enabled->prepend(&task_ptr->Enabled);
                     Tasks_WwiseResourceGatheringSound->prepend(&task_ptr->WwiseResourceGatheringSoundID);
                     Tasks_WwiseResourceDepositSound->prepend(&task_ptr->WwiseResourceDepositSoundID);
                 }
             }
-            if(showWarning)
+
+            if (showWarning)
             {
-                warning.Append("\ndiffers from civ "+lexical_cast<std::string>(UnitCivID));
+                warning.Append(std::format("\ndiffers from civ {}", UnitCivID));
                 wxMessageBox(warning);
             }
         }
     }
+
     for (AGETextCtrl *box : uiGroupUnitTask)
     {
         box->update();
@@ -3714,15 +3784,12 @@ void AGE_Frame::OnUnitCommandsCopyToUnits(wxCommandEvent &event)
 void AGE_Frame::UnitLangDLLConverter(wxCommandEvent &event)
 {
     int32_t DLLValue;
-    try
-    {
-        DLLValue = lexical_cast<int32_t>(static_cast<wxTextCtrl*>(event.GetEventObject())->GetValue());
-    }
-    catch(const bad_lexical_cast&)
+    if (!TryParse(static_cast<wxTextCtrl *>(event.GetEventObject())->GetValue().ToStdString(), DLLValue))
     {
         wxMessageBox("Incorrect input!");
         return;
     }
+
     if(event.GetId() == Units_LanguageDLLConverter[0]->GetId())
     {
         if(GenieVersion < genie::GV_AoKA) DLLValue += 0x10000;
@@ -7275,14 +7342,18 @@ void AGE_Frame::CreateUnitControls()
         ListUnitCommands();
     });
 
-    for (wxCheckBox* CheckBox : Units_Trait_CheckBox)
+    for (wxCheckBox *CheckBox : Units_Trait_CheckBox)
     {
-        CheckBox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& event)
+        CheckBox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent &event)
         {
-            if (Units_Trait->GetValue().empty()) return;
-            try
+            if (Units_Trait->IsEmpty())
             {
-                uint8_t attribute = lexical_cast<short>(Units_Trait->GetValue());
+                return;
+            }
+
+            uint8_t attribute;
+            if (TryParse(Units_Trait->GetValue().ToStdString(), attribute))
+            {
                 Units_Trait_CheckBox[0]->GetValue() ? attribute |= 0x01 : attribute &= ~0x01;
                 Units_Trait_CheckBox[1]->GetValue() ? attribute |= 0x02 : attribute &= ~0x02;
                 Units_Trait_CheckBox[2]->GetValue() ? attribute |= 0x04 : attribute &= ~0x04;
@@ -7294,7 +7365,7 @@ void AGE_Frame::CreateUnitControls()
                 Units_Trait->ChangeValue(FormatInt(attribute));
                 Units_Trait->SaveEdits();
             }
-            catch (const bad_lexical_cast&)
+            else
             {
                 Units_Trait->clear();
                 Units_Trait->ChangeValue("Error");
@@ -7302,14 +7373,18 @@ void AGE_Frame::CreateUnitControls()
         });
     }
 
-    for (wxCheckBox* CheckBox : Units_GarrisonType_CheckBox)
+    for (wxCheckBox *CheckBox : Units_GarrisonType_CheckBox)
     {
-        CheckBox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& event)
+        CheckBox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent &event)
         {
-            if (Units_GarrisonType->GetValue().empty()) return;
-            try
+            if (Units_GarrisonType->IsEmpty())
             {
-                uint8_t type = lexical_cast<short>(Units_GarrisonType->GetValue());
+                return;
+            }
+
+            uint8_t type;
+            if (TryParse(Units_GarrisonType->GetValue().ToStdString(), type))
+            {
                 Units_GarrisonType_CheckBox[0]->GetValue() ? type |= 0x01 : type &= ~0x01;
                 Units_GarrisonType_CheckBox[1]->GetValue() ? type |= 0x02 : type &= ~0x02;
                 Units_GarrisonType_CheckBox[2]->GetValue() ? type |= 0x04 : type &= ~0x04;
@@ -7321,7 +7396,7 @@ void AGE_Frame::CreateUnitControls()
                 Units_GarrisonType->ChangeValue(FormatInt(type));
                 Units_GarrisonType->SaveEdits();
             }
-            catch (const bad_lexical_cast&)
+            else
             {
                 Units_GarrisonType->clear();
                 Units_GarrisonType->ChangeValue("Error");
@@ -7329,14 +7404,18 @@ void AGE_Frame::CreateUnitControls()
         });
     }
 
-    for (wxCheckBox* CheckBox : Units_ChargeTarget_CheckBox)
+    for (wxCheckBox *CheckBox : Units_ChargeTarget_CheckBox)
     {
-        CheckBox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& event)
+        CheckBox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent &event)
         {
-            if (Units_ChargeTarget->GetValue().empty()) return;
-            try
+            if (Units_ChargeTarget->IsEmpty())
             {
-                uint16_t type = lexical_cast<short>(Units_ChargeTarget->GetValue());
+                return;
+            }
+
+            uint16_t type;
+            if (TryParse(Units_ChargeTarget->GetValue().ToStdString(), type))
+            {
                 Units_ChargeTarget_CheckBox[0]->GetValue() ? type |= 0x01 : type &= ~0x01;
                 Units_ChargeTarget_CheckBox[1]->GetValue() ? type |= 0x02 : type &= ~0x02;
                 Units_ChargeTarget_CheckBox[2]->GetValue() ? type |= 0x04 : type &= ~0x04;
@@ -7349,7 +7428,7 @@ void AGE_Frame::CreateUnitControls()
                 Units_ChargeTarget->ChangeValue(FormatInt(type));
                 Units_ChargeTarget->SaveEdits();
             }
-            catch (const bad_lexical_cast&)
+            else
             {
                 Units_ChargeTarget->clear();
                 Units_ChargeTarget->ChangeValue("Error");

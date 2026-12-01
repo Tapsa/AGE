@@ -4,9 +4,12 @@ A program for editing data files of Age of Empires, Age of Empires II, Star Wars
 
 ## Building
 
-To compile with MinGW you need to download `wxWidgets`, `Boost`, and `CMake`.
+To compile with MinGW you need to download `wxWidgets` and `CMake`.
+
 For Visual Studio, you also need to download and build `zlib` and `libiconv`.
+
 `miniaudio` is used for simultaneous audio playback.
+
 `lz4` is used for decompressing some sprites.
 
 ### CMake 4.4.4
@@ -16,16 +19,19 @@ You may need to edit version numbers in
 ```sh
 CMake\share\cmake-4.4\Modules\Find*.cmake
 ```
-files to find `wxWidgets` and `Boost`.
+files to find `wxWidgets`.
 
 Extract rest of the stuff into a folder of your choice.
+
 For Visual Studio, add the folder as a system variable `%Cpp libs%`,
 where you'll put all required headers and built libraries.
 
 ### Mingw-builds 8.1.0
 
 Includes `gdb`, `libiconf`, `zlib`.
+
 Choose `posix threads with dwarf exception handling`.
+
 After installing MinGW add its `bin` folder to the system path.
 
 ### wxWidgets 3.3.4
@@ -62,11 +68,6 @@ For Visual Studio, open the solution for your Visual Studio version or nearest o
 - Copy `zlib.h` and `zconf.h` to `%Cpp libs%\zlib\include`
 - Copy the built libraries to `%Cpp libs%\zlib\lib\x64\Debug` and `%Cpp libs%\zlib\lib\x86\Release` etc.
 
-### Boost 1.88.0
-
-- Unpack the zip file.
-- Copy `boost_1_88_0\boost` to `%Cpp libs%\Boost\include`
-
 ### miniaudio 0.11.25
 
 - Download the miniaudio.h to `%Cpp libs%\miniaudio`
@@ -81,7 +82,7 @@ For Visual Studio, open the solution for your Visual Studio version or nearest o
 
 ### Final steps
 
-Clone the following projects into same folder where the `AGE` folder is:
+Clone the following projects into the same folder where the `AGE` folder is:
 - [Genieutils](https://github.com/Tapsa/genieutils)
 - [pcrio](https://github.com/Tapsa/pcrio)
 
@@ -89,9 +90,9 @@ MinGW: Update paths in `build*.bat` files, and then you are ready to go.
 
 Visual Studio solution should be buildable now, but you may need to add some libraries to system path, or copy them into build folders.
 
-If building shared libs copy the necessary DLL files to execution path or add the lib paths to system path.
-- wx: base, core
-- genieutils (after each change)
+If building shared libs copy the necessary `DLL` files to execution path or add the lib paths to system path.
+- wx: `base`, `core`
+- `genieutils` (after each change)
 
 ## License
 

@@ -73,12 +73,16 @@ void LoadPlayerPalette(std::vector<std::vector<genie::Color>> &palettes, const w
 // Need to use basic std::string for miniaudio and genieutils uses it too...
 std::string LoadSound(wxArrayString &folders, const std::string &filename, int resnum)
 {
-    for(wxString &f: folders)
+    for (const wxString &f : folders)
     {
         std::string folder(f), sound = folder + filename;
-        if(!wxFileName(sound).FileExists())
-            sound = folder + lexical_cast<std::string>(resnum) + ".wav";
-        if(wxFileName(sound).FileExists())
+        if (wxFileName(sound).FileExists())
+        {
+            return sound;
+        }
+
+        sound = folder + std::format("{}.wav", resnum);
+        if (wxFileName(sound).FileExists())
         {
             return sound;
         }
@@ -102,10 +106,10 @@ const unsigned char* LoadSound(std::vector<genie::DrsFile*> &datafiles, int resn
 genie::SpriteFilePtr LoadSLP(genie::DrsFile &pack, int resnum)
 {
     genie::SpriteFilePtr slp = pack.getSlpFile(resnum);
-    if(slp)
+    if (slp)
     {
         // Takes care of unloading excess SLPs.
-        slp_cache.put(lexical_cast<std::string>(resnum), slp);
+        slp_cache.put(std::to_string(resnum), slp);
     }
     return slp;
 }

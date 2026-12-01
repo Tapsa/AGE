@@ -12,67 +12,63 @@ void AGE_Frame::OnVariableCalc(wxFocusEvent &event)
     event.Skip();
     int32_t result = 0;
 
-    if(!General_CalcBoxes[0]->IsEmpty())
+    if (!General_CalcBoxes[0]->IsEmpty())
     {
-        try
+        int32_t value = 0;
+        if (TryParse(General_CalcBoxes[0]->GetValue().ToStdString(), value))
         {
-            result = lexical_cast<int32_t>(General_CalcBoxes[0]->GetValue()) & 0xFF;
+            result = value & 0xFF;
         }
-        catch(const bad_lexical_cast&){}
     }
 
-    if(!General_CalcBoxes[1]->IsEmpty())
+    if (!General_CalcBoxes[1]->IsEmpty())
     {
-        try
+        int32_t value = 0;
+        if (TryParse(General_CalcBoxes[1]->GetValue().ToStdString(), value))
         {
-            result += (lexical_cast<int32_t>(General_CalcBoxes[1]->GetValue()) & 0xFF) << 8;
+            result += (value & 0xFF) << 8;
         }
-        catch(const bad_lexical_cast&){}
     }
 
-    if(!General_CalcBoxes[2]->IsEmpty())
+    if (!General_CalcBoxes[2]->IsEmpty())
     {
-        try
+        int32_t value = 0;
+        if (TryParse(General_CalcBoxes[2]->GetValue().ToStdString(), value))
         {
-            result += (lexical_cast<int32_t>(General_CalcBoxes[2]->GetValue()) & 0xFF) << 16;
+            result += (value & 0xFF) << 16;
         }
-        catch(const bad_lexical_cast&){}
     }
 
-    if(!General_CalcBoxes[3]->IsEmpty())
+    if (!General_CalcBoxes[3]->IsEmpty())
     {
-        try
+        int32_t value = 0;
+        if (TryParse(General_CalcBoxes[3]->GetValue().ToStdString(), value))
         {
-            result += (lexical_cast<int32_t>(General_CalcBoxes[3]->GetValue()) & 0xFF) << 24;
+            result += (value & 0xFF) << 24;
         }
-        catch(const bad_lexical_cast&){}
     }
 
-    General_CalcBoxes[4]->ChangeValue(lexical_cast<std::string>(result));
+    General_CalcBoxes[4]->ChangeValue(std::to_string(result));
 }
 
 void AGE_Frame::OnVariableCalcReverse(wxFocusEvent &event)
 {
     event.Skip();
-    if(General_CalcBoxes[4]->IsEmpty()) return;
-
-    int32_t result;
-    try
+    if (General_CalcBoxes[4]->IsEmpty())
     {
-        result = lexical_cast<int32_t>(General_CalcBoxes[4]->GetValue());
-    }
-    catch(const bad_lexical_cast&)
-    {
-        result = 0;
+        return;
     }
 
-    General_CalcBoxes[0]->ChangeValue(lexical_cast<std::string>(result & 0xFF));
+    int32_t result = 0;
+    TryParse(General_CalcBoxes[4]->GetValue().ToStdString(), result);
+
+    General_CalcBoxes[0]->ChangeValue(std::to_string(result & 0xFF));
     result >>= 8;
-    General_CalcBoxes[1]->ChangeValue(lexical_cast<std::string>(result & 0xFF));
+    General_CalcBoxes[1]->ChangeValue(std::to_string(result & 0xFF));
     result >>= 8;
-    General_CalcBoxes[2]->ChangeValue(lexical_cast<std::string>(result & 0xFF));
+    General_CalcBoxes[2]->ChangeValue(std::to_string(result & 0xFF));
     result >>= 8;
-    General_CalcBoxes[3]->ChangeValue(lexical_cast<std::string>(result & 0xFF));
+    General_CalcBoxes[3]->ChangeValue(std::to_string(result & 0xFF));
 }
 
 void AGE_Frame::OnMapsRefresh(wxCommandEvent &event)
@@ -491,14 +487,14 @@ void AGE_Frame::OnRandomMapSearch(wxCommandEvent &event)
     ListRandomMaps();
 }
 
-wxString AGE_Frame::GetRandomMapName(int index)
+std::string AGE_Frame::GetRandomMapName(int index) const
 {
-    if(GenieVersion >= genie::GV_AoK)
+    if (GenieVersion >= genie::GV_AoK)
     {
-        return "Map "+lexical_cast<std::string>(dataset->RandomMaps.Maps[index].MapID);
+        return "Map " + FormatInt(dataset->RandomMaps.Maps[index].MapID);
     }
-    wxString Name;
-    switch(index)
+    std::string Name;
+    switch (index)
     {
         case 0: Name = "Small Islands ("; break;
         case 1: Name = "Large Islands ("; break;
@@ -512,7 +508,7 @@ wxString AGE_Frame::GetRandomMapName(int index)
         case 9: Name = "Gigantic ("; break;
         default: Name = "Map (";
     }
-    return Name += lexical_cast<std::string>(dataset->RandomMaps.Maps[index].MapID)+")";
+    return Name + FormatInt(dataset->RandomMaps.Maps[index].MapID) + ")";
 }
 
 void AGE_Frame::ListRandomMaps()
@@ -524,14 +520,14 @@ void AGE_Frame::ListRandomMaps()
 
 void AGE_Frame::InitRandomMaps()
 {
-    InitSearch(Unknowns_Search->GetValue().MakeLower(), Unknowns_Search_R->GetValue().MakeLower());
+    InitSearch(Unknowns_Search, Unknowns_Search_R);
 
     Unknowns_ListV->Sweep();
 
-    for(size_t loop = 0; loop < dataset->RandomMaps.Maps.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->RandomMaps.Maps.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetRandomMapName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetRandomMapName(loop));
+        if (SearchMatches(Name))
         {
             Unknowns_ListV->names.Add(Name);
             Unknowns_ListV->indexes.push_back(loop);
@@ -642,25 +638,27 @@ void AGE_Frame::OnMapLandSearch(wxCommandEvent &event)
     ListMapLands();
 }
 
-wxString AGE_Frame::GetMapLandName(int index)
+std::string AGE_Frame::GetMapLandName(int index) const
 {
-    return "Land "+lexical_cast<std::string>(dataset->RandomMaps.Maps[RandomMapIDs.front()].MapLands[index].LandID);
+    return "Land " + FormatInt(dataset->RandomMaps.Maps[RandomMapIDs.front()].MapLands[index].LandID);
 }
 
 void AGE_Frame::ListMapLands()
 {
-    InitSearch(RMS_Land_Search->GetValue().MakeLower(), RMS_Land_Search_R->GetValue().MakeLower());
+    InitSearch(RMS_Land_Search, RMS_Land_Search_R);
 
     RMS_Land_ListV->Sweep();
 
-    if (dataset->RandomMaps.Maps.size() && RandomMapIDs.size())
-    for(size_t loop = 0; loop < dataset->RandomMaps.Maps[RandomMapIDs.front()].MapLands.size(); ++loop)
+    if (!dataset->RandomMaps.Maps.empty() && !RandomMapIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetMapLandName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->RandomMaps.Maps[RandomMapIDs.front()].MapLands.size(); ++loop)
         {
-            RMS_Land_ListV->names.Add(Name);
-            RMS_Land_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetMapLandName(loop));
+            if (SearchMatches(Name))
+            {
+                RMS_Land_ListV->names.Add(Name);
+                RMS_Land_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(RMS_Land_ListV, &UnknownFSIDs);
@@ -777,31 +775,36 @@ void AGE_Frame::OnMapTerrainSearch(wxCommandEvent &event)
     ListMapTerrains();
 }
 
-wxString AGE_Frame::GetMapTerrainName(int Terrain)
+std::string AGE_Frame::GetMapTerrainName(int Terrain) const
 {
-    wxString Name = FormatInt(Terrain) + " ";
-    if(dataset->TerrainBlock.Terrains.size() <= Terrain) return Name + "Nonexistent Terrain";
-    if(!dataset->TerrainBlock.Terrains[Terrain].Name.empty())
+    if (dataset->TerrainBlock.Terrains.size() <= Terrain)
     {
-        return Name + dataset->TerrainBlock.Terrains[Terrain].Name;
+        return FormatInt(Terrain) + " Nonexistent Terrain";
     }
-    return Name + "New Terrain";
+
+    if (!dataset->TerrainBlock.Terrains[Terrain].Name.empty())
+    {
+        return std::format("{} {}", FormatInt(Terrain), dataset->TerrainBlock.Terrains[Terrain].Name);
+    }
+    return FormatInt(Terrain) + " New Terrain";
 }
 
 void AGE_Frame::ListMapTerrains()
 {
-    InitSearch(RMS_Terrain_Search->GetValue().MakeLower(), RMS_Terrain_Search_R->GetValue().MakeLower());
+    InitSearch(RMS_Terrain_Search, RMS_Terrain_Search_R);
 
     RMS_Terrain_ListV->Sweep();
 
-    if (dataset->RandomMaps.Maps.size() && RandomMapIDs.size())
-    for(size_t loop = 0; loop < dataset->RandomMaps.Maps[RandomMapIDs.front()].MapTerrains.size(); ++loop)
+    if (!dataset->RandomMaps.Maps.empty() && !RandomMapIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetMapTerrainName(dataset->RandomMaps.Maps[RandomMapIDs.front()].MapTerrains[loop].Terrain);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->RandomMaps.Maps[RandomMapIDs.front()].MapTerrains.size(); ++loop)
         {
-            RMS_Terrain_ListV->names.Add(Name);
-            RMS_Terrain_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetMapTerrainName(dataset->RandomMaps.Maps[RandomMapIDs.front()].MapTerrains[loop].Terrain));
+            if (SearchMatches(Name))
+            {
+                RMS_Terrain_ListV->names.Add(Name);
+                RMS_Terrain_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(RMS_Terrain_ListV, &UnknownSSIDs);
@@ -911,18 +914,20 @@ void AGE_Frame::OnMapUnitSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListMapUnits()
 {
-    InitSearch(RMS_Unit_Search->GetValue().MakeLower(), RMS_Unit_Search_R->GetValue().MakeLower());
+    InitSearch(RMS_Unit_Search, RMS_Unit_Search_R);
 
     RMS_Unit_ListV->Sweep();
 
-    if (dataset->RandomMaps.Maps.size() && RandomMapIDs.size())
-    for(size_t loop = 0; loop < dataset->RandomMaps.Maps[RandomMapIDs.front()].MapUnits.size(); ++loop)
+    if (!dataset->RandomMaps.Maps.empty() && !RandomMapIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetUnitLineUnitName(dataset->RandomMaps.Maps[RandomMapIDs.front()].MapUnits[loop].Unit);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->RandomMaps.Maps[RandomMapIDs.front()].MapUnits.size(); ++loop)
         {
-            RMS_Unit_ListV->names.Add(Name);
-            RMS_Unit_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->RandomMaps.Maps[RandomMapIDs.front()].MapUnits[loop].Unit));
+            if (SearchMatches(Name))
+            {
+                RMS_Unit_ListV->names.Add(Name);
+                RMS_Unit_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(RMS_Unit_ListV, &UnknownTSIDs);
@@ -1039,18 +1044,20 @@ void AGE_Frame::OnMapElevationSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListMapElevations()
 {
-    InitSearch(RMS_Elevation_Search->GetValue().MakeLower(), RMS_Elevation_Search_R->GetValue().MakeLower());
+    InitSearch(RMS_Elevation_Search, RMS_Elevation_Search_R);
 
     RMS_Elevation_ListV->Sweep();
 
-    if (dataset->RandomMaps.Maps.size() && RandomMapIDs.size())
-    for(size_t loop = 0; loop < dataset->RandomMaps.Maps[RandomMapIDs.front()].MapElevations.size(); ++loop)
+    if (!dataset->RandomMaps.Maps.empty() && !RandomMapIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - Elevation (useless)";
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->RandomMaps.Maps[RandomMapIDs.front()].MapElevations.size(); ++loop)
         {
-            RMS_Elevation_ListV->names.Add(Name);
-            RMS_Elevation_ListV->indexes.push_back(loop);
+            std::string Name = FormatInt(loop) + " - Elevation (useless)";
+            if (SearchMatches(Name))
+            {
+                RMS_Elevation_ListV->names.Add(Name);
+                RMS_Elevation_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(RMS_Elevation_ListV, &Unknown4SIDs);

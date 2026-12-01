@@ -13,10 +13,16 @@ I recommend [url=http://aok.heavengames.com/blacksmith/showfile.php?fileid=10819
 [b]Version History[/b]
 Guide makers et cetera, please include the version into which your guide was written.
 
+Version [b]2026.12.1[/b]:
+-Replaced the text processing code.
+
 Version [b]2026.10.22[/b]:
--Added controls for multiple technology research and unit train locations.
+-Added controls for multiple technology research and unit train locations for AoE II DE.
+-Read language DLL name and icon offsets from INI file for SWGB.
+-Named the remaining SWGB unknowns.
 
 Version [b]2025.6.3[/b]:
+-Updated default names for SWGB (including EF).
 -Fixed display logic of some editing boxes for AoE II DE.
 
 Version [b]2025.4.28[/b]:

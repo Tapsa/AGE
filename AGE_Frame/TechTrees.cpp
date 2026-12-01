@@ -1,14 +1,14 @@
 #include "Common.h"
 #include "../AGE_Frame.h"
 
-std::vector<std::function<wxString(genie::BuildingConnection*)>> TechTreeBuildingFilterFunctions;
-std::vector<std::function<wxString(genie::UnitConnection*)>> TechTreeUnitFilterFunctions;
-std::vector<std::function<wxString(genie::ResearchConnection*)>> TechTreeTechFilterFunctions;
+std::vector<std::function<std::string(genie::BuildingConnection *)>> TechTreeBuildingFilterFunctions;
+std::vector<std::function<std::string(genie::UnitConnection *)>> TechTreeUnitFilterFunctions;
+std::vector<std::function<std::string(genie::ResearchConnection *)>> TechTreeTechFilterFunctions;
 bool UseTechTreeBuildingName, UseTechTreeUnitName, UseTechTreeTechName;
 
-wxString AGE_Frame::GetTTAgesName(int index)
+std::string AGE_Frame::GetTTAgesName(int index) const
 {
-    return "Age "+lexical_cast<std::string>(dataset->TechTree.TechTreeAges[index].ID);
+    return "Age " + FormatInt(dataset->TechTree.TechTreeAges[index].ID);
 }
 
 void AGE_Frame::OnTTAgesSearch(wxCommandEvent &event)
@@ -26,14 +26,14 @@ void AGE_Frame::ListTTAges()
 
 void AGE_Frame::InitTTAges()
 {
-    InitSearch(TechTrees_MainList_Ages_Search->GetValue().MakeLower(), TechTrees_MainList_Ages_Search_R->GetValue().MakeLower());
+    InitSearch(TechTrees_MainList_Ages_Search, TechTrees_MainList_Ages_Search_R);
 
     TechTrees_MainList_Ages_ListV->Sweep();
 
-    for(size_t loop = 0; loop < dataset->TechTree.TechTreeAges.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetTTAgesName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetTTAgesName(loop));
+        if (SearchMatches(Name))
         {
             TechTrees_MainList_Ages_ListV->names.Add(Name);
             TechTrees_MainList_Ages_ListV->indexes.push_back(loop);
@@ -140,18 +140,20 @@ void AGE_Frame::OnTTAgesPasteInsert(wxCommandEvent &event)
     ListTTAges();
 }
 
-wxString AGE_Frame::GetBuildingName(int Building)
+std::string AGE_Frame::GetBuildingName(int Building) const
 {
-    wxString name = FormatInt(Building) + " ";
+    std::string name = FormatInt(Building) + " ";
     if (dataset->Civs.front().Units.size() <= Building)
     {
         return name + "Nonexistent Building";
     }
-    wxString DynamicName = TranslatedText(dataset->Civs.front().Units[Building].LanguageDLLName, 64);
+
+    std::string DynamicName = GetLocalizedString(dataset->Civs.front().Units[Building].LanguageDLLName, 64);
     if (!DynamicName.empty())
     {
         return name + DynamicName;
     }
+
     if (!dataset->Civs.front().Units[Building].Name.empty())
     {
         return name + dataset->Civs.front().Units[Building].Name;
@@ -167,18 +169,20 @@ void AGE_Frame::OnTTAgesBuildingSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTAgeBuildings()
 {
-    InitSearch(TechTrees_Ages_Buildings.Search->GetValue().MakeLower(), TechTrees_Ages_Buildings.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Ages_Buildings.Search, TechTrees_Ages_Buildings.SearchRecursive);
 
     TechTrees_Ages_Buildings.List->Sweep();
 
-    if (TTAgeIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings.size(); ++loop)
+    if (!TTAgeIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetBuildingName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings.size(); ++loop)
         {
-            TechTrees_Ages_Buildings.List->names.Add(Name);
-            TechTrees_Ages_Buildings.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetBuildingName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Ages_Buildings.List->names.Add(Name);
+                TechTrees_Ages_Buildings.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Ages_Buildings.List, &TTAgeBuildIDs);
@@ -281,18 +285,20 @@ void AGE_Frame::OnTTAgesUnitSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTAgeUnits()
 {
-    InitSearch(TechTrees_Ages_Units.Search->GetValue().MakeLower(), TechTrees_Ages_Units.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Ages_Units.Search, TechTrees_Ages_Units.SearchRecursive);
 
     TechTrees_Ages_Units.List->Sweep();
 
-    if (TTAgeIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units.size(); ++loop)
+    if (!TTAgeIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetUnitLineUnitName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units.size(); ++loop)
         {
-            TechTrees_Ages_Units.List->names.Add(Name);
-            TechTrees_Ages_Units.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Ages_Units.List->names.Add(Name);
+                TechTrees_Ages_Units.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Ages_Units.List, &TTAgeUnitIDs);
@@ -387,18 +393,20 @@ void AGE_Frame::OnTTAgesUnitCopyToAges(wxCommandEvent &event)
     }
 }
 
-wxString AGE_Frame::GetSimpleResearchName(int tech)
+std::string AGE_Frame::GetSimpleResearchName(int tech) const
 {
-    wxString name = FormatInt(tech) + " ";
+    std::string name = FormatInt(tech) + " ";
     if (dataset->Techs.size() <= tech)
     {
         return name + "Nonexistent Technology";
     }
-    wxString DynamicName = TranslatedText(dataset->Techs[tech].LanguageDLLName, 64);
+
+    std::string DynamicName = GetLocalizedString(dataset->Techs[tech].LanguageDLLName, 64);
     if (!DynamicName.empty())
     {
         return name + DynamicName;
     }
+
     if (!dataset->Techs[tech].Name.empty())
     {
         return name + dataset->Techs[tech].Name;
@@ -414,18 +422,20 @@ void AGE_Frame::OnTTAgesResearchSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTAgeResearches()
 {
-    InitSearch(TechTrees_Ages_Researches.Search->GetValue().MakeLower(), TechTrees_Ages_Researches.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Ages_Researches.Search, TechTrees_Ages_Researches.SearchRecursive);
 
     TechTrees_Ages_Researches.List->Sweep();
 
-    if (TTAgeIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs.size(); ++loop)
+    if (!TTAgeIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetSimpleResearchName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs.size(); ++loop)
         {
-            TechTrees_Ages_Researches.List->names.Add(Name);
-            TechTrees_Ages_Researches.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetSimpleResearchName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Ages_Researches.List->names.Add(Name);
+                TechTrees_Ages_Researches.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Ages_Researches.List, &TTAgeResIDs);
@@ -624,19 +634,22 @@ void AGE_Frame::OnTTAgeUnknownItemSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTAgeUnknownItems()
 {
-    InitSearch(TechTrees_Ages_ZoneData.Search->GetValue().MakeLower(), TechTrees_Ages_ZoneData.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Ages_ZoneData.Search, TechTrees_Ages_ZoneData.SearchRecursive);
 
     TechTrees_Ages_ZoneData.List->Sweep();
 
-    if (TTAgeIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].getZoneCount(); ++loop)
+    if (!TTAgeIDs.empty())
     {
-        wxString Name = lexical_cast<std::string>((short)dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone[loop]);
-        Name += " - "+lexical_cast<std::string>((short)dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].getZoneCount(); ++loop)
         {
-            TechTrees_Ages_ZoneData.List->names.Add(Name);
-            TechTrees_Ages_ZoneData.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}",
+                dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone[loop],
+                dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone[loop]);
+            if (SearchMatches(Name))
+            {
+                TechTrees_Ages_ZoneData.List->names.Add(Name);
+                TechTrees_Ages_ZoneData.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Ages_ZoneData.List, &TTUnknownItemIDs);
@@ -696,9 +709,9 @@ void AGE_Frame::OnTTAgeUnknownItemCopyToAges(wxCommandEvent &event)
     }
 }
 
-wxString AGE_Frame::GetTTBuildingName(int index, bool filter)
+std::string AGE_Frame::GetTTBuildingName(int index, bool filter) const
 {
-    wxString name;
+    std::string name;
     if (filter)
     {
         for (auto &f : TechTreeBuildingFilterFunctions)
@@ -712,14 +725,16 @@ wxString AGE_Frame::GetTTBuildingName(int index, bool filter)
     {
         return name;
     }
+
     if (UseTechTreeBuildingName)
     {
-        wxString DynamicName = TranslatedText(dataset->Civs.front().Units[buildingId].LanguageDLLName, 64);
+        std::string DynamicName = GetLocalizedString(dataset->Civs.front().Units[buildingId].LanguageDLLName, 64);
         if (!DynamicName.empty())
         {
             return name + DynamicName;
         }
     }
+
     if (!dataset->Civs.front().Units[buildingId].Name.empty())
     {
         return name + dataset->Civs.front().Units[buildingId].Name;
@@ -765,7 +780,7 @@ void AGE_Frame::PrepTTBuildingSearch()
         else if (label.compare("Units & Techs by Age") == 0)
             TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            wxString name = "UT";
+            std::string name = "UT";
             for (short age = 0; age < 5; ++age)
             {
                 name += " " + FormatInt(unit_ptr->UnitsTechsTotal[age]);
@@ -775,7 +790,7 @@ void AGE_Frame::PrepTTBuildingSearch()
         else if (label.compare("Units & Techs @ 1st by Age") == 0)
             TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            wxString name = "UT1";
+            std::string name = "UT1";
             for (short age = 0; age < 5; ++age)
             {
                 name += " " + FormatInt(unit_ptr->UnitsTechsFirst[age]);
@@ -810,17 +825,17 @@ void AGE_Frame::ListTTBuildings()
 
 void AGE_Frame::InitTTBuildings()
 {
-    InitSearch(TechTrees_MainList_Buildings_Search->GetValue().MakeLower(), TechTrees_MainList_Buildings_Search_R->GetValue().MakeLower());
+    InitSearch(TechTrees_MainList_Buildings_Search, TechTrees_MainList_Buildings_Search_R);
     SearchAnd = TechTrees_MainList_Buildings_UseAnd[0]->GetValue();
     ExcludeAnd = TechTrees_MainList_Buildings_UseAnd[1]->GetValue();
     PrepTTBuildingSearch();
 
     TechTrees_MainList_Buildings_ListV->Sweep();
 
-    for(size_t loop = 0; loop < dataset->TechTree.BuildingConnections.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TechTree.BuildingConnections.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetTTBuildingName(loop, true);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetTTBuildingName(loop, true));
+        if (SearchMatches(Name))
         {
             TechTrees_MainList_Buildings_ListV->names.Add(Name);
             TechTrees_MainList_Buildings_ListV->indexes.push_back(loop);
@@ -940,18 +955,20 @@ void AGE_Frame::OnTTBuildingBuildingSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTBuildingBuildings()
 {
-    InitSearch(TechTrees_Buildings_Buildings.Search->GetValue().MakeLower(), TechTrees_Buildings_Buildings.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Buildings_Buildings.Search, TechTrees_Buildings_Buildings.SearchRecursive);
 
     TechTrees_Buildings_Buildings.List->Sweep();
 
-    if (TTBuildConIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings.size(); ++loop)
+    if (!TTBuildConIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetBuildingName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings.size(); ++loop)
         {
-            TechTrees_Buildings_Buildings.List->names.Add(Name);
-            TechTrees_Buildings_Buildings.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetBuildingName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Buildings_Buildings.List->names.Add(Name);
+                TechTrees_Buildings_Buildings.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Buildings_Buildings.List, &TTBuildBuildIDs);
@@ -1054,18 +1071,20 @@ void AGE_Frame::OnTTBuildingUnitSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTBuildingUnits()
 {
-    InitSearch(TechTrees_Buildings_Units.Search->GetValue().MakeLower(), TechTrees_Buildings_Units.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Buildings_Units.Search, TechTrees_Buildings_Units.SearchRecursive);
 
     TechTrees_Buildings_Units.List->Sweep();
 
-    if (TTBuildConIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units.size(); ++loop)
+    if (!TTBuildConIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetUnitLineUnitName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units.size(); ++loop)
         {
-            TechTrees_Buildings_Units.List->names.Add(Name);
-            TechTrees_Buildings_Units.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Buildings_Units.List->names.Add(Name);
+                TechTrees_Buildings_Units.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Buildings_Units.List, &TTBuildUnitIDs);
@@ -1168,18 +1187,20 @@ void AGE_Frame::OnTTBuildingResearchSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTBuildingResearches()
 {
-    InitSearch(TechTrees_Buildings_Researches.Search->GetValue().MakeLower(), TechTrees_Buildings_Researches.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Buildings_Researches.Search, TechTrees_Buildings_Researches.SearchRecursive);
 
     TechTrees_Buildings_Researches.List->Sweep();
 
-    if (TTBuildConIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs.size(); ++loop)
+    if (!TTBuildConIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetSimpleResearchName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs.size(); ++loop)
         {
-            TechTrees_Buildings_Researches.List->names.Add(Name);
-            TechTrees_Buildings_Researches.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetSimpleResearchName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Buildings_Researches.List->names.Add(Name);
+                TechTrees_Buildings_Researches.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Buildings_Researches.List, &TTBuildResIDs);
@@ -1324,9 +1345,9 @@ void AGE_Frame::OnTTBuildingItemCopyToBuildings(wxCommandEvent &event)
     }
 }
 
-wxString AGE_Frame::GetTTUnitName(int index, bool filter)
+std::string AGE_Frame::GetTTUnitName(int index, bool filter) const
 {
-    wxString name;
+    std::string name;
     if (filter)
     {
         for (auto &f : TechTreeUnitFilterFunctions)
@@ -1340,14 +1361,16 @@ wxString AGE_Frame::GetTTUnitName(int index, bool filter)
     {
         return name;
     }
+
     if (UseTechTreeUnitName)
     {
-        wxString DynamicName = TranslatedText(dataset->Civs.front().Units[unitId].LanguageDLLName, 64);
+        std::string DynamicName = GetLocalizedString(dataset->Civs.front().Units[unitId].LanguageDLLName, 64);
         if (!DynamicName.empty())
         {
             return name + DynamicName;
         }
     }
+
     if (!dataset->Civs.front().Units[unitId].Name.empty())
     {
         return name + dataset->Civs.front().Units[unitId].Name;
@@ -1433,17 +1456,17 @@ void AGE_Frame::ListTTUnits()
 
 void AGE_Frame::InitTTUnits()
 {
-    InitSearch(TechTrees_MainList_Units_Search->GetValue().MakeLower(), TechTrees_MainList_Units_Search_R->GetValue().MakeLower());
+    InitSearch(TechTrees_MainList_Units_Search, TechTrees_MainList_Units_Search_R);
     SearchAnd = TechTrees_MainList_Units_UseAnd[0]->GetValue();
     ExcludeAnd = TechTrees_MainList_Units_UseAnd[1]->GetValue();
     PrepTTUnitSearch();
 
     TechTrees_MainList_Units_ListV->Sweep();
 
-    for(size_t loop = 0; loop < dataset->TechTree.UnitConnections.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TechTree.UnitConnections.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetTTUnitName(loop, true);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetTTUnitName(loop, true));
+        if (SearchMatches(Name))
         {
             TechTrees_MainList_Units_ListV->names.Add(Name);
             TechTrees_MainList_Units_ListV->indexes.push_back(loop);
@@ -1559,18 +1582,20 @@ void AGE_Frame::OnTTUnitUnitSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTUnitUnits()
 {
-    InitSearch(TechTrees_Units_Units.Search->GetValue().MakeLower(), TechTrees_Units_Units.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Units_Units.Search, TechTrees_Units_Units.SearchRecursive);
 
     TechTrees_Units_Units.List->Sweep();
 
-    if (TTUnitConIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units.size(); ++loop)
+    if (!TTUnitConIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetUnitLineUnitName(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units.size(); ++loop)
         {
-            TechTrees_Units_Units.List->names.Add(Name);
-            TechTrees_Units_Units.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Units_Units.List->names.Add(Name);
+                TechTrees_Units_Units.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Units_Units.List, &TTUnitUnitIDs);
@@ -1667,35 +1692,38 @@ void AGE_Frame::OnTTUnitUnitCopyToUnits(wxCommandEvent &event)
 
 void AGE_Frame::ListTTCommonItems(AGE_AreaTT84 &area, genie::techtree::Common *tt_cmn_ptr)
 {
-    InitSearch(area.Search->GetValue().MakeLower(), area.SearchRecursive->GetValue().MakeLower());
+    InitSearch(area.Search, area.SearchRecursive);
 
     area.List->Sweep();
 
     if (tt_cmn_ptr != nullptr)
-    for(size_t loop = 0; loop < tt_cmn_ptr->getSlots(); ++loop)
     {
-        wxString Name;
-        switch(tt_cmn_ptr->Mode[loop])
+        for (size_t loop = 0; loop < tt_cmn_ptr->getSlots(); ++loop)
         {
-            case 0:
-                Name = "Age: "+FormatInt(tt_cmn_ptr->UnitResearch[loop]);
-                break;
-            case 1:
-                Name = "Building: "+GetBuildingName(tt_cmn_ptr->UnitResearch[loop]);
-                break;
-            case 2:
-                Name = "Unit: "+GetBuildingName(tt_cmn_ptr->UnitResearch[loop]);
-                break;
-            case 3:
-                Name = "Technology: "+GetSimpleResearchName(tt_cmn_ptr->UnitResearch[loop]);
-                break;
-            default:
-                Name = FormatInt(tt_cmn_ptr->Mode[loop])+" None: "+FormatInt(tt_cmn_ptr->UnitResearch[loop]);
-        }
-        if(SearchMatches(" " + Name.Lower() + " "))
-        {
-            area.List->names.Add(Name);
-            area.List->indexes.push_back(loop);
+            std::string Name;
+            switch (tt_cmn_ptr->Mode[loop])
+            {
+                case 0:
+                    Name = "Age: " + FormatInt(tt_cmn_ptr->UnitResearch[loop]);
+                    break;
+                case 1:
+                    Name = "Building: " + GetBuildingName(tt_cmn_ptr->UnitResearch[loop]);
+                    break;
+                case 2:
+                    Name = "Unit: " + GetBuildingName(tt_cmn_ptr->UnitResearch[loop]);
+                    break;
+                case 3:
+                    Name = "Technology: " + GetSimpleResearchName(tt_cmn_ptr->UnitResearch[loop]);
+                    break;
+                default:
+                    Name = FormatInt(tt_cmn_ptr->Mode[loop]) + " None: " + FormatInt(tt_cmn_ptr->UnitResearch[loop]);
+            }
+
+            if (SearchMatches(Name))
+            {
+                area.List->names.Add(Name);
+                area.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(area.List, &TTItemIDs);
@@ -1751,9 +1779,9 @@ void AGE_Frame::OnTTUnitItemCopyToUnits(wxCommandEvent &event)
     }
 }
 
-wxString AGE_Frame::GetTTResearchName(int index, bool filter)
+std::string AGE_Frame::GetTTResearchName(int index, bool filter) const
 {
-    wxString name;
+    std::string name;
     if (filter)
     {
         for (auto &f : TechTreeTechFilterFunctions)
@@ -1767,14 +1795,16 @@ wxString AGE_Frame::GetTTResearchName(int index, bool filter)
     {
         return name;
     }
+
     if (UseTechTreeTechName)
     {
-        wxString DynamicName = TranslatedText(dataset->Techs[techId].LanguageDLLName, 64);
+        std::string DynamicName = GetLocalizedString(dataset->Techs[techId].LanguageDLLName, 64);
         if (!DynamicName.empty())
         {
             return name + DynamicName;
         }
     }
+
     if (!dataset->Techs[techId].Name.empty())
     {
         return name + dataset->Techs[techId].Name;
@@ -1850,17 +1880,17 @@ void AGE_Frame::ListTTResearches()
 
 void AGE_Frame::InitTTResearches()
 {
-    InitSearch(TechTrees_MainList_Researches_Search->GetValue().MakeLower(), TechTrees_MainList_Researches_Search_R->GetValue().MakeLower());
+    InitSearch(TechTrees_MainList_Researches_Search, TechTrees_MainList_Researches_Search_R);
     SearchAnd = TechTrees_MainList_Researches_UseAnd[0]->GetValue();
     ExcludeAnd = TechTrees_MainList_Researches_UseAnd[1]->GetValue();
     PrepTTResearchSearch();
 
     TechTrees_MainList_Researches_ListV->Sweep();
 
-    for(size_t loop = 0; loop < dataset->TechTree.ResearchConnections.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TechTree.ResearchConnections.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetTTResearchName(loop, true);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetTTResearchName(loop, true));
+        if (SearchMatches(Name))
         {
             TechTrees_MainList_Researches_ListV->names.Add(Name);
             TechTrees_MainList_Researches_ListV->indexes.push_back(loop);
@@ -1976,18 +2006,20 @@ void AGE_Frame::OnTTResearchBuildingSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTResearchBuildings()
 {
-    InitSearch(TechTrees_Researches_Buildings.Search->GetValue().MakeLower(), TechTrees_Researches_Buildings.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Researches_Buildings.Search, TechTrees_Researches_Buildings.SearchRecursive);
 
     TechTrees_Researches_Buildings.List->Sweep();
 
-    if (TTResConIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings.size(); ++loop)
+    if (!TTResConIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetBuildingName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings.size(); ++loop)
         {
-            TechTrees_Researches_Buildings.List->names.Add(Name);
-            TechTrees_Researches_Buildings.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetBuildingName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Researches_Buildings.List->names.Add(Name);
+                TechTrees_Researches_Buildings.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Researches_Buildings.List, &TTResBuildIDs);
@@ -2090,18 +2122,20 @@ void AGE_Frame::OnTTResearchUnitSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTResearchUnits()
 {
-    InitSearch(TechTrees_Researches_Units.Search->GetValue().MakeLower(), TechTrees_Researches_Units.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Researches_Units.Search, TechTrees_Researches_Units.SearchRecursive);
 
     TechTrees_Researches_Units.List->Sweep();
 
-    if (TTResConIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units.size(); ++loop)
+    if (!TTResConIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetUnitLineUnitName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units.size(); ++loop)
         {
-            TechTrees_Researches_Units.List->names.Add(Name);
-            TechTrees_Researches_Units.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Researches_Units.List->names.Add(Name);
+                TechTrees_Researches_Units.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Researches_Units.List, &TTResUnitIDs);
@@ -2204,18 +2238,20 @@ void AGE_Frame::OnTTResearchResearchSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTResearchResearches()
 {
-    InitSearch(TechTrees_Researches_Researches.Search->GetValue().MakeLower(), TechTrees_Researches_Researches.SearchRecursive->GetValue().MakeLower());
+    InitSearch(TechTrees_Researches_Researches.Search, TechTrees_Researches_Researches.SearchRecursive);
 
     TechTrees_Researches_Researches.List->Sweep();
 
-    if (TTResConIDs.size())
-    for(size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs.size(); ++loop)
+    if (!TTResConIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetSimpleResearchName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs.size(); ++loop)
         {
-            TechTrees_Researches_Researches.List->names.Add(Name);
-            TechTrees_Researches_Researches.List->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetSimpleResearchName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs[loop]));
+            if (SearchMatches(Name))
+            {
+                TechTrees_Researches_Researches.List->names.Add(Name);
+                TechTrees_Researches_Researches.List->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(TechTrees_Researches_Researches.List, &TTResResIDs);
@@ -3328,7 +3364,7 @@ void AGE_Frame::CreateTechTreeControls()
     });
     TechTrees_Ages_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
     {
-        TechTrees_Ages_Items.Mode->ChangeValue(lexical_cast<std::string>(TechTrees_Ages_Items.ModeCombo->GetSelection()));
+        TechTrees_Ages_Items.Mode->ChangeValue(std::to_string(TechTrees_Ages_Items.ModeCombo->GetSelection()));
         TechTrees_Ages_Items.Mode->SaveEdits(true);
         ListTTAgeItems();
     });
@@ -3540,7 +3576,7 @@ void AGE_Frame::CreateTechTreeControls()
     });
     TechTrees_Buildings_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
     {
-        TechTrees_Buildings_Items.Mode->ChangeValue(lexical_cast<std::string>(TechTrees_Buildings_Items.ModeCombo->GetSelection()));
+        TechTrees_Buildings_Items.Mode->ChangeValue(std::to_string(TechTrees_Buildings_Items.ModeCombo->GetSelection()));
         TechTrees_Buildings_Items.Mode->SaveEdits(true);
         ListTTBuildingItems();
     });
@@ -3561,7 +3597,7 @@ void AGE_Frame::CreateTechTreeControls()
     });
     TechTrees_Units_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
     {
-        TechTrees_Units_Items.Mode->ChangeValue(lexical_cast<std::string>(TechTrees_Units_Items.ModeCombo->GetSelection()));
+        TechTrees_Units_Items.Mode->ChangeValue(std::to_string(TechTrees_Units_Items.ModeCombo->GetSelection()));
         TechTrees_Units_Items.Mode->SaveEdits(true);
         ListTTUnitItems();
     });
@@ -3592,7 +3628,7 @@ void AGE_Frame::CreateTechTreeControls()
     });
     TechTrees_Researches_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
     {
-        TechTrees_Researches_Items.Mode->ChangeValue(lexical_cast<std::string>(TechTrees_Researches_Items.ModeCombo->GetSelection()));
+        TechTrees_Researches_Items.Mode->ChangeValue(std::to_string(TechTrees_Researches_Items.ModeCombo->GetSelection()));
         TechTrees_Researches_Items.Mode->SaveEdits(true);
         ListTTResearchItems();
     });

@@ -3,20 +3,21 @@
 #include "../Main.h"
 #include "../Loaders.h"
 
-const wxString MirrorHelp = "Angle count clockwise from east after mirroring starts.\n"
+const std::string MirrorHelp = "Angle count clockwise from east after mirroring starts.\n"
     "Angles before south are mirrored too.\nFrom the graphics scanner, if the graphic mirror is > 0,\n"
     "mirror = (angle_count >> 1) + (angle_count >> 2)";
 
-std::vector<std::function<wxString(genie::Graphic*)>> GraphicFilterFunctions;
+std::vector<std::function<std::string(genie::Graphic *)>> GraphicFilterFunctions;
 bool UseGraphicName;
 
-wxString AGE_Frame::GetGraphicName(int index, bool filter)
+std::string AGE_Frame::GetGraphicName(int index, bool filter) const
 {
     if (GenieVersion >= genie::GV_AoE && dataset->GraphicPointers[index] == 0)
     {
         return "Nonexistent";
     }
-    wxString name;
+
+    std::string name;
     if (filter)
     {
         for (auto &f : GraphicFilterFunctions)
@@ -24,10 +25,12 @@ wxString AGE_Frame::GetGraphicName(int index, bool filter)
             name += f(&dataset->Graphics[index]) + ", ";
         }
     }
+
     if (UseGraphicName && !dataset->Graphics[index].Name.empty())
     {
         return name + dataset->Graphics[index].Name;
     }
+
     if (!dataset->Graphics[index].FileName.empty())
     {
         return name + dataset->Graphics[index].FileName;
@@ -98,10 +101,11 @@ void AGE_Frame::PrepGraphicSearch()
         else if (label.compare("Coordinates") == 0)
             GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "xy " + FormatInt(graphic_ptr->Coordinates[0])
-                + " " + FormatInt(graphic_ptr->Coordinates[1])
-                + " " + FormatInt(graphic_ptr->Coordinates[2])
-                + " " + FormatInt(graphic_ptr->Coordinates[3]);
+            return std::format("xy {} {} {} {}",
+                FormatInt(graphic_ptr->Coordinates[0]),
+                FormatInt(graphic_ptr->Coordinates[1]),
+                FormatInt(graphic_ptr->Coordinates[2]),
+                FormatInt(graphic_ptr->Coordinates[3]));
         });
         else if (label.compare("Delta Count") == 0)
             GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
@@ -116,34 +120,26 @@ void AGE_Frame::PrepGraphicSearch()
         else if (label.compare("Angle Sounds") == 0)
             GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            wxString name;
             if (graphic_ptr->AngleSoundsUsed)
             {
-                name = "AS " + FormatInt(graphic_ptr->AngleSounds[0].SoundID)
-                    + ", AS " + FormatInt(graphic_ptr->AngleSounds[0].SoundID2)
-                    + ", AS " + FormatInt(graphic_ptr->AngleSounds[0].SoundID3);
+                return std::format("AS {}, AS {}, AS {}",
+                    FormatInt(graphic_ptr->AngleSounds[0].SoundID),
+                    FormatInt(graphic_ptr->AngleSounds[0].SoundID2),
+                    FormatInt(graphic_ptr->AngleSounds[0].SoundID3));
             }
-            else
-            {
-                name = "None";
-            }
-            return name;
+            return std::string("None");
         });
         else if (label.compare("Angle Wave Works Sounds") == 0)
             GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            wxString name;
             if (graphic_ptr->AngleSoundsUsed)
             {
-                name = "AWS " + FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID)
-                    + ", AWS " + FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID2)
-                    + ", AWS " + FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID3);
+                return std::format("AWS {}, AWS {}, AWS {}",
+                    FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID),
+                    FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID2),
+                    FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID3));
             }
-            else
-            {
-                name = "None";
-            }
-            return name;
+            return std::string("None");
         });
         else if (label.compare("Frames per Angle") == 0)
             GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
@@ -203,28 +199,32 @@ void AGE_Frame::ListGraphics(bool all)
 
 void AGE_Frame::InitGraphics(bool all)
 {
-    InitSearch(Graphics_Graphics_Search->GetValue().MakeLower(), Graphics_Graphics_Search_R->GetValue().MakeLower());
+    InitSearch(Graphics_Graphics_Search, Graphics_Graphics_Search_R);
     SearchAnd = Graphics_Graphics_UseAnd[0]->GetValue();
     ExcludeAnd = Graphics_Graphics_UseAnd[1]->GetValue();
     PrepGraphicSearch();
 
     Graphics_Graphics_ListV->Sweep();
-    if(all)
+    if (all)
     {
         graphic_names.Clear();
         graphic_names.Alloc(1 + dataset->Graphics.size());
         graphic_names.Add("-1 - None");
     }
 
-    for(size_t loop = 0; loop < dataset->Graphics.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Graphics.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetGraphicName(loop, true);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetGraphicName(loop, true));
+        if (SearchMatches(Name))
         {
             Graphics_Graphics_ListV->names.Add(Name);
             Graphics_Graphics_ListV->indexes.push_back(loop);
         }
-        if(all) graphic_names.Add(FormatInt(loop)+" - "+GetGraphicName(loop));
+
+        if (all)
+        {
+            graphic_names.Add(std::format("{} - {}", FormatInt(loop), GetGraphicName(loop)));
+        }
     }
 
     RefreshList(Graphics_Graphics_ListV, &GraphicIDs);
@@ -294,11 +294,11 @@ void AGE_Frame::OnGraphicSelect(wxCommandEvent &event)
     {
         selections = GenieVersion < genie::GV_AoE ? 1 : dataset->GraphicPointers[GraphicIDs.front()];
     }
+
     if (GraphicPointer)
     {
-        int goodMirrorMode = (GraphicPointer->AngleCount >> 1) + (GraphicPointer->AngleCount >> 2);
-        Graphics_MirroringMode->SetToolTip("If used, should be " +
-            lexical_cast<std::string>(goodMirrorMode) + " for this sprite.\n" + MirrorHelp);
+        int GoodMirrorMode = (GraphicPointer->AngleCount >> 1) + (GraphicPointer->AngleCount >> 2);
+        Graphics_MirroringMode->SetToolTip(std::format("If used, should be {} for this sprite.\n{}", GoodMirrorMode, MirrorHelp));
         gallery.datID = GraphicIDs.front();
         gallery.reload(); // Force reloading delta graphics.
     }
@@ -964,12 +964,14 @@ void AGE_Frame::OnGraphicsDisable(wxCommandEvent &event)
     ListGraphics();
 }
 
-wxString AGE_Frame::GetGraphicDeltaName(int index)
+std::string AGE_Frame::GetGraphicDeltaName(int index) const
 {
-    int deltaID = dataset->Graphics[GraphicIDs.front()].Deltas[index].GraphicID;
-    if(deltaID < dataset->Graphics.size())
-    return lexical_cast<std::string>(deltaID) + ": " + GetGraphicName(deltaID, false);
-    return "Re-drawer "+lexical_cast<std::string>(deltaID);
+    int DeltaID = dataset->Graphics[GraphicIDs.front()].Deltas[index].GraphicID;
+    if (DeltaID < dataset->Graphics.size())
+    {
+        return std::format("{}: {}", FormatInt(DeltaID), GetGraphicName(DeltaID, false));
+    }
+    return "Re-drawer " + FormatInt(DeltaID);
 }
 
 void AGE_Frame::OnGraphicDeltasSearch(wxCommandEvent &event)
@@ -980,18 +982,20 @@ void AGE_Frame::OnGraphicDeltasSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListGraphicDeltas()
 {
-    InitSearch(Graphics_Deltas_Search->GetValue().MakeLower(), Graphics_Deltas_Search_R->GetValue().MakeLower());
+    InitSearch(Graphics_Deltas_Search, Graphics_Deltas_Search_R);
 
     Graphics_Deltas_ListV->Sweep();
 
-    if(Graphics_Graphics_ListV->GetSelectedCount())
-    for(size_t loop = 0; loop < dataset->Graphics[GraphicIDs.front()].Deltas.size(); ++loop)
+    if (Graphics_Graphics_ListV->GetSelectedCount())
     {
-        wxString Name = FormatInt(loop)+" - "+GetGraphicDeltaName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->Graphics[GraphicIDs.front()].Deltas.size(); ++loop)
         {
-            Graphics_Deltas_ListV->names.Add(Name);
-            Graphics_Deltas_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetGraphicDeltaName(loop));
+            if (SearchMatches(Name))
+            {
+                Graphics_Deltas_ListV->names.Add(Name);
+                Graphics_Deltas_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(Graphics_Deltas_ListV, &DeltaIDs);
@@ -1104,12 +1108,13 @@ void AGE_Frame::OnGraphicDeltasCopyToGraphics(wxCommandEvent &event)
     }
 }
 
-wxString AGE_Frame::GetGraphicAngleSoundName(int index)
+std::string AGE_Frame::GetGraphicAngleSoundName(int index) const
 {
     // Sounds 1, 2, 3 - Delays 1, 2, 3
     genie::GraphicAngleSound &angle = dataset->Graphics[GraphicIDs.front()].AngleSounds[index];
-    return "Sounds: "+FormatInt(angle.SoundID)+", "+FormatInt(angle.SoundID2)+", "+FormatInt(angle.SoundID3)
-        +", Delays: "+FormatInt(angle.FrameNum)+", "+FormatInt(angle.FrameNum2)+", "+FormatInt(angle.FrameNum3);
+    return std::format("Sounds: {}, {}, {}, Delays: {}, {}, {}",
+        FormatInt(angle.SoundID), FormatInt(angle.SoundID2), FormatInt(angle.SoundID3),
+        FormatInt(angle.FrameNum), FormatInt(angle.FrameNum2), FormatInt(angle.FrameNum3));
 }
 
 void AGE_Frame::OnGraphicAngleSoundsSearch(wxCommandEvent &event)
@@ -1122,11 +1127,13 @@ void AGE_Frame::ListGraphicAngleSounds()
 {
     Graphics_AngleSounds_ListV->Sweep();
 
-    if(Graphics_Graphics_ListV->GetSelectedCount())
-    for(size_t loop = 0; loop < dataset->Graphics[GraphicIDs.front()].AngleSounds.size(); ++loop)
+    if (Graphics_Graphics_ListV->GetSelectedCount())
     {
-        Graphics_AngleSounds_ListV->names.Add(FormatInt(loop)+" - "+GetGraphicAngleSoundName(loop));
-        Graphics_AngleSounds_ListV->indexes.push_back(loop);
+        for (size_t loop = 0; loop < dataset->Graphics[GraphicIDs.front()].AngleSounds.size(); ++loop)
+        {
+            Graphics_AngleSounds_ListV->names.Add(std::format("{} - {}", FormatInt(loop), GetGraphicAngleSoundName(loop)));
+            Graphics_AngleSounds_ListV->indexes.push_back(loop);
+        }
     }
 
     RefreshList(Graphics_AngleSounds_ListV, &AttackSoundIDs);
@@ -1996,136 +2003,16 @@ void AGE_Frame::OnUpdateCombo_Graphics(wxCommandEvent &event)
     ReloadAngles();
 }
 
-void AGE_Frame::LoadSpriteDeltaFile(wxCommandEvent &event)
-{
-    wxFileDialog dd(this, "Open sprite change list", "", "tr_spred.txt",
-        "Sprite editor files (*.txt)|*.txt", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-    if (dd.ShowModal() == wxID_OK && dataset)
-    {
-        wxBusyCursor WaitCursor;
-        std::string line(dd.GetPath());
-        std::ifstream infile(line);
-        while (getline(infile, line))
-        {
-            wxArrayString pieces(wxStringTokenize(line, "\t"));
-            for (size_t loop = 1, spriteID = static_cast<size_t>(-1), deltaID = static_cast<size_t>(-1); loop < pieces.GetCount(); ++loop)
-            {
-                switch (loop)
-                {
-                    case 1: // ID
-                    {
-                        try
-                        {
-                            spriteID = lexical_cast<uint32_t>(pieces[1]);
-                        }
-                        catch (const bad_lexical_cast &)
-                        {
-                            wxMessageBox(pieces[1], "Invalid sprite index");
-                        }
-                        if (spriteID < dataset->Graphics.size()) break;
-                        else goto LINE_PARSED;
-                    }
-                    case 2: // Either index of the delta or the sprite number of the delta.
-                    {
-                        try
-                        {
-                            deltaID = lexical_cast<uint32_t>(pieces[2]);
-                        }
-                        catch (const bad_lexical_cast &)
-                        {
-                            wxMessageBox(pieces[2], "Invalid delta number");
-                        }
-                        break;
-                    }
-                    case 3: // Add, Delete, Change
-                    {
-                        switch (static_cast<char>(pieces[3][0]))
-                        {
-                            case 'A':
-                            {
-                                if (deltaID < dataset->Graphics.size())
-                                {
-                                    genie::GraphicDelta newDelta;
-                                    newDelta.setGameVersion(GenieVersion);
-                                    newDelta.GraphicID = deltaID;
-                                    // Fixup the index of the delta for offset setting.
-                                    deltaID = dataset->Graphics[spriteID].Deltas.size();
-                                    dataset->Graphics[spriteID].Deltas.push_back(newDelta);
-                                    break;
-                                }
-                                else
-                                {
-                                    wxMessageBox(pieces[2], "Trying to add reference to nonexistent sprite!");
-                                    goto LINE_PARSED;
-                                }
-                            }
-                            case 'D': // Delete immediately and proceed to next line.
-                            {
-                                auto &deltas = dataset->Graphics[spriteID].Deltas;
-                                if (deltaID < deltas.size())
-                                {
-                                    deltas.erase(deltas.begin() + deltaID);
-                                }
-                                goto LINE_PARSED;
-                            }
-                        }
-                        break;
-                    }
-                    case 4: // Offset X
-                    {
-                        if (deltaID >= dataset->Graphics[spriteID].Deltas.size())
-                        {
-                            wxMessageBox(line, "Skipping nonexistent delta " + pieces[2] + "!");
-                            goto LINE_PARSED;
-                        }
-                        try
-                        {
-                            dataset->Graphics[spriteID].Deltas[deltaID].OffsetX = lexical_cast<int16_t>(pieces[4]);
-                        }
-                        catch (const bad_lexical_cast &)
-                        {
-                            wxMessageBox(pieces[4], "Invalid X offset");
-                        }
-                        break;
-                    }
-                    case 5: // Offset Y
-                    {
-                        try // In case of missing new line.
-                        {
-                            dataset->Graphics[spriteID].Deltas[deltaID].OffsetY = lexical_cast<int16_t>(pieces[5]);
-                        }
-                        catch (const bad_lexical_cast &)
-                        {
-                            wxMessageBox(pieces[5], "Invalid Y offset");
-                        }
-                        break;
-                    }
-                }
-            }
-        LINE_PARSED:;
-        }
-        // In case the currently viewed graphics was changed.
-        gallery.reload();
-        ListGraphicDeltas();
-        if (slp_window)
-        {
-            slp_view->Refresh();
-        }
-    }
-}
-
 void AGE_Frame::LoadSpriteDeltaFileWithDialog(wxCommandEvent &event)
 {
-    uint32_t spriteID;
     if (GraphicIDs.size() != 1)
     {
         wxMessageBox("A single graphic has to be selected from the list");
         return;
     }
-    spriteID = GraphicIDs[0];
 
     wxString cwd = wxGetCwd();
-    wxFileDialog dd(nullptr, "Open sprite change list", cwd, "tr_spred.txt",
+    wxFileDialog dd(this, "Open sprite change list", cwd, "tr_spred.txt",
         "Sprite editor files (*.txt)|*.txt", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 
     if (dd.ShowModal() == wxID_OK && dataset)
@@ -2133,24 +2020,23 @@ void AGE_Frame::LoadSpriteDeltaFileWithDialog(wxCommandEvent &event)
         wxBusyCursor WaitCursor;
         std::string filePath(dd.GetPath());
 
-        ParseSpriteDeltaFile(filePath, spriteID);
+        ParseSpriteDeltaFile(filePath, GraphicIDs[0]);
     }
 }
+
 void AGE_Frame::LoadSpriteDeltaFileAuto(wxCommandEvent &event)
 {
-    uint32_t spriteID;
     if (GraphicIDs.size() != 1)
     {
         wxMessageBox("A single graphic has to be selected from the list");
         return;
     }
-    spriteID = GraphicIDs[0];
 
     wxString cwd = wxGetCwd();
     wxFileName path(cwd, "tr_spred.txt");
     wxString fullPath = path.GetFullPath();
 
-    ParseSpriteDeltaFile(std::string(fullPath.mb_str()), spriteID);
+    ParseSpriteDeltaFile(fullPath.ToStdString(), GraphicIDs[0]);
 }
 
 void AGE_Frame::ParseSpriteDeltaFile(std::string filePath, uint32_t spriteID)
@@ -2165,14 +2051,13 @@ void AGE_Frame::ParseSpriteDeltaFile(std::string filePath, uint32_t spriteID)
 
     std::string line;
     std::vector<genie::GraphicDelta> spriteDeltaList;
-    size_t index = 0;
 
     while (getline(infile, line))
     {
         wxArrayString pieces(wxStringTokenize(line, "\t"));
 
         uint32_t deltaID;
-        uint16_t offsetX, offsetY;
+        int16_t offsetX, offsetY;
 
         if (pieces.size() != 3)
         {
@@ -2181,41 +2066,29 @@ void AGE_Frame::ParseSpriteDeltaFile(std::string filePath, uint32_t spriteID)
         }
 
         // Sprite delta ID
-        try
-        {
-            deltaID = lexical_cast<uint32_t>(pieces[0]);
-        }
-        catch (const bad_lexical_cast&)
+        if (!TryParse(pieces[0].ToStdString(), deltaID))
         {
             wxMessageBox(pieces[0], "Invalid delta sprite ID");
             return;
         }
 
-        if (deltaID < 0 || deltaID > dataset->Graphics.size())
+        // Offset X
+        if (deltaID >= dataset->Graphics[spriteID].Deltas.size())
         {
-            wxMessageBox(pieces[0], "Sprite ID out of range");
+            wxMessageBox(line, "Skipping nonexistent delta " + pieces[0] + "!");
             return;
         }
 
-        // Offset X
-        try
+        if (!TryParse(pieces[1].ToStdString(), offsetX))
         {
-            offsetX = lexical_cast<uint32_t>(pieces[1]);
-        }
-        catch (const bad_lexical_cast&)
-        {
-            wxMessageBox(pieces[1], "Invalid offset X");
+            wxMessageBox(pieces[1], "Invalid X offset");
             return;
         }
 
         // Offset Y
-        try
+        if (!TryParse(pieces[2].ToStdString(), offsetY))
         {
-            offsetY = lexical_cast<uint32_t>(pieces[2]);
-        }
-        catch (const bad_lexical_cast&)
-        {
-            wxMessageBox(pieces[2], "Invalid offset Y");
+            wxMessageBox(pieces[2], "Invalid Y offset");
             return;
         }
 
@@ -2224,11 +2097,7 @@ void AGE_Frame::ParseSpriteDeltaFile(std::string filePath, uint32_t spriteID)
         newDelta.GraphicID = deltaID;
         newDelta.OffsetX = offsetX;
         newDelta.OffsetY = offsetY;
-        // Fixup the index of the delta for offset setting.
-        deltaID = index;
         spriteDeltaList.push_back(newDelta);
-
-        ++index;
     }
 
     dataset->Graphics[spriteID].Deltas.clear();

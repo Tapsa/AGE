@@ -1,7 +1,25 @@
 #pragma once
+#include <charconv>
 #include <string>
+#include <string_view>
+#include <system_error>
 #include <vector>
 #include <wx/textctrl.h>
+
+template <typename T>
+bool TryParse(const std::string_view s, T &out)
+{
+    T value{};
+    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
+
+    if (ec != std::errc{} || ptr != s.data() + s.size())
+    {
+        return false;
+    }
+
+    out = value;
+    return true;
+}
 
 //  The purpose of these custom text controls is that you get specified error messages
 //  when your mouse cursor focus gets off from a data edit box.
@@ -18,7 +36,7 @@ public:
 
     inline void clear() { container.clear(); }
     inline void prepend(void *data) { container.push_back(data); }
-    virtual void replenish() = 0;
+    virtual void Replenish() = 0;
     virtual int SaveEdits(bool forced = false) = 0;
     void SetAsText(unsigned value);
     void update();
@@ -30,7 +48,6 @@ public:
 protected:
     inline void OnKillFocus(wxFocusEvent &event) { event.Skip(); SaveEdits(); }
     inline void OnEnter(wxCommandEvent &) { SaveEdits(true); }
-    bool BatchCheck(std::string &value, short &batchMode) const;
     void HandleResults(int casted);
 
     size_t editedFileId, numEdits;
@@ -56,22 +73,17 @@ public:
     void SetCastType(const ContainerType type);
 
 private:
-    inline void replenish() override { (this->*ShowNumber)(); }
+    inline void Replenish() override { (this->*ShowNumber)(); }
     inline int SaveEdits(bool forced) override { return (this->*SaveChanges)(forced); }
-    void (NumberControl:: *ShowNumber)(void) = nullptr;
-    int (NumberControl:: *SaveChanges)(bool) = nullptr;
+    void (NumberControl::*ShowNumber)() = nullptr;
+    int (NumberControl::*SaveChanges)(bool) = nullptr;
 
-    void ShowNumberAsUByte(void);
-    void ShowNumberAsFloat(void);
-    void ShowNumberAsLong(void);
-    void ShowNumberAsULong(void);
-    void ShowNumberAsShort(void);
+    template <typename T>
+    void ShowNumberAs();
+    void ShowNumberAsFloat();
 
-    int SaveChangesAsUByte(bool force = false);
-    int SaveChangesAsFloat(bool force = false);
-    int SaveChangesAsLong(bool force = false);
-    int SaveChangesAsULong(bool force = false);
-    int SaveChangesAsShort(bool force = false);
+    template <typename T>
+    int SaveChangesAs(bool force = false);
 };
 
 class StringControl : public AGETextCtrl
@@ -80,7 +92,7 @@ public:
     StringControl(wxWindow *parent, BaseMainFrame *frame, std::vector<AGETextCtrl *> *group,
         unsigned length = NORMAL, bool connect = true);
     int SaveEdits(bool forced = false) override;
-    void replenish() override;
+    void Replenish() override;
     inline void setMaxChars(unsigned short size) { maxSize = size; }
 
 private:

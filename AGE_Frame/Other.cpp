@@ -49,7 +49,7 @@ genie::GameVersion EditorVersionAsGameVersion(int ver)
 
 wxString FixEditorVersion(wxString ver)
 {
-    switch (lexical_cast<int>(ver))
+    switch (wxAtoi(ver))
     {
         case EV_TEST:
             return "Test      ";
@@ -102,9 +102,8 @@ void AGE_Frame::OnOpen(wxCommandEvent&)
 {
     if(popUp.unSaved > 0)
     {
-        int answer = wxMessageBox("Do you want to save changes made to open files?\nThere are "
-                        +lexical_cast<std::string>(popUp.unSaved)+" unsaved changes.",
-                        "Advanced Genie Editor", wxICON_QUESTION | wxCANCEL | wxYES_NO);
+        int answer = wxMessageBox(std::format("Do you want to save changes made to open files?\nThere are {} unsaved changes.", popUp.unSaved),
+            "Advanced Genie Editor", wxICON_QUESTION | wxCANCEL | wxYES_NO);
         if(answer != wxNO)
         {
             if(answer == wxYES)
@@ -137,17 +136,17 @@ void AGE_Frame::OnOpen(wxCommandEvent&)
                 OpenBox.RecentValues[i].Alloc(13);
                 wxString temp, entry = "Recent" + wxString::Format("%04d", i + 1);
                 RecentOpen.Read(entry + "/DatVersion", &temp, "-1");
-                if (RecentVersion < 2 && lexical_cast<int>(temp) > EV_TC)
+                if (RecentVersion < 2 && wxAtoi(temp) > EV_TC)
                 {
                     temp = "-1";
                 }
                 if (RecentVersion < 4)
                 {
-                    int version = lexical_cast<int>(temp);
+                    int version = wxAtoi(temp);
                     if (version > EV_EF)
                     {
                         ++version;
-                        temp = lexical_cast<std::string>(version);
+                        temp = std::to_string(version);
                     }
                 }
                 OpenBox.RecentValues[i].Add(temp);
@@ -205,7 +204,7 @@ void AGE_Frame::OnOpen(wxCommandEvent&)
 
         OpenBox.DriveLetterBox->ChangeValue(DriveLetter);
         OpenBox.LanguageBox->ChangeValue(Language);
-        OpenBox.TerrainsBox->ChangeValue(lexical_cast<std::string>(CustomTerrains));
+        OpenBox.TerrainsBox->ChangeValue(std::to_string(CustomTerrains));
         OpenBox.Path_DRS->SetPath(FolderDRS);
         OpenBox.Path_DRS2->SetPath(FolderDRS2);
         OpenBox.Path_DRS3->SetPath(Path1stDRS);
@@ -249,7 +248,7 @@ void AGE_Frame::OnOpen(wxCommandEvent&)
         DriveLetter = OpenBox.DriveLetterBox->GetValue();
         CustomFolder = OpenBox.Path_CustomDefault->GetPath();
         Language = OpenBox.LanguageBox->GetValue();
-        CustomTerrains = lexical_cast<int>(OpenBox.TerrainsBox->GetValue());
+        CustomTerrains = wxAtoi(OpenBox.TerrainsBox->GetValue());
         DatFileName = OpenBox.Path_DatFileLocation->GetPath();
 
         LangsUsed = OpenBox.CheckBox_LangFileLocation->IsChecked() ? LangsUsed | 1 : LangsUsed & ~1;
@@ -283,7 +282,7 @@ void AGE_Frame::OnOpen(wxCommandEvent&)
         ++popUp.loadedFileId;
 
         {
-            wxConfig Config("", "", "AGE2\\ConfigWindow" + lexical_cast<std::string>(window_num + 1), "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
+            wxConfig Config("", "", std::format("AGE2\\ConfigWindow{}", window_num + 1), "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
             Config.Write("DefaultFiles/DriveLetter", DriveLetter);
             Config.Write("DefaultFiles/CustomFolder", CustomFolder);
             Config.Write("DefaultFiles/Version", GameVersion);
@@ -317,7 +316,7 @@ void AGE_Frame::OnOpen(wxCommandEvent&)
 
         wxArrayString latest;
         latest.Alloc(13);
-        latest.Add(lexical_cast<std::string>(GameVersion));
+        latest.Add(std::to_string(GameVersion));
         latest.Add(DatFileName);
         latest.Add(LangFileName);
         latest.Add(LangX1FileName);
@@ -673,7 +672,7 @@ void AGE_Frame::OnOpen(wxCommandEvent&)
 
         How2List = ListMode::SEARCH;
         FillListsBasedOnGameVersion();
-        SetStatusText(lexical_cast<std::string>(dataset->FileVersion), 4);
+        SetStatusText(dataset->FileVersion, 4);
         DataOpened = true;
         TabBar_Main->Freeze();
         OnGameVersionChange();
@@ -1122,17 +1121,17 @@ void AGE_Frame::OnSave(wxCommandEvent&)
             SaveBox.RecentValues[i].Alloc(5);
             wxString temp, entry = "Recent" + wxString::Format("%04d", i + 1);
             RecentSave.Read(entry + "/DatVersion", &temp, "-1");
-            if (RecentVersion < 2 && lexical_cast<int>(temp) > EV_TC)
+            if (RecentVersion < 2 && wxAtoi(temp) > EV_TC)
             {
                 temp = "-1";
             }
             if (RecentVersion < 4)
             {
-                int version = lexical_cast<int>(temp);
+                int version = wxAtoi(temp);
                 if (version > EV_EF)
                 {
                     ++version;
-                    temp = lexical_cast<std::string>(version);
+                    temp = std::to_string(version);
                 }
             }
             SaveBox.RecentValues[i].Add(temp);
@@ -1226,7 +1225,7 @@ void AGE_Frame::OnSave(wxCommandEvent&)
     }
 
     {
-        wxConfig Config("", "", "AGE2\\ConfigWindow"+lexical_cast<std::string>(window_num + 1), "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
+        wxConfig Config("", "", std::format("AGE2\\ConfigWindow{}", window_num + 1), "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
         Config.Write("DefaultFiles/SyncSaveWithOpen", SyncSaveWithOpen);
         Config.Write("DefaultFiles/SaveVersion", SaveGameVersion);
         Config.Write("DefaultFiles/SaveDatFilename", SaveDatFileName);
@@ -1254,7 +1253,7 @@ void AGE_Frame::OnSave(wxCommandEvent&)
     {
         wxArrayString latest;
         latest.Alloc(5);
-        latest.Add(lexical_cast<std::string>(SaveGameVersion));
+        latest.Add(std::to_string(SaveGameVersion));
         latest.Add(SaveDatFileName);
         latest.Add(SaveLangFileName);
         latest.Add(SaveLangX1FileName);
@@ -1330,11 +1329,10 @@ void AGE_Frame::OnSave(wxCommandEvent&)
             BordersInTerrains /= TerrainsInData;
             if (TerrainsInData != BordersInTerrains)
             {
-                wxString viesti = "Send file to Tapsa for repair!\nTerrains: " + lexical_cast<std::string>(TerrainsInData);
-                viesti += "\nBorders: " + lexical_cast<std::string>(BordersInTerrains);
-                viesti += "\nLoaded game version: " + lexical_cast<std::string>(dataset->TerrainBlock.getGameVersion());
-                viesti += "\nTerrain game version: " + lexical_cast<std::string>(dataset->TerrainBlock.Terrains.front().getGameVersion());
-                wxMessageBox(viesti);
+                wxMessageBox(std::format("Send file to Tapsa for repair!\nTerrains: {}\nBorders: {}\nLoaded game version: {}\nTerrain game version: {}",
+                    TerrainsInData, BordersInTerrains,
+                    static_cast<int>(dataset->TerrainBlock.getGameVersion()),
+                    static_cast<int>(dataset->TerrainBlock.Terrains.front().getGameVersion())));
             }
             // <-- ends here
         }
@@ -1395,7 +1393,7 @@ void AGE_Frame::OnSave(wxCommandEvent&)
         }
     }
 
-    SetStatusText("Selected files saved. "+lexical_cast<std::string>(popUp.unSaved)+" dat edits.", 0);
+    SetStatusText(std::format("Selected files saved. {} dat edits.", popUp.unSaved), 0);
     popUp.unSaved = 0;
 }
 
@@ -1785,13 +1783,16 @@ void AGE_Frame::OnMenuOption(wxCommandEvent &event)
         }
         case eAddWindow:
         {
-            for(size_t win = 0; win < 4; ++win)
-            if(!openEditors[win])
+            for (size_t win = 0; win < 4; ++win)
             {
-                AGE_Frame* newWindow = new AGE_Frame("AGE " + AboutDialog::AGE_VER + " window "+lexical_cast<std::string>(win+1), win);
-                wxCommandEvent open;
-                newWindow->OnOpen(open);
-                break;
+                if (!openEditors[win])
+                {
+                    AGE_Frame *newWindow = new AGE_Frame(std::format("Advanced Genie Editor {} - Window # {}",
+                        AboutDialog::AGE_VER.ToStdString(), win + 1), win);
+                    wxCommandEvent open;
+                    newWindow->OnOpen(open);
+                    break;
+                }
             }
             break;
         }
@@ -1865,13 +1866,14 @@ void AGE_Frame::OnMenuOption(wxCommandEvent &event)
             for(size_t sprite = 0; sprite < dataset->Graphics.size(); ++sprite)
             if(dataset->GraphicPointers[sprite])
             {
-                slp_csv.AddLine(lexical_cast<std::string>(dataset->Graphics[sprite].SLP)
-                            +','+dataset->Graphics[sprite].FileName
-                            +','+dataset->Graphics[sprite].Name
-                            +','+lexical_cast<std::string>(dataset->Graphics[sprite].FrameCount)
-                            +','+lexical_cast<std::string>(dataset->Graphics[sprite].AngleCount)
-                            +','+lexical_cast<std::string>(dataset->Graphics[sprite].AnimationDuration)
-                            +','+lexical_cast<std::string>(dataset->Graphics[sprite].ReplayDelay));
+                slp_csv.AddLine(std::format("{},{},{},{},{},{},{}",
+                    dataset->Graphics[sprite].SLP,
+                    dataset->Graphics[sprite].FileName,
+                    dataset->Graphics[sprite].Name,
+                    dataset->Graphics[sprite].FrameCount,
+                    dataset->Graphics[sprite].AngleCount,
+                    dataset->Graphics[sprite].AnimationDuration,
+                    dataset->Graphics[sprite].ReplayDelay));
             }
 
             size_t unit, civ, depth = 0;
@@ -1884,17 +1886,18 @@ void AGE_Frame::OnMenuOption(wxCommandEvent &event)
                 {
                     if(!dataset->Graphics[sprite].FileName.empty())
                     {
-                        obj_csv.AddLine(dataset->Civs[civ].Name
-                            +','+lexical_cast<std::string>((int)dataset->Civs[civ].IconSet)
-                            +','+lexical_cast<std::string>(unit)
-                            +','+dataset->Civs[civ].Units[unit].Name
-                            +','+TranslatedText(dataset->Civs[civ].Units[unit].LanguageDLLName, 24)
-                            //+','+lexical_cast<std::string>((int)dataset->Civs[civ].Units[unit].OcclusionMode)
-                            +','+dataset->Graphics[sprite].Name
-                            +','+dataset->Graphics[sprite].FileName
-                            +','+lexical_cast<std::string>((int)dataset->Graphics[sprite].Layer)
-                            +','+lexical_cast<std::string>(dataset->Graphics[sprite].FrameCount)
-                            +','+lexical_cast<std::string>(dataset->Graphics[sprite].AngleCount));
+                        obj_csv.AddLine(std::format("{},{},{},{},{},{},{},{},{},{}",
+                            dataset->Civs[civ].Name,
+                            dataset->Civs[civ].IconSet,
+                            unit,
+                            dataset->Civs[civ].Units[unit].Name,
+                            GetLocalizedString(dataset->Civs[civ].Units[unit].LanguageDLLName, 24),
+                            //dataset->Civs[civ].Units[unit].OcclusionMode,
+                            dataset->Graphics[sprite].Name,
+                            dataset->Graphics[sprite].FileName,
+                            dataset->Graphics[sprite].Layer,
+                            dataset->Graphics[sprite].FrameCount,
+                            dataset->Graphics[sprite].AngleCount));
                     }
                     if(depth == 1)
                     for(size_t delta = 0; delta < dataset->Graphics[sprite].Deltas.size(); ++delta)
@@ -1912,15 +1915,6 @@ void AGE_Frame::OnMenuOption(wxCommandEvent &event)
                 {
                     //int langname = dataset->Civs[civ].Units[unit].LanguageDLLName;
                     //int hotkey = dataset->Civs[civ].Units[unit].HotKey;
-
-                    /*obj_csv.AddLine(dataset->Civs[civ].Name
-                            +','+lexical_cast<std::string>((int)dataset->Civs[civ].IconSet)
-                            +','+lexical_cast<std::string>(unit)
-                            +','+dataset->Civs[civ].Units[unit].Name
-                            +','+lexical_cast<std::string>(langname)
-                            +','+TranslatedText(langname, 24)
-                            +','+lexical_cast<std::string>(hotkey)
-                            +','+TranslatedText(hotkey, 8));*/
 
                     //if(dataset->Civs[civ].Units[unit].OcclusionMode)
                     if(dataset->Civs[civ].UnitPointers[unit] != 0)
@@ -1985,14 +1979,13 @@ void AGE_Frame::OnMenuOption(wxCommandEvent &event)
             wxTextEntryDialog ted(this, "Enter new multiplier for data box widths",
                 "Set Box Width Multiplier", FormatFloat(boxWidthMultiplier));
             ted.SetTextValidator(wxFILTER_NUMERIC);
-            if(ted.ShowModal() == wxID_OK)
+            if (ted.ShowModal() == wxID_OK)
             {
-                try
+                if (TryParse(ted.GetValue().ToStdString(), boxWidthMultiplier))
                 {
-                    boxWidthMultiplier = lexical_cast<float>(ted.GetValue());
                     wxMessageBox("Please restart me!", "AGE");
                 }
-                catch(const bad_lexical_cast&)
+                else
                 {
                     wxMessageBox("Bad floating point", "AGE");
                 }
@@ -2002,22 +1995,26 @@ void AGE_Frame::OnMenuOption(wxCommandEvent &event)
         case eScrollRate:
         {
             wxTextEntryDialog ted(this, "Enter new scroll rate in pixels. 120 is the most sensitive.",
-                "Set Scroll Rate", FormatInt(AScrolled::rate * 120.f));
+                "Set Scroll Rate", FormatFloat(AScrolled::rate * 120.f));
             ted.SetTextValidator(wxFILTER_NUMERIC);
-            if(ted.ShowModal() == wxID_OK)
+            if (ted.ShowModal() == wxID_OK)
             {
-                try
+                float ScrollRateInput;
+                if (TryParse(ted.GetValue().ToStdString(), ScrollRateInput))
                 {
-                    AScrolled::rate = lexical_cast<float>(ted.GetValue()) / 120.f;
+                    AScrolled::rate = ScrollRateInput / 120.f;
                 }
-                catch(const bad_lexical_cast&)
+                else
                 {
                     wxMessageBox("Bad floating point", "AGE");
                 }
             }
             break;
         }
-        default: wxMessageBox("ID "+lexical_cast<std::string>(event.GetId())+"\nType "+lexical_cast<std::string>(event.GetEventType()), "Unhandled Event");
+        default:
+        {
+            wxMessageBox(std::format("ID {}\nType {}", event.GetId(), event.GetEventType()), "Unhandled Event");
+        }
     }
 }
 
@@ -2055,6 +2052,14 @@ void AGE_Frame::addFilesToRead(const wxArrayString &files, const wxString &folde
     }
 }
 
+void ReplaceAll(std::string &s, std::string_view what, std::string_view with)
+{
+    for (size_t pos = 0; (pos = s.find(what, pos)) != std::string::npos; pos += with.size())
+    {
+        s.replace(pos, what.size(), with);
+    }
+}
+
 void AGE_Frame::LoadTXT(const wxString &filename)
 {
     std::string line(filename);
@@ -2066,45 +2071,72 @@ void AGE_Frame::LoadTXT(const wxString &filename)
         {
             ++num;
         }
-        if (num)
+
+        if (num == 0)
         {
-            size_t ID = lexical_cast<size_t>(line.substr(0, num));
+            continue;
+        }
+
+        size_t ID;
+        if (TryParse(line.substr(0, num), ID))
+        {
             size_t beg = line.find('"', num) + 1;
             size_t len = line.find('"', beg) - beg;
-            if (len) LangTxt[ID] = line.substr(beg, len);
+            if (len > 0)
+            {
+                LangTxt[ID] = line.substr(beg, len);
+                ReplaceAll(LangTxt[ID], "\\n", "\r\n");
+                ReplaceAll(LangTxt[ID], "\\\\", "\\");
+                ReplaceAll(LangTxt[ID], "\\\"", "\"");
+            }
         }
     }
 }
 
-wxString AGE_Frame::TranslatedText(int ID, int letters)
+std::string AGE_Frame::GetLocalizedString(int ID, int letters) const
 {
-    if (ID < 0) return "";
-    wxString result = "";
+    if (ID < 0)
+    {
+        return "";
+    }
+
     if (UseTXT)
     {
-        result = LangTxt[ID];
-        result.Replace("\\n", "\r\n");
-        result.Replace("\\\\", "\\");
-        result.Replace("\\\"", "\"");
+        auto it = LangTxt.find(ID);
+        return it != LangTxt.end() ? it->second : "";
     }
-    else
+
+    std::string result = "";
+    if (sizeof(size_t) > 4 || WriteLangs)
     {
-        if (sizeof(size_t) > 4 || WriteLangs)
+        if (LangsUsed & 4 && !(result = LangXP->getString(ID)).empty())
         {
-            if (LangsUsed & 4 && !(result = LangXP->getString(ID)).empty()) {}
-            else if (LangsUsed & 2 && !(result = LangX->getString(ID)).empty()) {}
-            else if (LangsUsed & 1 && !(result = Lang->getString(ID)).empty()) {}
         }
-        else // Does not work when building as 64-bit
+        else if (LangsUsed & 2 && !(result = LangX->getString(ID)).empty())
         {
-            char *buffer = new char[letters];
-            if (LangsUsed & 4 && LoadStringA(LanguageDLL[2], ID, buffer, letters)) result = buffer;
-            else if (LangsUsed & 2 && LoadStringA(LanguageDLL[1], ID, buffer, letters)) result = buffer;
-            else if (LangsUsed & 1 && LoadStringA(LanguageDLL[0], ID, buffer, letters)) result = buffer;
-            delete[] buffer;
         }
-        result.Replace("\n", "\r\n");
+        else if (LangsUsed & 1 && !(result = Lang->getString(ID)).empty())
+        {
+        }
     }
+    else // Does not work when building as 64-bit
+    {
+        char *buffer = new char[letters];
+        if (LangsUsed & 4 && LoadStringA(LanguageDLL[2], ID, buffer, letters))
+        {
+            result = buffer;
+        }
+        else if (LangsUsed & 2 && LoadStringA(LanguageDLL[1], ID, buffer, letters))
+        {
+            result = buffer;
+        }
+        else if (LangsUsed & 1 && LoadStringA(LanguageDLL[0], ID, buffer, letters))
+        {
+            result = buffer;
+        }
+        delete[] buffer;
+    }
+    ReplaceAll(result, "\n", "\r\n");
     return result;
 }
 
@@ -2139,41 +2171,8 @@ void AGE_Frame::OnKillFocus_LangDLL(wxFocusEvent &event)
             if (LangsUsed & 2 && !LangX->getString(ID).empty()) LangX->setString(ID, "");
             if (LangsUsed & 1) Lang->setString(ID, Name);
         }
-        SetStatusText("Wrote \"" + Name + "\" to " + lexical_cast<std::string>(ID), 0);
+        SetStatusText(std::format("Wrote \"{}\" to {}", Name, ID), 0);
     }
-}
-
-wxString AGE_Frame::FormatFloat(float value)
-{
-    if (popUp.accurateFloats)
-        return lexical_cast<std::string>(value);
-
-    std::stringbuf buffer;
-    std::ostream os(&buffer);
-    os << value;
-    return buffer.str();
-}
-
-wxString AGE_Frame::FormatInt(int value)
-{
-    if (!popUp.hexMode)
-        return lexical_cast<std::string>(value);
-
-    std::stringbuf buffer;
-    std::ostream os(&buffer);
-    os << std::hex << std::uppercase << value;
-    return buffer.str();
-}
-
-wxString AGE_Frame::FormatUnsigned(unsigned value)
-{
-    if (!popUp.hexMode)
-        return lexical_cast<std::string>(value);
-
-    std::stringbuf buffer;
-    std::ostream os(&buffer);
-    os << std::hex << std::uppercase << value;
-    return buffer.str();
 }
 
 void AGE_Frame::SaveBackup()
@@ -2211,7 +2210,7 @@ wxString AGE_Frame::CurrentTime()
 void AGE_Frame::OnExit(wxCloseEvent &event)
 {
     {
-        wxConfig Config("", "", "AGE2\\ConfigWindow"+lexical_cast<std::string>(window_num + 1), "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
+        wxConfig Config("", "", std::format("AGE2\\ConfigWindow{}", window_num + 1), "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
         Config.Write("DefaultFiles/AutoBackups", AutoBackups);
         Config.Write("Interaction/PromptForFilesOnOpen", PromptForFilesOnOpen);
         Config.Write("Interaction/AutoCopy", AutoCopy);
@@ -2265,9 +2264,8 @@ void AGE_Frame::OnExit(wxCloseEvent &event)
 
     if(event.CanVeto() && popUp.unSaved > 0)
     {
-        int answer = wxMessageBox("Do you want to save changes made to open files?\nThere are "
-                        +lexical_cast<std::string>(popUp.unSaved)+" unsaved changes.",
-                        "Advanced Genie Editor", wxICON_QUESTION | wxCANCEL | wxYES_NO);
+        int answer = wxMessageBox(std::format("Do you want to save changes made to open files?\nThere are {} unsaved changes.", popUp.unSaved),
+            "Advanced Genie Editor", wxICON_QUESTION | wxCANCEL | wxYES_NO);
         if(answer != wxNO)
         {
             if(answer == wxYES)

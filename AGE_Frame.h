@@ -202,7 +202,7 @@ private:
     void OnEnter_Colors(wxCommandEvent &event);
 
     void UpdateEffects89(bool forced);
-    int32_t CombineEffects89(uint16_t type, int16_t amount);
+    std::string CombineEffects89(uint16_t type, int16_t amount) const;
     void UpdateGraphicsView(void);
 
     void OnUpdateCheck_Techs(wxCommandEvent &event);
@@ -214,21 +214,45 @@ private:
 
 //  Other Methods
 
-    void InitSearch(const wxString &yes, const wxString &no);
+    void InitSearch(const wxTextCtrl *Include, const wxTextCtrl *Exclude);
     bool initArt(AGE_SLP&, unsigned);
     void initSounds(AGE_SLP&, unsigned, size_t);
     void ReloadAngles();
     void ResizeAngles();
     wxTimer animater;
     wxArrayString SearchYes, SearchNo, soundfolders;
-    wxString FormatFloat(float);
-    wxString FormatInt(int);
-    wxString FormatUnsigned(unsigned);
+
+    template <typename T>
+    std::string FormatFloat(T value) const
+    {
+        static_assert(std::is_floating_point_v<T>);
+
+        if (popUp.accurateFloats)
+        {
+            return std::format("{:.8g}", value);
+        }
+
+        return std::format("{}", value);
+    }
+
+    template <typename T>
+    std::string FormatInt(T value) const
+    {
+        static_assert(std::is_integral_v<T>);
+
+        if (popUp.hexMode)
+        {
+            return std::format("{:X}", value);
+        }
+
+        return std::format("{}", value);
+    }
+
     wxString CurrentTime();
     wxArrayString TerrainRestrictionNames;
     wxArrayString CivilizationResourceNames;
     void SaveBackup();
-    bool SearchMatches(const wxString &hay);
+    bool SearchMatches(const std::string_view what) const;
     void getSelectedItems(const size_t selections, const ProperList *list, std::vector<int> &indexes);
     void RefreshList(ProperList *list, std::vector<int> *oldies = 0);
     void UnitLangDLLConverter(wxCommandEvent &event);
@@ -310,7 +334,7 @@ private:
     void OnRandomMapCopy(wxCommandEvent &event);
     void OnRandomMapPaste(wxCommandEvent &event);
     void OnRandomMapPasteInsert(wxCommandEvent &event);
-    wxString GetRandomMapName(int);
+    std::string GetRandomMapName(int) const;
 
     void ListMapLands();
     void OnMapLandSearch(wxCommandEvent &event);
@@ -322,7 +346,7 @@ private:
     void OnMapLandPaste(wxCommandEvent &event);
     void OnMapLandPasteInsert(wxCommandEvent &event);
     void OnMapLandCopyToMaps(wxCommandEvent &event);
-    wxString GetMapLandName(int);
+    std::string GetMapLandName(int) const;
 
     void ListMapTerrains();
     void OnMapTerrainSearch(wxCommandEvent &event);
@@ -334,7 +358,7 @@ private:
     void OnMapTerrainPaste(wxCommandEvent &event);
     void OnMapTerrainPasteInsert(wxCommandEvent &event);
     void OnMapTerrainCopyToMaps(wxCommandEvent &event);
-    wxString GetMapTerrainName(int);
+    std::string GetMapTerrainName(int) const;
 
     void ListMapUnits();
     void OnMapUnitSearch(wxCommandEvent &event);
@@ -369,7 +393,7 @@ private:
     void OnResearchCopy(wxCommandEvent &event);
     void OnResearchPaste(wxCommandEvent &event);
     void OnResearchPasteInsert(wxCommandEvent &event);
-    wxString GetResearchName(int, bool = false);
+    std::string GetResearchName(int, bool = false) const;
     void PrepTechSearch();
 
     void ListTechResearchLocations();
@@ -382,7 +406,7 @@ private:
     void OnTechResearchLocationsPaste(wxCommandEvent &event);
     void OnTechResearchLocationsPasteInsert(wxCommandEvent &event);
     void OnTechResearchLocationsCopyToTechs(wxCommandEvent &event);
-    wxString GetTechResearchLocationName(int);
+    std::string GetTechResearchLocationName(int) const;
 
 //  Tech Events
 
@@ -397,7 +421,7 @@ private:
     void OnEffectPasteInsert(wxCommandEvent &event);
     void OnEffectRename(wxCommandEvent &event);
     void OnEffectRenameGE2(wxCommandEvent &event);
-    wxString GetEffectName(int);
+    std::string GetEffectName(int) const;
 
     void ListEffectCmds();
     void OnEffectCmdSearch(wxCommandEvent &event);
@@ -409,8 +433,8 @@ private:
     void OnEffectCmdPaste(wxCommandEvent &event);
     void OnEffectCmdPasteInsert(wxCommandEvent &event);
     void OnEffectCmdCopyToTechs(wxCommandEvent &event);
-    inline wxString Tester(genie::EffectCommand, wxString);
-    wxString GetEffectCmdName(int, int);
+    std::string GetAttributeModifierDescription(const genie::EffectCommand &, std::string) const;
+    std::string GetEffectCmdName(int, int) const;
 
     void (*SetEffectTypeChoice)(LinkedComboBox *, short) = [](LinkedComboBox *, short) {};
     void (*SetEffectAttributeChoice)(LinkedComboBox *, short) = [](LinkedComboBox *, short) {};
@@ -428,7 +452,7 @@ private:
     void OnTTAgesCopy(wxCommandEvent &event);
     void OnTTAgesPaste(wxCommandEvent &event);
     void OnTTAgesPasteInsert(wxCommandEvent &event);
-    wxString GetTTAgesName(int);
+    std::string GetTTAgesName(int) const;
 
     void ListTTAgeBuildings();
     void OnTTAgesBuildingSearch(wxCommandEvent &event);
@@ -440,7 +464,7 @@ private:
     void OnTTAgesBuildingPaste(wxCommandEvent &event);
     void OnTTAgesBuildingPasteInsert(wxCommandEvent &event);
     void OnTTAgesBuildingCopyToAges(wxCommandEvent &event);
-    wxString GetBuildingName(int);
+    std::string GetBuildingName(int) const;
 
     void ListTTAgeUnits();
     void OnTTAgesUnitSearch(wxCommandEvent &event);
@@ -463,7 +487,7 @@ private:
     void OnTTAgesResearchPaste(wxCommandEvent &event);
     void OnTTAgesResearchPasteInsert(wxCommandEvent &event);
     void OnTTAgesResearchCopyToAges(wxCommandEvent &event);
-    wxString GetSimpleResearchName(int);
+    std::string GetSimpleResearchName(int) const;
 
     void ListTTAgeItems();
     void OnTTAgeItemSearch(wxCommandEvent &event);
@@ -488,7 +512,7 @@ private:
     void OnTTBuildingCopy(wxCommandEvent &event);
     void OnTTBuildingPaste(wxCommandEvent &event);
     void OnTTBuildingPasteInsert(wxCommandEvent &event);
-    wxString GetTTBuildingName(int, bool = false);
+    std::string GetTTBuildingName(int, bool = false) const;
     void PrepTTBuildingSearch();
 
     void ListTTBuildingBuildings();
@@ -540,7 +564,7 @@ private:
     void OnTTUnitCopy(wxCommandEvent &event);
     void OnTTUnitPaste(wxCommandEvent &event);
     void OnTTUnitPasteInsert(wxCommandEvent &event);
-    wxString GetTTUnitName(int, bool = false);
+    std::string GetTTUnitName(int, bool = false) const;
     void PrepTTUnitSearch();
 
     void ListTTUnitUnits();
@@ -572,7 +596,7 @@ private:
     void OnTTResearchCopy(wxCommandEvent &event);
     void OnTTResearchPaste(wxCommandEvent &event);
     void OnTTResearchPasteInsert(wxCommandEvent &event);
-    wxString GetTTResearchName(int, bool = false);
+    std::string GetTTResearchName(int, bool = false) const;
     void PrepTTResearchSearch();
 
     void ListTTResearchBuildings();
@@ -626,7 +650,7 @@ private:
     void OnCivsCopy(wxCommandEvent &event);
     void OnCivsPaste(wxCommandEvent &event);
     void OnCivsPasteInsert(wxCommandEvent &event);
-    wxString GetCivName(int);
+    std::string GetCivName(int) const;
     void OnCivCountChange();
 
     void ListResources(bool all = true);
@@ -639,7 +663,7 @@ private:
     void OnResourcesPaste(wxCommandEvent &event);
     void OnResourcesPasteInsert(wxCommandEvent &event);
     void OnResourcesCopyToAll(wxCommandEvent &event);
-    wxString GetResourceName(size_t);
+    std::string GetResourceName(size_t) const;
 
     void ListUnits(short civ, bool all = true);
     void OnUnitsSearch(wxCommandEvent&); // Convert to local lambda
@@ -648,7 +672,7 @@ private:
     void PasteUnits(bool OneOnOne = false);
     short CorrectID(bool OneOnOne, size_t loop);
     void UnitsGraphicsPaste(GraphicCopies &store, short civ, short unit);
-    wxString GetUnitName(int, short, bool = false);
+    std::string GetUnitName(int, short, bool = false) const;
     void PrepUnitSearch();
 
     void ListUnitDamageGraphics();
@@ -661,7 +685,7 @@ private:
     void OnUnitDamageGraphicsPaste(wxCommandEvent &event);
     void OnUnitDamageGraphicsPasteInsert(wxCommandEvent &event);
     void OnUnitDamageGraphicsCopyToUnits(wxCommandEvent &event);
-    wxString GetUnitDamageGraphicName(int);
+    std::string GetUnitDamageGraphicName(int) const;
 
     void ListUnitDropSites();
     void OnUnitDropSitesSearch(wxCommandEvent &event);
@@ -677,7 +701,7 @@ private:
     void OnUnitTrainLocationsPaste(wxCommandEvent &event);
     void OnUnitTrainLocationsPasteInsert(wxCommandEvent &event);
     void OnUnitTrainLocationsCopyToUnits(wxCommandEvent &event);
-    wxString GetUnitTrainLocationName(int);
+    std::string GetUnitTrainLocationName(int) const;
 
     void ListUnitAttacks();
     void OnUnitAttacksSearch(wxCommandEvent &event);
@@ -689,7 +713,7 @@ private:
     void OnUnitAttacksPaste(wxCommandEvent &event);
     void OnUnitAttacksPasteInsert(wxCommandEvent &event);
     void OnUnitAttacksCopyToUnits(wxCommandEvent &event);
-    wxString GetUnitAttackName(int);
+    std::string GetUnitAttackName(int) const;
 
     void ListUnitArmors();
     void OnUnitArmorsSearch(wxCommandEvent &event);
@@ -701,7 +725,7 @@ private:
     void OnUnitArmorsPaste(wxCommandEvent &event);
     void OnUnitArmorsPasteInsert(wxCommandEvent &event);
     void OnUnitArmorsCopyToUnits(wxCommandEvent &event);
-    wxString GetUnitArmorName(int);
+    std::string GetUnitArmorName(int) const;
 
 //  Unit Events
 
@@ -715,7 +739,7 @@ private:
     void OnUnitCommandsPaste(wxCommandEvent &event);
     void OnUnitCommandsPasteInsert(wxCommandEvent &event);
     void OnUnitCommandsCopyToUnits(wxCommandEvent &event);
-    wxString GetUnitCommandName(int);
+    std::string GetUnitCommandName(int) const;
 
 //  Unitline Events
 
@@ -728,7 +752,7 @@ private:
     void OnUnitLinesCopy(wxCommandEvent &event);
     void OnUnitLinesPaste(wxCommandEvent &event);
     void OnUnitLinesPasteInsert(wxCommandEvent &event);
-    wxString GetUnitLineName(int);
+    std::string GetUnitLineName(int) const;
 
     void ListUnitLineUnits();
     void OnUnitLineUnitsSearch(wxCommandEvent &event);
@@ -740,7 +764,7 @@ private:
     void OnUnitLineUnitsPaste(wxCommandEvent &event);
     void OnUnitLineUnitsPasteInsert(wxCommandEvent &event);
     void OnUnitLineUnitsCopyToUnitLines(wxCommandEvent &event);
-    wxString GetUnitLineUnitName(int);
+    std::string GetUnitLineUnitName(int) const;
 
 //  Graphic Events
 
@@ -755,7 +779,7 @@ private:
     void OnGraphicsPasteInsert(wxCommandEvent &event);
     void OnGraphicsEnable(wxCommandEvent &event);
     void OnGraphicsDisable(wxCommandEvent &event);
-    wxString GetGraphicName(int, bool = false);
+    std::string GetGraphicName(int, bool = false) const;
     void PrepGraphicSearch();
 
     void ListGraphicDeltas();
@@ -768,14 +792,14 @@ private:
     void OnGraphicDeltasPaste(wxCommandEvent &event);
     void OnGraphicDeltasPasteInsert(wxCommandEvent &event);
     void OnGraphicDeltasCopyToGraphics(wxCommandEvent &event);
-    wxString GetGraphicDeltaName(int);
+    std::string GetGraphicDeltaName(int) const;
 
     void ListGraphicAngleSounds();
     void OnGraphicAngleSoundsSearch(wxCommandEvent &event);
     void OnGraphicAngleSoundSelect(wxCommandEvent &event);
     void OnGraphicAngleSoundsCopy(wxCommandEvent &event);
     void OnGraphicAngleSoundsCopyToGraphics(wxCommandEvent &event);
-    wxString GetGraphicAngleSoundName(int);
+    std::string GetGraphicAngleSoundName(int) const;
 
 //  Terrain Events
 
@@ -790,7 +814,7 @@ private:
     void OnTerrainsDelete(wxCommandEvent &event);
     void OnTerrainsCopy(wxCommandEvent &event);
     void OnTerrainsPaste(wxCommandEvent &event);
-    wxString GetTerrainName(int, bool = false);
+    std::string GetTerrainName(int, bool = false) const;
     void PrepTerrainSearch();
 
     void OnTerrainsBorderSearch(wxCommandEvent &event);
@@ -809,7 +833,7 @@ private:
     void OnTerrainBordersPaste(wxCommandEvent &event);
     void OnTerrainBordersMoveUp(wxCommandEvent &event);
     void OnTerrainBordersMoveDown(wxCommandEvent &event);
-    wxString GetTerrainBorderName(int);
+    std::string GetTerrainBorderName(int) const;
 
     void ListTerrainBorderTileTypes();
     void OnTerrainBorderTileTypeSearch(wxCommandEvent &event);
@@ -817,7 +841,7 @@ private:
     void OnTerrainBorderTileTypeCopy(wxCommandEvent &event);
     void OnTerrainBorderTileTypePaste(wxCommandEvent &event);
     void OnTerrainBorderTileTypeCopyToBorders(wxCommandEvent &event);
-    wxString GetTerrainBorderTileTypeName(int);
+    std::string GetTerrainBorderTileTypeName(int) const;
 
     void ListTerrainBorderBorderShapes();
     void OnTerrainBorderBorderShapeSearch(wxCommandEvent &event);
@@ -825,7 +849,7 @@ private:
     void OnTerrainBorderBorderShapeCopy(wxCommandEvent &event);
     void OnTerrainBorderBorderShapePaste(wxCommandEvent &event);
     void OnTerrainBorderBorderShapeCopyToBorders(wxCommandEvent &event);
-    wxString GetTerrainBorderBorderShapeName(int);
+    std::string GetTerrainBorderBorderShapeName(int) const;
 
 //  Terrain Restriction Events
 
@@ -841,7 +865,7 @@ private:
     void OnTerrainRestrictionsPasteInsert(wxCommandEvent &event);
     void OnTerrainRestrictionsTerrainCopy(wxCommandEvent &event);
     void OnTerrainRestrictionsTerrainPaste(wxCommandEvent &event);
-    wxString GetTerrainRestrictionName(int);
+    std::string GetTerrainRestrictionName(int) const;
 
 //  Sound Events
 
@@ -854,7 +878,7 @@ private:
     void OnSoundsCopy(wxCommandEvent &event);
     void OnSoundsPaste(wxCommandEvent &event);
     void OnSoundsPasteInsert(wxCommandEvent &event);
-    wxString GetSoundName(int);
+    std::string GetSoundName(int) const;
 
     void ListSoundItems();
     void OnSoundItemsSearch(wxCommandEvent &event);
@@ -866,7 +890,7 @@ private:
     void OnSoundItemsPaste(wxCommandEvent &event);
     void OnSoundItemsPasteInsert(wxCommandEvent &event);
     void OnSoundItemsCopyToSounds(wxCommandEvent &event);
-    wxString GetSoundItemName(int, int, bool = false);
+    std::string GetSoundItemName(int, int, bool = false) const;
     void PrepSoundItemSearch();
 
 //  Player Color Events
@@ -880,7 +904,7 @@ private:
     void OnPlayerColorsCopy(wxCommandEvent &event);
     void OnPlayerColorsPaste(wxCommandEvent &event);
     void OnPlayerColorsPasteInsert(wxCommandEvent &event);
-    wxString GetPlayerColorName(int);
+    std::string GetPlayerColorName(int) const;
 
 //  Application Variables
 
@@ -952,14 +976,13 @@ private:
 
     std::map<size_t, std::string> LangTxt;
     HINSTANCE LanguageDLL[3];
-    wxString TranslatedText(int ID, int Letters = 0);
+    std::string GetLocalizedString(int ID, int letters = 0) const;
     //void WriteTranslatedText(int ID, wxString Name);
     bool exportFrame = false;
     void LoadTXT(const wxString &filename);
     bool LoadSLP(AGE_SLP*);
     void FrameToBitmap(AGE_SLP*, bool = false);
     void BitmapToSLP(AGE_SLP*);
-    void LoadSpriteDeltaFile(wxCommandEvent &event);
     void LoadSpriteDeltaFileWithDialog(wxCommandEvent &event);
     void LoadSpriteDeltaFileAuto(wxCommandEvent &event);
     void ParseSpriteDeltaFile(std::string filePath, uint32_t spriteID);

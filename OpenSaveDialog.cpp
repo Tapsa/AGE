@@ -141,7 +141,7 @@ void OpenSaveDialog::OnRecent(wxCommandEvent &event)
 {
     if (RecentValues.empty()) return;
     int sel = CheckBox_Recent->GetSelection();
-    ComboBox_GenieVer->SetSelection(lexical_cast<int>(RecentValues[sel][0]));
+    ComboBox_GenieVer->SetSelection(wxAtoi(RecentValues[sel][0]));
     Path_DatFileLocation->SetPath(RecentValues[sel][1]);
     Path_LangFileLocation->SetPath(RecentValues[sel][2]);
     Path_LangX1FileLocation->SetPath(RecentValues[sel][3]);

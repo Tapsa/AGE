@@ -1031,7 +1031,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     {
         for (size_t loop = 0; loop < NumNames; ++loop)
         {
-            wxString indexAsText = lexical_cast<std::string>(loop);
+            wxString indexAsText = std::to_string(loop);
             Customs.Read(KeyArmorNames + indexAsText, &read_buf, "Unused");
             armor_names.Add(indexAsText + " - " + read_buf);
         }
@@ -1045,7 +1045,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
                 index(0), key(key), file(file), list(list) {}
             void Add(wxString name)
             {
-                wxString indexAsText = lexical_cast<std::string>(index++);
+                wxString indexAsText = std::to_string(index++);
                 file.Write(key + indexAsText, name);
                 list.Add(indexAsText + " - " + name);
             }
@@ -1441,7 +1441,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
             index(0), key(key), file(file), list(list) {}
         void Add(wxString name)
         {
-            wxString line = key + lexical_cast<std::string>(index++);
+            wxString line = key + std::to_string(index++);
             file.Write(line, name);
             list.Add(name);
         }
@@ -1458,7 +1458,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     {
         for (size_t loop = 0; loop < NumNames; ++loop)
         {
-            wxString line = KeyTerrainTableNames + lexical_cast<std::string>(loop);
+            wxString line = KeyTerrainTableNames + std::to_string(loop);
             Customs.Read(line, &read_buf, "Unused");
             TerrainRestrictionNames.Add(read_buf);
         }
@@ -1582,7 +1582,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     {
         for (size_t loop = 0; loop < NumNames; ++loop)
         {
-            wxString line = KeyCivResourceNames + lexical_cast<std::string>(loop);
+            wxString line = KeyCivResourceNames + std::to_string(loop);
             Customs.Read(line, &read_buf, "Unused");
             CivilizationResourceNames.Add(read_buf);
         }
@@ -2958,14 +2958,15 @@ void AGE_Frame::LoadLists()
     }
 }
 
-void AGE_Frame::InitSearch(const wxString &yes, const wxString &no)
+void AGE_Frame::InitSearch(const wxTextCtrl *Include, const wxTextCtrl *Exclude)
 {
-    SearchYes = wxStringTokenize(yes, "|");
-    SearchNo = wxStringTokenize(no, "|");
+    SearchYes = wxStringTokenize(Include->GetValue().MakeLower(), "|");
+    SearchNo = wxStringTokenize(Exclude->GetValue().MakeLower(), "|");
 }
 
-bool AGE_Frame::SearchMatches(const wxString &hay)
+bool AGE_Frame::SearchMatches(const std::string_view what) const
 {
+    wxString hay = wxString(std::format(" {} ", what)).MakeLower();
     bool matches = false;
 
     // If there is no search text, list normally.
@@ -3145,7 +3146,10 @@ void AGE_Frame::SearchAllSubVectors(ProperList *list, wxTextCtrl *topSearch, wxT
 {
     size_t selections = list->GetSelectedCount();
     wxBusyCursor WaitCursor;
-    if (selections == 0) return;
+    if (selections == 0)
+    {
+        return;
+    }
 
     unsigned long cookie;
     std::set<uint32_t> topNums, subNums;
@@ -3155,13 +3159,13 @@ void AGE_Frame::SearchAllSubVectors(ProperList *list, wxTextCtrl *topSearch, wxT
         std::string line(list->names[last]);
         last = list->GetNextSelected(cookie);
         size_t found = line.find(" ", 3);
-        topNums.insert(lexical_cast<uint32_t>(line.substr(2, found - 2)));
-        subNums.insert(lexical_cast<uint32_t>(line.substr(2 + found, line.find(" ", found + 3) - found - 2)));
+        topNums.insert(std::stoul(line.substr(2, found - 2)));
+        subNums.insert(std::stoul(line.substr(2 + found, line.find(" ", found + 3) - found - 2)));
     }
     wxString topText;
     for (unsigned num : topNums)
     {
-        topText += " " + lexical_cast<std::string>(num) + " -|";
+        topText += std::format(" {} -|", num);
     }
     topSearch->SetValue(topText.Truncate(topText.size() - 1));
     if (FilterAllSubs)
@@ -3169,7 +3173,7 @@ void AGE_Frame::SearchAllSubVectors(ProperList *list, wxTextCtrl *topSearch, wxT
         wxString subText;
         for (unsigned num : subNums)
         {
-            subText += " " + lexical_cast<std::string>(num) + " -|";
+            subText += std::format(" {} -|", num);
         }
         subSearch->SetValue(subText.Truncate(subText.size() - 1));
     }
@@ -3185,5 +3189,5 @@ void AGE_Frame::getSelectedItems(const size_t selections, const ProperList *list
         indexes[sel] = list->indexes[last];
         last = list->GetNextSelected(cookie);
     }
-    SetStatusText("Times listed: " + lexical_cast<std::string>(++times_listed), 2);
+    SetStatusText(std::format("Times listed: {}", ++times_listed), 2);
 }

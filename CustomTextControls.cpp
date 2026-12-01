@@ -24,7 +24,7 @@ AGETextCtrl::AGETextCtrl(wxWindow *parent, int width) :
 
 void AGETextCtrl::SetAsText(unsigned value)
 {
-    ChangeValue(lexical_cast<std::string>(value));
+    ChangeValue(std::to_string(value));
 }
 
 void AGETextCtrl::update()
@@ -41,7 +41,7 @@ void AGETextCtrl::update()
         return;
     }
     editedFileId = frame->popUp.loadedFileId;
-    replenish();
+    Replenish();
     Enable(true);
 }
 
@@ -53,21 +53,7 @@ void AGETextCtrl::refill()
         return;
     }
     editedFileId = frame->popUp.loadedFileId;
-    replenish();
-}
-
-bool AGETextCtrl::BatchCheck(std::string &value, short &batchMode) const
-{
-    if (value.size() < 3) return false;
-    switch ((char)value[1])
-    {
-        case '+': batchMode = 1; value = value.substr(2); return true;
-        case '-': batchMode = 2; value = value.substr(2); return true;
-        case '*': batchMode = 3; value = value.substr(2); return true;
-        case '/': batchMode = 4; value = value.substr(2); return true;
-        case '%': batchMode = 5; value = value.substr(2); return true;
-        default: return false;
-    }
+    Replenish();
 }
 
 void AGETextCtrl::HandleResults(int casted)
@@ -113,445 +99,216 @@ void NumberControl::SetCastType(const ContainerType type)
     switch (type)
     {
         case CUByte:
-            ShowNumber = &NumberControl::ShowNumberAsUByte;
-            SaveChanges = &NumberControl::SaveChangesAsUByte;
+            ShowNumber = &NumberControl::ShowNumberAs<uint8_t>;
+            SaveChanges = &NumberControl::SaveChangesAs<uint8_t>;
             SetBackgroundColour(ByteColor);
             break;
         case CFloat:
             ShowNumber = &NumberControl::ShowNumberAsFloat;
-            SaveChanges = &NumberControl::SaveChangesAsFloat;
+            SaveChanges = &NumberControl::SaveChangesAs<float>;
             SetBackgroundColour(FloatColor);
             break;
         case CLong:
-            ShowNumber = &NumberControl::ShowNumberAsLong;
-            SaveChanges = &NumberControl::SaveChangesAsLong;
+            ShowNumber = &NumberControl::ShowNumberAs<int32_t>;
+            SaveChanges = &NumberControl::SaveChangesAs<int32_t>;
             SetBackgroundColour(LongColor);
             break;
         case CULong:
-            ShowNumber = &NumberControl::ShowNumberAsULong;
-            SaveChanges = &NumberControl::SaveChangesAsULong;
+            ShowNumber = &NumberControl::ShowNumberAs<uint32_t>;
+            SaveChanges = &NumberControl::SaveChangesAs<uint32_t>;
             SetBackgroundColour(LongColor);
             break;
         case CShort:
-            ShowNumber = &NumberControl::ShowNumberAsShort;
-            SaveChanges = &NumberControl::SaveChangesAsShort;
+            ShowNumber = &NumberControl::ShowNumberAs<int16_t>;
+            SaveChanges = &NumberControl::SaveChangesAs<int16_t>;
             SetBackgroundColour(ShortColor);
             break;
     }
 }
 
-int NumberControl::SaveChangesAsUByte(bool forced)
+template <typename T>
+int NumberControl::SaveChangesAs(bool force)
 {
-    if (frame->popUp.hexMode || container.empty()) return 1;
-    if (editedFileId != frame->popUp.loadedFileId) return 1;
-    std::string value = std::string(GetValue().mb_str());
-    if (value.size() > 0)
+    if (frame->popUp.hexMode || container.empty())
     {
-        short batchMode = 0;
-        if (value[0] == 'b' && !BatchCheck(value, batchMode))
+        return 1;
+    }
+
+    if (editedFileId != frame->popUp.loadedFileId)
+    {
+        return 1;
+    }
+
+    std::string text = GetValue().ToStdString();
+    if (text.empty())
+    {
+        T value;
+        std::memcpy(&value, container.back(), sizeof(T));
+        ChangeValue(std::format("{}", value));
+        return 1;
+    }
+
+    short batchMode = 0;
+    if (text[0] == 'b')
+    {
+        if (text.size() < 3)
         {
-            frame->popUp.post(BATCHWARNING, BWTITLE);
-            return 1;
-        }
-        try
-        {
-            uint8_t casted = (uint8_t)lexical_cast<short>(value);
-            if (lexical_cast<short>(value) == casted)
-            {
-                if (batchMode > 0)
-                {
-                    for (void *pointer : container)
-                    {
-                        ++numEdits;
-                        switch (batchMode)
-                        {
-                            case 1: *(uint8_t *)pointer += casted; break;
-                            case 2: *(uint8_t *)pointer -= casted; break;
-                            case 3: *(uint8_t *)pointer *= casted; break;
-                            case 4: *(uint8_t *)pointer /= casted; break;
-                            case 5: *(uint8_t *)pointer %= casted; break;
-                        }
-                    }
-                    ChangeValue(lexical_cast<std::string>((short)*(uint8_t *)container.back()));
-                    HandleResults(*(uint8_t *)container.back());
-                    return 0;
-                }
-                if (*(uint8_t *)container.back() != casted || forced)
-                {
-                    for (void *pointer : container)
-                    {
-                        ++numEdits;
-                        *(uint8_t *)pointer = casted;
-                    }
-                    HandleResults(casted);
-                    return 0;
-                }
-            }
-            else
-            {
-                boost::throw_exception(bad_lexical_cast(typeid(short), typeid(std::string)));
-            }
-        }
-        catch (const bad_lexical_cast &)
-        {
-            frame->popUp.post("Please enter a number from 0 to 255", IETITLE, this);
+            frame->popUp.post(BATCHWARNING, BWTITLE, this);
             return 2;
         }
+
+        switch ((char)text[1])
+        {
+            case '+':
+                batchMode = 1;
+                text = text.substr(2);
+                break;
+            case '-':
+                batchMode = 2;
+                text = text.substr(2);
+                break;
+            case '*':
+                batchMode = 3;
+                text = text.substr(2);
+                break;
+            case '/':
+                batchMode = 4;
+                text = text.substr(2);
+                break;
+            case '%':
+                if constexpr (std::is_integral_v<T>)
+                {
+                    batchMode = 5;
+                    text = text.substr(2);
+                    break;
+                }
+            default:
+                frame->popUp.post(BATCHWARNING, BWTITLE, this);
+                return 2;
+        }
     }
-    else
+
+    T casted, value;
+    if (text == "max")
     {
-        ChangeValue(lexical_cast<std::string>((short)*(uint8_t *)container.back()));
+        casted = std::numeric_limits<T>::max();
     }
+    else if (text == "min")
+    {
+        casted = std::numeric_limits<T>::min();
+    }
+    else if (!TryParse(text, casted))
+    {
+        frame->popUp.post(std::format("Please enter a number from {} to {}", std::numeric_limits<T>::min(), std::numeric_limits<T>::max()), IETITLE, this);
+        return 2;
+    }
+
+    if (batchMode > 0)
+    {
+        for (void *pointer : container)
+        {
+            std::memcpy(&value, pointer, sizeof(T));
+            switch (batchMode)
+            {
+                case 1:
+                    value += casted;
+                    break;
+                case 2:
+                    value -= casted;
+                    break;
+                case 3:
+                    value *= casted;
+                    break;
+                case 4:
+                    value /= casted;
+                    break;
+                case 5:
+                    if constexpr (std::is_integral_v<T>)
+                    {
+                        value %= casted;
+                        break;
+                    }
+            }
+            std::memcpy(pointer, &value, sizeof(T));
+        }
+        numEdits += container.size();
+        ChangeValue(std::format("{}", value));
+        HandleResults(value);
+        return 0;
+    }
+
+    std::memcpy(&value, container.back(), sizeof(T));
+    if (value != casted || force)
+    {
+        for (void *pointer : container)
+        {
+            std::memcpy(pointer, &casted, sizeof(T));
+        }
+        numEdits += container.size();
+        HandleResults(casted);
+        return 0;
+    }
+
     return 1;
 }
 
-int NumberControl::SaveChangesAsFloat(bool forced)
+template <typename T>
+void NumberControl::ShowNumberAs()
 {
-    if (frame->popUp.hexMode || container.empty()) return 1;
-    if (editedFileId != frame->popUp.loadedFileId) return 1;
-    std::string value = std::string(GetValue().mb_str());
-    if (value.size() > 0)
-    {
-        short batchMode = 0;
-        if (value[0] == 'b' && !BatchCheck(value, batchMode))
-        {
-            frame->popUp.post(BATCHWARNING, BWTITLE);
-            return 1;
-        }
-        try
-        {
-            float casted;
-            if (value == "max") casted = 3.402823466e+38f;
-            else if (value == "min") casted = 1.175494351e-38f;
-            else casted = lexical_cast<float>(value);
-            if (batchMode > 0)
-            {
-                for (void *pointer : container)
-                {
-                    ++numEdits;
-                    switch (batchMode)
-                    {
-                        case 1: *(float *)pointer += casted; break;
-                        case 2: *(float *)pointer -= casted; break;
-                        case 3: *(float *)pointer *= casted; break;
-                        case 4: *(float *)pointer /= casted; break;
-                    }
-                }
-                ChangeValue(lexical_cast<std::string>(*(float *)container.back()));
-                HandleResults(*(float *)container.back());
-                return 0;
-            }
-            if (*(float *)container.back() != casted || forced)
-            {
-                for (void *pointer : container)
-                {
-                    ++numEdits;
-                    *(float *)pointer = casted;
-                }
-                HandleResults(casted);
-                return 0;
-            }
-        }
-        catch (const bad_lexical_cast &)
-        {
-            frame->popUp.post("Please enter a valid floating point number", IETITLE, this);
-            return 2;
-        }
-    }
-    else
-    {
-        ChangeValue(lexical_cast<std::string>(*(float *)container.back()));
-    }
-    return 1;
-}
+    T value;
+    std::memcpy(&value, container.back(), sizeof(T));
 
-int NumberControl::SaveChangesAsLong(bool forced)
-{
-    if (frame->popUp.hexMode || container.empty()) return 1;
-    if (editedFileId != frame->popUp.loadedFileId) return 1;
-    std::string value = std::string(GetValue().mb_str());
-    if (value.size() > 0)
-    {
-        short batchMode = 0;
-        if (value[0] == 'b' && !BatchCheck(value, batchMode))
-        {
-            frame->popUp.post(BATCHWARNING, BWTITLE);
-            return 1;
-        }
-        try
-        {
-            int32_t casted = lexical_cast<int32_t>(value);
-            if (batchMode > 0)
-            {
-                for (void *pointer : container)
-                {
-                    ++numEdits;
-                    switch (batchMode)
-                    {
-                        case 1: *(int32_t *)pointer += casted; break;
-                        case 2: *(int32_t *)pointer -= casted; break;
-                        case 3: *(int32_t *)pointer *= casted; break;
-                        case 4: *(int32_t *)pointer /= casted; break;
-                        case 5: *(int32_t *)pointer %= casted; break;
-                    }
-                }
-                ChangeValue(lexical_cast<std::string>(*(int32_t *)container.back()));
-                HandleResults(*(int32_t *)container.back());
-                return 0;
-            }
-            if (*(int32_t *)container.back() != casted || forced)
-            {
-                for (void *pointer : container)
-                {
-                    ++numEdits;
-                    *(int32_t *)pointer = casted;
-                }
-                HandleResults(casted);
-                return 0;
-            }
-        }
-        catch (const bad_lexical_cast &)
-        {
-            frame->popUp.post("Please enter a number from -2 147 483 648 to 2 147 483 647", IETITLE, this);
-            return 2;
-        }
-    }
-    else
-    {
-        ChangeValue(lexical_cast<std::string>(*(int32_t *)container.back()));
-    }
-    return 1;
-}
-
-int NumberControl::SaveChangesAsULong(bool forced)
-{
-    if (frame->popUp.hexMode || container.empty()) return 1;
-    if (editedFileId != frame->popUp.loadedFileId) return 1;
-    std::string value = std::string(GetValue().mb_str());
-    if (value.size() > 0)
-    {
-        short batchMode = 0;
-        if (value[0] == 'b' && !BatchCheck(value, batchMode))
-        {
-            frame->popUp.post(BATCHWARNING, BWTITLE);
-            return 1;
-        }
-        try
-        {
-            uint32_t casted = lexical_cast<uint32_t>(value);
-            if (batchMode > 0)
-            {
-                for (void *pointer : container)
-                {
-                    ++numEdits;
-                    switch (batchMode)
-                    {
-                        case 1: *(uint32_t *)pointer += casted; break;
-                        case 2: *(uint32_t *)pointer -= casted; break;
-                        case 3: *(uint32_t *)pointer *= casted; break;
-                        case 4: *(uint32_t *)pointer /= casted; break;
-                        case 5: *(uint32_t *)pointer %= casted; break;
-                    }
-                }
-                ChangeValue(lexical_cast<std::string>(*(uint32_t *)container.back()));
-                HandleResults(*(uint32_t *)container.back());
-                return 0;
-            }
-            if (*(uint32_t *)container.back() != casted || forced)
-            {
-                for (void *pointer : container)
-                {
-                    ++numEdits;
-                    *(uint32_t *)pointer = casted;
-                }
-                HandleResults(casted);
-                return 0;
-            }
-        }
-        catch (const bad_lexical_cast &)
-        {
-            frame->popUp.post("Please enter a number from 0 to 4 294 967 295", IETITLE, this);
-            return 2;
-        }
-    }
-    else
-    {
-        ChangeValue(lexical_cast<std::string>(*(uint32_t *)container.back()));
-    }
-    return 1;
-}
-
-int NumberControl::SaveChangesAsShort(bool forced)
-{
-    if (frame->popUp.hexMode || container.empty()) return 1;
-    if (editedFileId != frame->popUp.loadedFileId) return 1;
-    std::string value = std::string(GetValue().mb_str());
-    if (value.size() > 0)
-    {
-        short batchMode = 0;
-        if (value[0] == 'b' && !BatchCheck(value, batchMode))
-        {
-            frame->popUp.post(BATCHWARNING, BWTITLE);
-            return 1;
-        }
-        try
-        {
-            int16_t casted = lexical_cast<int16_t>(value);
-            if (batchMode > 0)
-            {
-                for (void *pointer : container)
-                {
-                    ++numEdits;
-                    switch (batchMode)
-                    {
-                        case 1: *(int16_t *)pointer += casted; break;
-                        case 2: *(int16_t *)pointer -= casted; break;
-                        case 3: *(int16_t *)pointer *= casted; break;
-                        case 4: *(int16_t *)pointer /= casted; break;
-                        case 5: *(int16_t *)pointer %= casted; break;
-                    }
-                }
-                ChangeValue(lexical_cast<std::string>(*(int16_t *)container.back()));
-                HandleResults(*(int16_t *)container.back());
-                return 0;
-            }
-            if (*(int16_t *)container.back() != casted || forced)
-            {
-                for (void *pointer : container)
-                {
-                    ++numEdits;
-                    *(int16_t *)pointer = casted;
-                }
-                HandleResults(casted);
-                return 0;
-            }
-        }
-        catch (const bad_lexical_cast &)
-        {
-            frame->popUp.post("Please enter a number from -32 768 to 32 767", IETITLE, this);
-            return 2;
-        }
-    }
-    else
-    {
-        ChangeValue(lexical_cast<std::string>(*(int16_t *)container.back()));
-    }
-    return 1;
-}
-
-void NumberControl::ShowNumberAsUByte()
-{
     if (frame->popUp.hexMode)
     {
-        std::stringbuf buffer;
-        std::ostream os(&buffer);
-        os << std::hex << std::setfill('0') << std::setw(2) << std::uppercase;
-        os << (short)*(uint8_t *)container.back();
-        ChangeValue(buffer.str());
+        ChangeValue(std::format("{:0{}X}", std::bit_cast<std::make_unsigned_t<T>>(value), sizeof(T) * 2));
     }
     else
     {
-        ChangeValue(lexical_cast<std::string>((short)*(uint8_t *)container.back()));
+        ChangeValue(std::format("{}", value));
     }
+
     if (LinkedBox != nullptr)
     {
-        LinkedBox->SetChoice(*(uint8_t *)container.back());
+        LinkedBox->SetChoice(value);
         LinkedBox->EnableControl(true);
     }
 }
 
 void NumberControl::ShowNumberAsFloat()
 {
+    float value;
+    std::memcpy(&value, container.back(), sizeof(float));
+
     if (frame->popUp.hexMode)
     {
-        std::stringbuf buffer;
-        std::ostream os(&buffer);
-        os << std::hex << std::setfill('0') << std::setw(8) << std::uppercase;
-        os << *(uint32_t *)container.back();
-        ChangeValue(buffer.str());
+        ChangeValue(std::format("{:08X}", std::bit_cast<uint32_t>(value)));
     }
     else
     {
         if (frame->popUp.accurateFloats)
         {
-            ChangeValue(lexical_cast<std::string>(*(float *)container.back()));
+            ChangeValue(std::format("{:.8g}", value));
         }
         else
         {
-            std::stringbuf buffer;
-            std::ostream os(&buffer);
-            if (*(int32_t *)container.back() == 0x7F7FFFFF) os << "max";
-            else if (*(int32_t *)container.back() == 0x00800000) os << "min";
-            else os << *(float *)container.back();
-            ChangeValue(buffer.str());
+            if (value == std::numeric_limits<float>::max())
+            {
+                ChangeValue("max");
+            }
+            else if (value == std::numeric_limits<float>::min())
+            {
+                ChangeValue("min");
+            }
+            else
+            {
+                ChangeValue(std::format("{}", value));
+            }
         }
     }
-    if (LinkedBox != nullptr)
-    {
-        LinkedBox->SetChoice(*(float *)container.back());
-        LinkedBox->EnableControl(true);
-    }
-}
 
-void NumberControl::ShowNumberAsLong()
-{
-    if (frame->popUp.hexMode)
-    {
-        std::stringbuf buffer;
-        std::ostream os(&buffer);
-        os << std::hex << std::setfill('0') << std::setw(8) << std::uppercase;
-        os << *(uint32_t *)container.back();
-        ChangeValue(buffer.str());
-    }
-    else
-    {
-        ChangeValue(lexical_cast<std::string>(*(int32_t *)container.back()));
-    }
     if (LinkedBox != nullptr)
     {
-        LinkedBox->SetChoice(*(int32_t *)container.back());
-        LinkedBox->EnableControl(true);
-    }
-}
-
-void NumberControl::ShowNumberAsULong()
-{
-    if (frame->popUp.hexMode)
-    {
-        std::stringbuf buffer;
-        std::ostream os(&buffer);
-        os << std::hex << std::setfill('0') << std::setw(8) << std::uppercase;
-        os << *(uint32_t *)container.back();
-        ChangeValue(buffer.str());
-    }
-    else
-    {
-        ChangeValue(lexical_cast<std::string>(*(uint32_t *)container.back()));
-    }
-    if (LinkedBox != nullptr)
-    {
-        LinkedBox->SetChoice(*(uint32_t *)container.back());
-        LinkedBox->EnableControl(true);
-    }
-}
-
-void NumberControl::ShowNumberAsShort()
-{
-    if (frame->popUp.hexMode)
-    {
-        std::stringbuf buffer;
-        std::ostream os(&buffer);
-        os << std::hex << std::setfill('0') << std::setw(4) << std::uppercase;
-        os << *(uint16_t *)container.back();
-        ChangeValue(buffer.str());
-    }
-    else
-    {
-        ChangeValue(lexical_cast<std::string>(*(int16_t *)container.back()));
-    }
-    if (LinkedBox != nullptr)
-    {
-        LinkedBox->SetChoice(*(int16_t *)container.back());
+        LinkedBox->SetChoice(value);
         LinkedBox->EnableControl(true);
     }
 }
@@ -575,79 +332,87 @@ StringControl::StringControl(wxWindow *parent, BaseMainFrame *frame, std::vector
 
 int StringControl::SaveEdits(bool forced) // This may crash the program.
 {
-    if (container.empty()) return 1;
-    if (editedFileId != frame->popUp.loadedFileId) return 1;
-    std::string value = std::string(GetValue().mb_str());
-    if (*(std::string *)container.back() != value || forced) // Has been changed
+    if (container.empty())
     {
-        if (value.length() >= 1 && (char)value[0] == '/')
+        return 1;
+    }
+
+    if (editedFileId != frame->popUp.loadedFileId)
+    {
+        return 1;
+    }
+
+    std::string text = GetValue().ToStdString();
+    if (*static_cast<std::string *>(container.back()) == text && !forced) // Has been changed
+    {
+        return 1;
+    }
+
+    if (text.length() >= 1 && (char)text[0] == '/')
+    {
+        char mode = text.length() >= 3 ? (char)text[1] : 0;
+        switch (mode)
         {
-            char mode = value.length() >= 3 ? (char)value[1] : 0;
-            switch (mode)
+            case '+':
             {
-                case '+':
+                for (void *pointer : container)
                 {
-                    for (void *pointer : container)
-                    {
-                        ++numEdits;
-                        *(std::string *)pointer += value.substr(2, maxSize - (*(std::string *)pointer).length());
-                    }
-                    break;
+                    std::string *str = static_cast<std::string *>(pointer);
+                    *str += text.substr(2, maxSize - str->length());
                 }
-                case '-':
-                {
-                    int cut = 0;
-                    try
-                    {
-                        cut = lexical_cast<int>(value.substr(2));
-                    }
-                    catch (const bad_lexical_cast &)
-                    {
-                        frame->popUp.post("Please enter a number from 0 to " + lexical_cast<std::string>(maxSize), BWTITLE, this);
-                        return 2;
-                    }
-                    for (void *pointer : container)
-                    {
-                        ++numEdits;
-                        *(std::string *)pointer = (*(std::string *)pointer).substr(0, (*(std::string *)pointer).length() - cut);
-                    }
-                    break;
-                }
-                default:
-                {
-                    frame->popUp.post("Supported batch modifiers for strings are /+[text] and /-[integer]", BWTITLE, this);
-                    return 1;
-                }
+                numEdits += container.size();
+                break;
             }
-            ChangeValue(*(std::string *)container.back());
-            HandleResults(0);
-            return 0;
-        }
-        if (value.size() <= maxSize)
-        {
-            for (void *pointer : container)
+            case '-':
             {
-                ++numEdits;
-                *(std::string *)pointer = value; // replenish data field
+                int cut = 0;
+                if (!TryParse(text.substr(2), cut))
+                {
+                    frame->popUp.post(std::format("Please enter a number from 0 to {}", maxSize), BWTITLE, this);
+                    return 2;
+                }
+
+                for (void *pointer : container)
+                {
+                    std::string *str = static_cast<std::string *>(pointer);
+                    *str = str->substr(0, str->length() - cut);
+                }
+                numEdits += container.size();
+                break;
+            }
+            default:
+            {
+                frame->popUp.post("Supported batch modifiers for strings are /+[text] and /-[integer]", BWTITLE, this);
+                return 2;
             }
         }
-        else
-        {
-            value = value.substr(0, maxSize);
-            for (void *pointer : container)
-            {
-                ++numEdits;
-                *(std::string *)pointer = value;
-            }
-            ChangeValue(*(std::string *)container.back());
-        }
+        Replenish();
         HandleResults(0);
         return 0;
     }
-    return 1;
+
+    if (text.size() <= maxSize)
+    {
+        for (void *pointer : container)
+        {
+            *static_cast<std::string *>(pointer) = text;
+        }
+    }
+    else
+    {
+        text = text.substr(0, maxSize);
+        for (void *pointer : container)
+        {
+            *static_cast<std::string *>(pointer) = text;
+        }
+        Replenish();
+    }
+    numEdits += container.size();
+    HandleResults(0);
+    return 0;
 }
 
-void StringControl::replenish()
+void StringControl::Replenish()
 {
-    ChangeValue(*(std::string *)container.back());
+    ChangeValue(*static_cast<std::string *>(container.back()));
 }

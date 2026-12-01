@@ -1,11 +1,13 @@
 #include "Common.h"
 #include "../AGE_Frame.h"
 
-wxString AGE_Frame::GetTerrainRestrictionName(int index)
+std::string AGE_Frame::GetTerrainRestrictionName(int index) const
 {
     if (index < TerrainRestrictionNames.size())
-        return TerrainRestrictionNames[index];
-    else return "Table";
+    {
+        return TerrainRestrictionNames[index].ToStdString();
+    }
+    return "Table";
 }
 
 void AGE_Frame::OnTerrainRestrictionsSearch(wxCommandEvent &event)
@@ -23,24 +25,25 @@ void AGE_Frame::ListTerrainRestrictions(bool all)
 
 void AGE_Frame::InitTerrainRestrictions(bool all)
 {
-    InitSearch(TerRestrict_TerRestrict_Search->GetValue().MakeLower(), TerRestrict_TerRestrict_Search_R->GetValue().MakeLower());
+    InitSearch(TerRestrict_TerRestrict_Search, TerRestrict_TerRestrict_Search_R);
 
     TerRestrict_TerRestrict_ListV->Sweep();
-    if(all)
+    if (all)
     {
         restriction_names.Clear();
         restriction_names.Alloc(1 + dataset->TerrainRestrictions.size());
         restriction_names.Add("-1 - None");
     }
 
-    for(size_t loop = 0; loop < dataset->TerrainRestrictions.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TerrainRestrictions.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetTerrainRestrictionName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetTerrainRestrictionName(loop));
+        if (SearchMatches(Name))
         {
             TerRestrict_TerRestrict_ListV->names.Add(Name);
             TerRestrict_TerRestrict_ListV->indexes.push_back(loop);
         }
+
         if (all)
         {
             restriction_names.Add(Name);

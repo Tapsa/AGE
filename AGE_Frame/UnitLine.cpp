@@ -1,11 +1,13 @@
 #include "Common.h"
 #include "../AGE_Frame.h"
 
-wxString AGE_Frame::GetUnitLineName(int index)
+std::string AGE_Frame::GetUnitLineName(int index) const
 {
-    if(!dataset->UnitLines[index].Name.empty())
+    if (!dataset->UnitLines[index].Name.empty())
+    {
         return dataset->UnitLines[index].Name;
-    return "Unitline "+lexical_cast<std::string>(index);
+    }
+    return "Unitline " + FormatInt(index);
 }
 
 void AGE_Frame::OnUnitLinesSearch(wxCommandEvent &event)
@@ -23,17 +25,17 @@ void AGE_Frame::ListUnitLines()
 
 void AGE_Frame::InitUnitLines()
 {
-    InitSearch(UnitLines_UnitLines_Search->GetValue().MakeLower(), UnitLines_UnitLines_Search_R->GetValue().MakeLower());
+    InitSearch(UnitLines_UnitLines_Search, UnitLines_UnitLines_Search_R);
 
     UnitLines_UnitLines_ListV->Sweep();
     unitline_names.Clear();
     unitline_names.Alloc(1 + dataset->UnitLines.size());
     unitline_names.Add("-1 - None");
 
-    for(size_t loop = 0; loop < dataset->UnitLines.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->UnitLines.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetUnitLineName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineName(loop));
+        if (SearchMatches(Name))
         {
             UnitLines_UnitLines_ListV->names.Add(Name);
             UnitLines_UnitLines_ListV->indexes.push_back(loop);
@@ -129,18 +131,20 @@ void AGE_Frame::OnUnitLinesPasteInsert(wxCommandEvent &event)
     ListUnitLines();
 }
 
-wxString AGE_Frame::GetUnitLineUnitName(int Unit)
+std::string AGE_Frame::GetUnitLineUnitName(int Unit) const
 {
-    wxString name = FormatInt(Unit) + " ";
+    std::string name = FormatInt(Unit) + " ";
     if (dataset->Civs.front().Units.size() <= Unit)
     {
         return name + "Nonexistent Unit";
     }
-    wxString DynamicName = TranslatedText(dataset->Civs.front().Units[Unit].LanguageDLLName, 64);
+
+    std::string DynamicName = GetLocalizedString(dataset->Civs.front().Units[Unit].LanguageDLLName, 64);
     if (!DynamicName.empty())
     {
         return name + DynamicName;
     }
+
     if (!dataset->Civs.front().Units[Unit].Name.empty())
     {
         return name + dataset->Civs.front().Units[Unit].Name;
@@ -156,18 +160,20 @@ void AGE_Frame::OnUnitLineUnitsSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListUnitLineUnits()
 {
-    InitSearch(UnitLines_UnitLineUnits_Search->GetValue().MakeLower(), UnitLines_UnitLineUnits_Search_R->GetValue().MakeLower());
+    InitSearch(UnitLines_UnitLineUnits_Search, UnitLines_UnitLineUnits_Search_R);
 
     UnitLines_UnitLineUnits_ListV->Sweep();
 
-    if (UnitLineIDs.size())
-    for(size_t loop = 0; loop < dataset->UnitLines[UnitLineIDs.front()].UnitIDs.size(); ++loop)
+    if (!UnitLineIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetUnitLineUnitName(dataset->UnitLines[UnitLineIDs.front()].UnitIDs[loop]);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->UnitLines[UnitLineIDs.front()].UnitIDs.size(); ++loop)
         {
-            UnitLines_UnitLineUnits_ListV->names.Add(Name);
-            UnitLines_UnitLineUnits_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->UnitLines[UnitLineIDs.front()].UnitIDs[loop]));
+            if (SearchMatches(Name))
+            {
+                UnitLines_UnitLineUnits_ListV->names.Add(Name);
+                UnitLines_UnitLineUnits_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(UnitLines_UnitLineUnits_ListV, &UnitLineUnitIDs);

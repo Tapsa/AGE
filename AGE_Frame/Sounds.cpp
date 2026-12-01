@@ -3,14 +3,19 @@
 #include "../Main.h"
 #include "../Loaders.h"
 
-std::vector<std::function<wxString(genie::SoundItem*)>> SoundItemFilterFunctions;
+std::vector<std::function<std::string(genie::SoundItem *)>> SoundItemFilterFunctions;
 
-wxString AGE_Frame::GetSoundName(int sound)
+std::string AGE_Frame::GetSoundName(int sound) const
 {
-    if(dataset->Sounds[sound].Items.empty()) return "Empty";
-    else if(dataset->Sounds[sound].Items.size() == 1)
-    return "File: " + GetSoundItemName(0, sound);
-    else
+    if (dataset->Sounds[sound].Items.empty())
+    {
+        return "Empty";
+    }
+
+    if (dataset->Sounds[sound].Items.size() == 1)
+    {
+        return "File: " + GetSoundItemName(0, sound);
+    }
     return "Files: " + FormatInt(dataset->Sounds[sound].Items.size());
 }
 
@@ -29,24 +34,25 @@ void AGE_Frame::ListSounds(bool all)
 
 void AGE_Frame::InitSounds(bool all)
 {
-    InitSearch(Sounds_Sounds_Search->GetValue().MakeLower(), Sounds_Sounds_Search_R->GetValue().MakeLower());
+    InitSearch(Sounds_Sounds_Search, Sounds_Sounds_Search_R);
 
     Sounds_Sounds_ListV->Sweep();
-    if(all)
+    if (all)
     {
         sound_names.Clear();
         sound_names.Alloc(1 + dataset->Sounds.size());
         sound_names.Add("-1 - None");
     }
 
-    for(size_t loop = 0; loop < dataset->Sounds.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Sounds.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetSoundName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetSoundName(loop));
+        if (SearchMatches(Name))
         {
             Sounds_Sounds_ListV->names.Add(Name);
             Sounds_Sounds_ListV->indexes.push_back(loop);
         }
+
         if (all)
         {
             sound_names.Add(Name);
@@ -156,9 +162,9 @@ void AGE_Frame::OnSoundsPasteInsert(wxCommandEvent &event)
     ListSounds();
 }
 
-wxString AGE_Frame::GetSoundItemName(int item, int set, bool filter)
+std::string AGE_Frame::GetSoundItemName(int item, int set, bool filter) const
 {
-    wxString name;
+    std::string name;
     if (filter)
     {
         for (auto &f : SoundItemFilterFunctions)
@@ -166,6 +172,7 @@ wxString AGE_Frame::GetSoundItemName(int item, int set, bool filter)
             name += f(&dataset->Sounds[set].Items[item]) + ", ";
         }
     }
+
     if (!dataset->Sounds[set].Items[item].FileName.empty())
     {
         return name + dataset->Sounds[set].Items[item].FileName;
@@ -213,21 +220,23 @@ void AGE_Frame::OnSoundItemsSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListSoundItems()
 {
-    InitSearch(Sounds_Items_Search->GetValue().MakeLower(), Sounds_Items_Search_R->GetValue().MakeLower());
+    InitSearch(Sounds_Items_Search, Sounds_Items_Search_R);
     SearchAnd = Sounds_Items_UseAnd[0]->GetValue();
     ExcludeAnd = Sounds_Items_UseAnd[1]->GetValue();
     PrepSoundItemSearch();
 
     Sounds_Items_ListV->Sweep();
 
-    if(SoundIDs.size())
-    for(size_t loop = 0; loop < dataset->Sounds[SoundIDs.front()].Items.size(); ++loop)
+    if (!SoundIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetSoundItemName(loop, SoundIDs.front(), true);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->Sounds[SoundIDs.front()].Items.size(); ++loop)
         {
-            Sounds_Items_ListV->names.Add(Name);
-            Sounds_Items_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetSoundItemName(loop, SoundIDs.front(), true));
+            if (SearchMatches(Name))
+            {
+                Sounds_Items_ListV->names.Add(Name);
+                Sounds_Items_ListV->indexes.push_back(loop);
+            }
         }
     }
     RefreshList(Sounds_Items_ListV, &SoundItemIDs);
@@ -247,7 +256,7 @@ void AGE_Frame::OnSoundItemSelect(wxCommandEvent &event)
         {
             sum += file.Probability;
         }
-        Sounds_TotalProbability_Info->SetLabel("Used "+lexical_cast<std::string>(sum)+"/"+lexical_cast<std::string>(dataset->Sounds[SoundIDs.front()].TotalProbability));
+        Sounds_TotalProbability_Info->SetLabel(std::format("Used {}/{}", sum, dataset->Sounds[SoundIDs.front()].TotalProbability));
     }
     size_t selections = Sounds_Items_ListV->GetSelectedCount();
     wxBusyCursor WaitCursor;
@@ -344,18 +353,18 @@ void AGE_Frame::OnSoundItemsCopyToSounds(wxCommandEvent &event)
 
 void AGE_Frame::LoadAllSoundFiles(wxCommandEvent &event)
 {
-    InitSearch(Sounds_AllItems_Search->GetValue().MakeLower(), Sounds_AllItems_Search_R->GetValue().MakeLower());
+    InitSearch(Sounds_AllItems_Search, Sounds_AllItems_Search_R);
     SearchAnd = Sounds_AllItems_UseAnd[0]->GetValue();
     ExcludeAnd = Sounds_AllItems_UseAnd[1]->GetValue();
 
     Sounds_AllItems_ListV->Sweep();
 
-    for(short sound = 0; sound < dataset->Sounds.size(); ++sound)
+    for (short sound = 0; sound < dataset->Sounds.size(); ++sound)
     {
-        for(short file = 0; file < dataset->Sounds[sound].Items.size(); ++file)
+        for (short file = 0; file < dataset->Sounds[sound].Items.size(); ++file)
         {
-            wxString Name = " S"+lexical_cast<std::string>(sound)+" F"+lexical_cast<std::string>(file)+" - "+GetSoundItemName(file, sound);
-            if(SearchMatches(" " + Name.Lower() + " "))
+            std::string Name = std::format(" S{} F{} - {}", FormatInt(sound), FormatInt(file), GetSoundItemName(file, sound));
+            if (SearchMatches(Name))
             {
                 Sounds_AllItems_ListV->names.Add(Name);
             }

@@ -8,11 +8,13 @@ void AGE_Frame::OnPlayerColorsSearch(wxCommandEvent &event)
     ListPlayerColors();
 }
 
-wxString AGE_Frame::GetPlayerColorName(int index)
+std::string AGE_Frame::GetPlayerColorName(int index) const
 {
-    if(GenieVersion < genie::GV_AoKE3)
+    if (GenieVersion < genie::GV_AoKE3)
+    {
         return dataset->PlayerColours[index].Name;
-    return "Color "+lexical_cast<std::string>(index);
+    }
+    return "Color " + FormatInt(index);
 }
 
 void AGE_Frame::ListPlayerColors()
@@ -24,17 +26,17 @@ void AGE_Frame::ListPlayerColors()
 
 void AGE_Frame::InitPlayerColors()
 {
-    InitSearch(Colors_Colors_Search->GetValue().MakeLower(), Colors_Colors_Search_R->GetValue().MakeLower());
+    InitSearch(Colors_Colors_Search, Colors_Colors_Search_R);
 
     Colors_Colors_ListV->Sweep();
     color_names.Clear();
     color_names.Alloc(1 + dataset->PlayerColours.size());
     color_names.Add("-1 - None");
 
-    for(size_t loop = 0; loop < dataset->PlayerColours.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->PlayerColours.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetPlayerColorName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetPlayerColorName(loop));
+        if (SearchMatches(Name))
         {
             Colors_Colors_ListV->names.Add(Name);
             Colors_Colors_ListV->indexes.push_back(loop);

@@ -4,6 +4,7 @@
 // Standard
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <chrono>
 #include <cstdint>
 #include <fstream>
@@ -16,6 +17,8 @@
 #include <ostream>
 #include <sstream>
 #include <string>
+#include <string_view>
+#include <system_error>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -27,9 +30,6 @@
 #include <windows.h>
 #include <psapi.h>
 #endif
-
-// boost
-#include <boost/lexical_cast.hpp>
 
 // wxWidgets
 #include <wx/app.h>
@@ -76,6 +76,3 @@
 #include <wx/vlbox.h>
 #include <wx/window.h>
 #include <wx/wrapsizer.h>
-
-using boost::lexical_cast;
-using boost::bad_lexical_cast;

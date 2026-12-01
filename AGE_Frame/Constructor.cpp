@@ -47,10 +47,9 @@ AGE_Frame::AGE_Frame(const wxString &title, short window, wxString aP) :
     TabBar_Main = new wxNotebook(this, eTabBar);
     openEditors[window] = this;
     {
-        std::string windowNumText = lexical_cast<std::string>(window + 1);
         int temp;
 
-        wxConfig Config("", "", "AGE2\\ConfigWindow" + windowNumText, "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
+        wxConfig Config("", "", std::format("AGE2\\ConfigWindow{}", window + 1), "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
         Config.Read("/EditorVersion", &EditorVersionString, AboutDialog::AGE_VER);
         if (EditorVersionString >= AboutDialog::AGE_VER)
         {

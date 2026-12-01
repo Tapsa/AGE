@@ -2,11 +2,13 @@
 #include "../AGE_Frame.h"
 #include "genie/resource/Color.h"
 
-wxString AGE_Frame::GetTerrainBorderName(int index)
+std::string AGE_Frame::GetTerrainBorderName(int index) const
 {
-    if(dataset->TerrainBlock.TerrainBorders[index].Name.empty() && dataset->TerrainBlock.TerrainBorders[index].Name2.empty())
-        return "Border "+lexical_cast<std::string>(index);
-    return dataset->TerrainBlock.TerrainBorders[index].Name+" - "+dataset->TerrainBlock.TerrainBorders[index].Name2;
+    if (dataset->TerrainBlock.TerrainBorders[index].Name.empty() && dataset->TerrainBlock.TerrainBorders[index].Name2.empty())
+    {
+        return "Border " + FormatInt(index);
+    }
+    return std::format("{} - {}", dataset->TerrainBlock.TerrainBorders[index].Name, dataset->TerrainBlock.TerrainBorders[index].Name2);
 }
 
 void AGE_Frame::OnTerrainBordersSearch(wxCommandEvent &event)
@@ -31,7 +33,7 @@ void AGE_Frame::ListTerrainBorders(bool all)
 
 void AGE_Frame::InitTerrainBlends()
 {
-    InitSearch(Borders_Search->GetValue().MakeLower(), Borders_Search_R->GetValue().MakeLower());
+    InitSearch(Borders_Search, Borders_Search_R);
 
     Borders_ListV->Sweep();
 
@@ -44,10 +46,10 @@ void AGE_Frame::InitTerrainBlends()
 
     // Patch up the blend levels every time we sort them.
     size_t level = 0;
-    for(auto &entry: blendMap)
+    for (auto &entry : blendMap)
     {
-        wxString Name = FormatInt(entry.second)+" - "+GetTerrainName(entry.second);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(entry.second), GetTerrainName(entry.second));
+        if (SearchMatches(Name))
         {
             Borders_ListV->names.Add(Name);
             Borders_ListV->indexes.push_back(entry.second);
@@ -111,24 +113,25 @@ void AGE_Frame::InitTerrainBlends()
 
 void AGE_Frame::InitTerrainBorders(bool all)
 {
-    InitSearch(Borders_Search->GetValue().MakeLower(), Borders_Search_R->GetValue().MakeLower());
+    InitSearch(Borders_Search, Borders_Search_R);
 
     Borders_ListV->Sweep();
-    if(all)
+    if (all)
     {
         border_names.Clear();
         border_names.Alloc(1 + dataset->TerrainBlock.TerrainBorders.size());
         border_names.Add("-1 - None");
     }
 
-    for(size_t loop = 0; loop < dataset->TerrainBlock.TerrainBorders.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TerrainBlock.TerrainBorders.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetTerrainBorderName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetTerrainBorderName(loop));
+        if (SearchMatches(Name))
         {
             Borders_ListV->names.Add(Name);
             Borders_ListV->indexes.push_back(loop);
         }
+
         if (all)
         {
             border_names.Add(Name);
@@ -281,9 +284,9 @@ void AGE_Frame::OnTerrainBordersMoveDown(wxCommandEvent &event)
     ListTerrainBorders();
 }
 
-wxString AGE_Frame::GetTerrainBorderTileTypeName(int index)
+std::string AGE_Frame::GetTerrainBorderTileTypeName(int index) const
 {
-    switch(index)
+    switch (index)
     {
         case 0: return "Flat Tile";
         case 1: return "Hillside Tile N";
@@ -304,7 +307,7 @@ wxString AGE_Frame::GetTerrainBorderTileTypeName(int index)
         case 16: return "Pit Tile E";
         case 17: return "1:1 Tile A";
         case 18: return "1:1 Tile B";
-        default: return "Tile Type "+lexical_cast<std::string>(index);
+        default: return "Tile Type " + FormatInt(index);
     }
 }
 
@@ -316,18 +319,20 @@ void AGE_Frame::OnTerrainBorderTileTypeSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTerrainBorderTileTypes()
 {
-    InitSearch(Borders_TileTypes_Search->GetValue().MakeLower(), Borders_TileTypes_Search_R->GetValue().MakeLower());
+    InitSearch(Borders_TileTypes_Search, Borders_TileTypes_Search_R);
 
     Borders_TileTypes_ListV->Sweep();
 
-    if (BorderIDs.size())
-    for(size_t loop = 0; loop < dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders.size(); ++loop)
+    if (!BorderIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetTerrainBorderTileTypeName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders.size(); ++loop)
         {
-            Borders_TileTypes_ListV->names.Add(Name);
-            Borders_TileTypes_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetTerrainBorderTileTypeName(loop));
+            if (SearchMatches(Name))
+            {
+                Borders_TileTypes_ListV->names.Add(Name);
+                Borders_TileTypes_ListV->indexes.push_back(loop);
+            }
         }
     }
 
@@ -372,11 +377,12 @@ void AGE_Frame::OnTerrainBorderTileTypeCopyToBorders(wxCommandEvent &event)
     }
 }
 
-wxString AGE_Frame::GetTerrainBorderBorderShapeName(int index)
+std::string AGE_Frame::GetTerrainBorderBorderShapeName(int index) const
 {
-    return "FC "+lexical_cast<std::string>(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()][index].FrameCount)
-    +", A "+lexical_cast<std::string>(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()][index].AngleCount)
-    +", SI "+lexical_cast<std::string>(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()][index].ShapeID);
+    return std::format("FC {}, A {}, SI {}",
+        dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()][index].FrameCount,
+        dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()][index].AngleCount,
+        dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()][index].ShapeID);
 }
 
 void AGE_Frame::OnTerrainBorderBorderShapeSearch(wxCommandEvent &event)
@@ -387,18 +393,20 @@ void AGE_Frame::OnTerrainBorderBorderShapeSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTerrainBorderBorderShapes()
 {
-    InitSearch(Borders_BorderShapes_Search->GetValue().MakeLower(), Borders_BorderShapes_Search_R->GetValue().MakeLower());
+    InitSearch(Borders_BorderShapes_Search, Borders_BorderShapes_Search_R);
 
     Borders_BorderShapes_ListV->Sweep();
 
-    if (BorderTileTypeIDs.size())
-    for(size_t loop = 0; loop < dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()].size(); ++loop)
+    if (!BorderTileTypeIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - "+GetTerrainBorderBorderShapeName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()].size(); ++loop)
         {
-            Borders_BorderShapes_ListV->names.Add(Name);
-            Borders_BorderShapes_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - {}", FormatInt(loop), GetTerrainBorderBorderShapeName(loop));
+            if (SearchMatches(Name))
+            {
+                Borders_BorderShapes_ListV->names.Add(Name);
+                Borders_BorderShapes_ListV->indexes.push_back(loop);
+            }
         }
     }
 

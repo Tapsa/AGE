@@ -7,9 +7,9 @@ void AGE_Frame::OnCivsSearch(wxCommandEvent &event)
     ListCivs(false);
 }
 
-wxString AGE_Frame::GetCivName(int index)
+std::string AGE_Frame::GetCivName(int index) const
 {
-    return (GenieVersion < genie::GV_SWGB ? dataset->Civs[index].Name : dataset->Civs[index].Name2) + " (" + lexical_cast<std::string>((short)dataset->Civs[index].IconSet) + ")";
+    return std::format("{} ({})", (GenieVersion < genie::GV_SWGB ? dataset->Civs[index].Name : dataset->Civs[index].Name2), dataset->Civs[index].IconSet);
 }
 
 void AGE_Frame::ListCivs(bool all)
@@ -21,10 +21,10 @@ void AGE_Frame::ListCivs(bool all)
 
 void AGE_Frame::InitCivs(bool all)
 {
-    InitSearch(Civs_Civs_Search->GetValue().MakeLower(), Civs_Civs_Search_R->GetValue().MakeLower());
+    InitSearch(Civs_Civs_Search, Civs_Civs_Search_R);
 
     Civs_Civs_ListV->Sweep();
-    if(all)
+    if (all)
     {
         civ_names.Clear();
         civ_names_only.Clear();
@@ -33,15 +33,16 @@ void AGE_Frame::InitCivs(bool all)
         civ_names.Add("-1 - Any");
     }
 
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
-        wxString Name = FormatInt(loop)+" - "+GetCivName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        std::string Name = std::format("{} - {}", FormatInt(loop), GetCivName(loop));
+        if (SearchMatches(Name))
         {
             Civs_Civs_ListV->names.Add(Name);
             Civs_Civs_ListV->indexes.push_back(loop);
         }
-        if(all)
+
+        if (all)
         {
             civ_names.Add(Name);
             civ_names_only.Add(Name);
@@ -224,11 +225,13 @@ void AGE_Frame::OnCivCountChange()
     Refresh();
 }
 
-wxString AGE_Frame::GetResourceName(size_t index)
+std::string AGE_Frame::GetResourceName(size_t index) const
 {
     if (index < CivilizationResourceNames.size())
-        return CivilizationResourceNames[index];
-    else return "Resource";
+    {
+        return CivilizationResourceNames[index].ToStdString();
+    }
+    return "Resource";
 }
 
 void AGE_Frame::OnResourcesSearch(wxCommandEvent &event)
@@ -239,26 +242,32 @@ void AGE_Frame::OnResourcesSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListResources(bool all)
 {
-    InitSearch(Civs_Resources_Search->GetValue().MakeLower(), Civs_Resources_Search_R->GetValue().MakeLower());
+    InitSearch(Civs_Resources_Search, Civs_Resources_Search_R);
 
     Civs_Resources_ListV->Sweep();
-    if(all)
+    if (all)
     {
         resource_names.Clear();
         resource_names.Alloc(1 + dataset->Civs.front().Resources.size());
         resource_names.Add("-1 - None");
     }
 
-    if (CivIDs.size())
-    for(size_t loop = 0; loop < dataset->Civs[CivIDs.front()].Resources.size(); ++loop)
+    if (!CivIDs.empty())
     {
-        wxString Name = FormatInt(loop)+" - Value: "+FormatFloat(dataset->Civs[CivIDs.front()].Resources[loop])+" - "+GetResourceName(loop);
-        if(SearchMatches(" " + Name.Lower() + " "))
+        for (size_t loop = 0; loop < dataset->Civs[CivIDs.front()].Resources.size(); ++loop)
         {
-            Civs_Resources_ListV->names.Add(Name);
-            Civs_Resources_ListV->indexes.push_back(loop);
+            std::string Name = std::format("{} - Value: {} - {}", FormatInt(loop), FormatFloat(dataset->Civs[CivIDs.front()].Resources[loop]), GetResourceName(loop));
+            if (SearchMatches(Name))
+            {
+                Civs_Resources_ListV->names.Add(Name);
+                Civs_Resources_ListV->indexes.push_back(loop);
+            }
+
+            if (all)
+            {
+                resource_names.Add(std::format("{} - {}", FormatInt(loop), GetResourceName(loop)));
+            }
         }
-        if(all) resource_names.Add(FormatInt(loop)+" - "+GetResourceName(loop));
     }
 
     RefreshList(Civs_Resources_ListV, &ResourceIDs);

@@ -13,6 +13,6 @@ LinkedCheckBox::LinkedCheckBox(wxWindow *parent, wxString label, AGETextCtrl *li
 
 void LinkedCheckBox::OnChoose(wxCommandEvent &)
 {
-    TextControl->ChangeValue(lexical_cast<std::string>(GetValue()));
+    TextControl->ChangeValue(std::to_string(GetValue()));
     TextControl->SaveEdits();
 }

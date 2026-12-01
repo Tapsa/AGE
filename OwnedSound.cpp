@@ -65,8 +65,8 @@ void OwnedSound::play(bool loop)
 {
     if (valid)
     {
-        ma_sound_start(sound.get());
         ma_sound_set_looping(sound.get(), loop ? MA_TRUE : MA_FALSE);
+        ma_sound_start(sound.get());
     }
 }
 

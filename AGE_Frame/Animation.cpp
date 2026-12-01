@@ -39,7 +39,7 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
                 slp_frame_import = new wxButton(panel, eImportFrame, "Import PNGs to frame");
                 slp_save = new wxButton(panel, eSaveSLP, "Save SLP");
                 slp_tool = new wxButton(panel, eSLPTool, "SLP Tool");
-                slp_zoom_btn = new wxButton(panel, eZoom, "Zoom: " + lexical_cast<std::string>(int(slp_zoom * 100)) + " %");
+                slp_zoom_btn = new wxButton(panel, eZoom, std::format("Zoom: {:.0f} %", slp_zoom * 100));
                 slp_merge_shadow = new wxButton(panel, eSLPMergeShadow, "Merge shadow from 2 to 1");
                 slp_tool_layout = new wxFlexGridSizer(2, 2, 2);
                 SolidText *text_source1 = new SolidText(panel, " Source SLP 1");
@@ -203,11 +203,11 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
         case eCacheDepth:
         {
             wxTextEntryDialog ted(this, "Enter new cache size in megabytes",
-                "Set Cache Size", lexical_cast<std::string>(GG::cache_size / 1000000u));
+                "Set Cache Size", std::to_string(GG::cache_size / 1000000u));
             ted.SetTextValidator(wxFILTER_DIGITS);
             if (ted.ShowModal() == wxID_OK)
             {
-                int temp = lexical_cast<int>(ted.GetValue());
+                int temp = wxAtoi(ted.GetValue());
                 GG::cache_size = std::min(std::max(temp, 100), 3000) * 1000000u;
             }
             break;
@@ -223,7 +223,10 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
             }
             break;
         }
-        default: wxMessageBox("ID " + lexical_cast<std::string>(event.GetId()) + "\nType " + lexical_cast<std::string>(event.GetEventType()), "Unhandled Event");
+        default:
+        {
+            wxMessageBox(std::format("ID {}\nType {}", event.GetId(), event.GetEventType()), "Unhandled Event");
+        }
     }
 }
 
@@ -339,7 +342,7 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
         for (int i = 0; i < folders.size(); ++i)
         {
             // HD uses slp ID instead
-            graphic->slp = GG::LoadSLP(folders[i] + lexical_cast<std::string>(graphic->slpID) + ".slp");
+            graphic->slp = GG::LoadSLP(folders[i] + std::format("{}.slp", graphic->slpID));
             if (graphic->slp) return true;
         }
     }
@@ -754,7 +757,7 @@ void AGE_Frame::BitmapToSLP(AGE_SLP *graphic)
     catch (const std::out_of_range &) {}
     if (!frame)
     {
-        wxMessageBox("Congrats seeing this message", "No SLP frame " + lexical_cast<std::string>(graphic->frameID));
+        wxMessageBox("Congrats seeing this message", std::format("No SLP frame {}", graphic->frameID));
         return;
     }
     genie::SlpFrameData *imgdata = &frame->img_data;
@@ -907,13 +910,13 @@ void AGE_Frame::OnFrameButton(wxCommandEvent &event)
         }
         case eZoom:
         {
-            wxTextEntryDialog ted(this, "Enter new zooming %", "Set Scale Factor", lexical_cast<std::string>(int(slp_zoom * 100)));
+            wxTextEntryDialog ted(this, "Enter new zooming %", "Set Scale Factor", std::format("{:.0f}", slp_zoom * 100));
             ted.SetTextValidator(wxFILTER_DIGITS);
             if (ted.ShowModal() == wxID_OK)
             {
-                int zoom_percent = std::min(800, lexical_cast<int>(ted.GetValue()));
+                int zoom_percent = std::min(800, wxAtoi(ted.GetValue()));
                 slp_zoom = zoom_percent / 100.f;
-                slp_zoom_btn->SetLabel("Zoom: " + lexical_cast<std::string>(zoom_percent) + " %");
+                slp_zoom_btn->SetLabel(std::format("Zoom: {} %", zoom_percent));
             }
             break;
         }
