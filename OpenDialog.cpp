@@ -24,8 +24,8 @@ OpenDialog::OpenDialog(wxWindow *parent, const wxFont &font)
     CheckBox_DRSPath->SetToolTip("Path to the folder containing all drs files/folders");
     CheckBox_DRSPath2 = new PairedCheckBox(this, "Path for mod DRS files", (wxWindow **)&Path_DRS2);
     CheckBox_DRSPath3 = new PairedCheckBox(this, "Extra 1st priority DRS file", (wxWindow **)&Path_DRS3);
-    CheckBox_SlpPath = new PairedCheckBox(this, "Path for loose SLP files", (wxWindow **)&Path_SLP);
-    CheckBox_ModSlpPath = new PairedCheckBox(this, "Path for mod SLP files", (wxWindow **)&Path_ModSLP);
+    CheckBox_SlpPath = new PairedCheckBox(this, "Path for loose sprite files", (wxWindow **)&Path_SLP);
+    CheckBox_ModSlpPath = new PairedCheckBox(this, "Path for mod sprite files", (wxWindow **)&Path_ModSLP);
     SolidText *Text_PalettesPath = new SolidText(this, "Path for palette configuration *");
     Text_PalettesPath->SetToolTip("Used by Age of Empires DE and II DE");
     SolidText *Text_PlayerColorPalettePath = new SolidText(this, "Path for player color palette *");

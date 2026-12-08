@@ -2,6 +2,7 @@
 #include "Loaders.h"
 #include "genie/resource/SmpFile.h"
 #include "genie/resource/SmxFile.h"
+#include "genie/resource/SldFile.h"
 
 namespace GG
 {
@@ -9,10 +10,12 @@ namespace GG
 size_t cache_size;
 LRU_SLP slp_cache;
 
-void LoadPalettes(std::vector<std::vector<genie::Color>> &palettes, const wxString &path)
+void LoadPalettes(std::vector<std::vector<genie::Color>> &palettes, const std::string &path)
 {
-    if(wxEmptyString == path)
+    if (path.empty())
+    {
         return;
+    }
 
     wxString list;
     {
@@ -42,7 +45,7 @@ void LoadPalettes(std::vector<std::vector<genie::Color>> &palettes, const wxStri
                 {
                     genie::PalFile pal;
                     size_t cut = path.rfind('\\');
-                    pal.load((path(0U, ++cut) + line(++splitter, static_cast<size_t>(-1))).c_str());
+                    pal.load((path.substr(0, ++cut) + line(++splitter, static_cast<size_t>(-1))).c_str());
                     palettes.push_back(pal.getColors());
                 }
                 catch(const std::ios_base::failure&){}
@@ -51,10 +54,12 @@ void LoadPalettes(std::vector<std::vector<genie::Color>> &palettes, const wxStri
     }
 }
 
-void LoadPlayerPalette(std::vector<std::vector<genie::Color>> &palettes, const wxString &path)
+void LoadPlayerPalette(std::vector<std::vector<genie::Color>> &palettes, const std::string &path)
 {
-    if (wxEmptyString == path)
+    if (path.empty())
+    {
         return;
+    }
 
     genie::PalFile pal;
     try
@@ -114,69 +119,36 @@ genie::SpriteFilePtr LoadSLP(genie::DrsFile &pack, int resnum)
     return slp;
 }
 
-genie::SpriteFilePtr LoadSLP(const wxString &filename)
+template <typename T> genie::SpriteFilePtr LoadSprite(const std::string &filename)
 {
-    genie::SpriteFilePtr slp = slp_cache.use(filename);
-    if(!slp)
+    genie::SpriteFilePtr sprite = slp_cache.use(filename);
+    if (!sprite)
     {
         try
         {
-            slp.reset(new genie::SlpFile());
-            slp->loadAndRelease(filename.c_str());
-            slp_cache.put(filename, slp);
+            sprite.reset(new T);
+            sprite->loadAndRelease(filename.c_str());
+            slp_cache.put(filename, sprite);
         }
-        catch(const std::ios_base::failure&)
+        catch (const std::ios_base::failure &)
         {
-            return genie::SlpFilePtr();
+            return {};
         }
     }
-    return slp;
+    return sprite;
 }
 
-genie::SpriteFilePtr LoadSMP(const wxString &filename)
-{
-    genie::SpriteFilePtr smp = slp_cache.use(filename);
-    if(!smp)
-    {
-        try
-        {
-            smp.reset(new genie::SmpFile());
-            smp->loadAndRelease(filename.c_str());
-            slp_cache.put(filename, smp);
-        }
-        catch(const std::ios_base::failure&)
-        {
-            return genie::SmpFilePtr();
-        }
-    }
-    return smp;
-}
-
-genie::SpriteFilePtr LoadSMX(const wxString &filename)
-{
-    genie::SpriteFilePtr smx = slp_cache.use(filename);
-    if(!smx)
-    {
-        try
-        {
-            smx.reset(new genie::SmxFile());
-            smx->loadAndRelease(filename.c_str());
-            slp_cache.put(filename, smx);
-        }
-        catch(const std::ios_base::failure&)
-        {
-            return genie::SmxFilePtr();
-        }
-    }
-    return smx;
-}
+template genie::SpriteFilePtr LoadSprite<genie::SlpFile>(const std::string &filename);
+template genie::SpriteFilePtr LoadSprite<genie::SmpFile>(const std::string &filename);
+template genie::SpriteFilePtr LoadSprite<genie::SmxFile>(const std::string &filename);
+template genie::SpriteFilePtr LoadSprite<genie::SldFile>(const std::string &filename);
 
 void LoadNextBatch(void)
 {
     slp_cache.AdvanceProductionBatch();
 }
 
-void LRU_SLP::put(const wxString &key, const genie::SpriteFilePtr &slp)
+void LRU_SLP::put(const std::string &key, const genie::SpriteFilePtr &slp)
 {
     // Put key as first item.
     memory_in_use += slp->getSizeInMemory();
@@ -205,7 +177,7 @@ void LRU_SLP::put(const wxString &key, const genie::SpriteFilePtr &slp)
     }
 }
 
-genie::SpriteFilePtr LRU_SLP::use(const wxString &key)
+genie::SpriteFilePtr LRU_SLP::use(const std::string &key)
 {
     map_it it = slp_cache_map.find(key);
     if (it == slp_cache_map.end())

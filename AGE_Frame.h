@@ -30,6 +30,7 @@
 #include "genie/resource/SlpFile.h"
 #include "genie/resource/SmpFile.h"
 #include "genie/resource/SmxFile.h"
+#include "genie/resource/SldFile.h"
 
 #ifndef WIN32
 #define HINSTANCE ssize_t

@@ -179,7 +179,7 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
             if (pd.ShowModal() == wxID_OK)
             {
                 PathPalettes = pd.GetPath();
-                GG::LoadPalettes(palettes, PathPalettes);
+                GG::LoadPalettes(palettes, PathPalettes.ToStdString());
             }
             break;
         }
@@ -190,7 +190,7 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
             if (pd.ShowModal() == wxID_OK)
             {
                 PathPlayerColorPalette = pd.GetPath();
-                GG::LoadPalettes(pc_palettes, PathPlayerColorPalette);
+                GG::LoadPalettes(pc_palettes, PathPlayerColorPalette.ToStdString());
             }
             break;
         }
@@ -268,6 +268,15 @@ void AGE_Frame::addDRSFolders4SLPs(wxArrayString &folders, const wxString &folde
         folders.Add(folder + "\\terrain\\");
 }
 
+void Replace(std::string &s, std::string_view what, std::string_view with)
+{
+    for (size_t pos = 0; (pos = s.find(what, pos)) != std::string::npos; pos += with.size())
+    {
+        s.replace(pos, what.size(), with);
+        break;
+    }
+}
+
 bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
 {
     if (graphic->slpID == graphic->lastSlpID)
@@ -282,7 +291,7 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
         {
             if (GameVersion == EV_Tapsa)
             {
-                graphic->filename.Replace("<x#>", AlexZoom, false);
+                Replace(graphic->filename, "<x#>", AlexZoom.ToStdString());
             }
             if (GameVersion == EV_DE2)
             {
@@ -294,30 +303,37 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
                     graphic->filename[nameLength - 1] = AlexZoom[1];
                 }
             }
-            bool (*TryOpen)(wxString, genie::SpriteFilePtr &) = [](wxString name, genie::SpriteFilePtr &sprite)
+            bool (*TryOpen)(std::string, genie::SpriteFilePtr &) = [](std::string name, genie::SpriteFilePtr &sprite)
             {
+                if (wxFileName(name + ".sld").FileExists())
+                {
+                    sprite = GG::LoadSprite<genie::SldFile>(name + ".sld");
+                    if (sprite) return true;
+                }
                 if (wxFileName(name + ".smx").FileExists())
                 {
-                    sprite = GG::LoadSMX(name + ".smx");
+                    sprite = GG::LoadSprite<genie::SmxFile>(name + ".smx");
                     if (sprite) return true;
                 }
                 if (wxFileName(name + ".smp").FileExists())
                 {
-                    sprite = GG::LoadSMP(name + ".smp");
+                    sprite = GG::LoadSprite<genie::SmpFile>(name + ".smp");
                     if (sprite) return true;
                 }
                 if (wxFileName(name + ".slp").FileExists())
                 {
-                    sprite = GG::LoadSLP(name + ".slp");
+                    sprite = GG::LoadSprite<genie::SlpFile>(name + ".slp");
                     if (sprite) return true;
                 }
                 return false;
             };
-            if (UseLooseModSLP && TryOpen(wxString(PathModSLP + "\\" + graphic->filename), graphic->slp))
+
+            if (UseLooseModSLP && TryOpen((PathModSLP + "\\" + graphic->filename).ToStdString(), graphic->slp))
             {
                 return true;
             }
-            if (UseLooseSLP && TryOpen(wxString(PathSLP + "\\" + graphic->filename), graphic->slp))
+
+            if (UseLooseSLP && TryOpen((PathSLP + "\\" + graphic->filename).ToStdString(), graphic->slp))
             {
                 return true;
             }
@@ -332,7 +348,7 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
             addSLPFolders4SLPs(folders, FolderDRS);
             for (int i = 0; i < folders.size(); ++i)
             {
-                graphic->slp = GG::LoadSLP(folders[i] + graphic->filename + ".slp");
+                graphic->slp = GG::LoadSprite<genie::SlpFile>((folders[i] + graphic->filename + ".slp").ToStdString());
                 if (graphic->slp) return true;
             }
             folders.clear();
@@ -342,7 +358,7 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
         for (int i = 0; i < folders.size(); ++i)
         {
             // HD uses slp ID instead
-            graphic->slp = GG::LoadSLP(folders[i] + std::format("{}.slp", graphic->slpID));
+            graphic->slp = GG::LoadSprite<genie::SlpFile>((folders[i] + std::format("{}.slp", graphic->slpID)).ToStdString());
             if (graphic->slp) return true;
         }
     }
@@ -377,6 +393,117 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
         graphic->bitmap = wxNullBitmap; SetStatusText("No palettes loaded", 1); return;
     }
     SetStatusText(wxString::Format("Looking for frame %d", graphic->frameID), 1);
+
+    if (graphic->slp->isSLD())
+    {
+        genie::SldFramePtr frame;
+        try
+        {
+            genie::SldFile *sld = static_cast<genie::SldFile *>(graphic->slp.get());
+            frame = sld->getFrame(graphic->frameID);
+        }
+        catch (const std::out_of_range &)
+        {
+        }
+
+        if (!frame)
+        {
+            graphic->bitmap = wxNullBitmap;
+            return;
+        }
+
+        const int width = frame->canvas_width;
+        const int height = frame->canvas_height;
+        graphic->xpos = -frame->hotspot_x;
+        graphic->ypos = -frame->hotspot_y;
+
+        const int area = width * height;
+        std::vector<uint8_t> rgbdata(area * 4, 0); // RGB + alpha plane
+
+        // --- Main layer (DXT1) ---
+        if (auto mainLayer = frame->getMainLayer())
+        {
+            const int offX = mainLayer->offset_x;
+            const int offY = mainLayer->offset_y;
+            const int layerW = mainLayer->width;
+            const int layerH = mainLayer->height;
+
+            const uint8_t *src = mainLayer->pixels.data();
+            for (int y = 0; y < layerH; ++y)
+            {
+                for (int x = 0; x < layerW; ++x)
+                {
+                    int dst = ((y + offY) * width + (x + offX));
+                    if (dst < 0 || dst >= area)
+                    {
+                        continue;
+                    }
+
+                    int loc = 3 * dst;
+                    int locA = 3 * area + dst;
+                    int s = (y * layerW + x) * 4;
+
+                    rgbdata[loc] = src[s + 0];     // B
+                    rgbdata[loc + 1] = src[s + 1]; // G
+                    rgbdata[loc + 2] = src[s + 2]; // R
+                    rgbdata[locA] = src[s + 3];    // A
+                }
+            }
+        }
+
+        // --- Shadow layer (BC4 / DXT4) ---
+        if (auto shadowLayer = frame->getShadowLayer())
+        {
+            const int offX = shadowLayer->offset_x;
+            const int offY = shadowLayer->offset_y;
+            const int layerW = shadowLayer->width;
+            const int layerH = shadowLayer->height;
+
+            const uint8_t *src = shadowLayer->pixels.data();
+            for (int y = 0; y < layerH; ++y)
+            {
+                for (int x = 0; x < layerW; ++x)
+                {
+                    int dst = ((y + offY) * width + (x + offX));
+                    if (dst < 0 || dst >= area)
+                    {
+                        continue;
+                    }
+
+                    int locA = 3 * area + dst;
+                    uint8_t intensity = src[y * layerW + x];
+                    if (intensity > 0)
+                    {
+                        int loc = 3 * dst;
+                        rgbdata[loc] = 0;
+                        rgbdata[loc + 1] = 0;
+                        rgbdata[loc + 2] = 0;
+                        rgbdata[locA] = std::max(rgbdata[locA], static_cast<uint8_t>(intensity / 2 + 64));
+                    }
+                }
+            }
+        }
+
+        unsigned char *pic = rgbdata.data();
+        unsigned char *trans = pic + area * 3;
+        wxImage img(width, height, pic, trans, true);
+
+        if (centralize)
+        {
+            int left = frame->hotspot_x;
+            int right = width - left;
+            int top = frame->hotspot_y;
+            int bottom = height - top;
+            int half_w = std::max(left, right);
+            int half_h = std::max(top, bottom);
+            img.Resize(wxSize(half_w * 2, half_h * 2),
+                wxPoint(std::min(half_w, half_w - left), std::min(half_h, half_h - top)));
+        }
+
+        graphic->bitmap = wxBitmap(img, 32);
+        return;
+    }
+
     if (graphic->slp->isSMX())
     {
         genie::SmxFramePtr frame;

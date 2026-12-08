@@ -583,8 +583,8 @@ void AGE_Frame::OnOpen(wxCommandEvent&)
         }
     }
     // Load custom palettes
-    GG::LoadPalettes(palettes, PathPalettes);
-    GG::LoadPlayerPalette(pc_palettes, PathPlayerColorPalette);
+    GG::LoadPalettes(palettes, PathPalettes.ToStdString());
+    GG::LoadPlayerPalette(pc_palettes, PathPlayerColorPalette.ToStdString());
 
     if(dataset)
     {   // Without these, nothing can be edited.

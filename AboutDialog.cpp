@@ -8,7 +8,7 @@
 #include "Licenses/wxWidgets.h"
 #include "Licenses/zlib.h"
 
-const wxString AboutDialog::AGE_VER = "2026.12.1";
+const wxString AboutDialog::AGE_VER = "2026.12.8";
 
 AboutDialog::AboutDialog(wxWindow *parent, const wxFont &font)
     : wxDialog(parent, -1, "About Advanced Genie Editor", wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxNO_DEFAULT)

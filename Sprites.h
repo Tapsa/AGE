@@ -11,7 +11,7 @@ class AGE_SLP
 public:
     int32_t slpID = -1, frameID, datID = -1, lastSlpID = -2, startframe;
     uint16_t angles, fpa, frames, mirror;
-    wxString filename = "";
+    std::string filename = "";
     genie::SpriteFilePtr slp;
     wxBitmap bitmap;
     std::array<OwnedSound, 4> sounds;
