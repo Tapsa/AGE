@@ -1,0 +1,62 @@
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Indentation
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ConstructorInitializerIndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+NamespaceIndentation: None
+IndentCaseLabels: true
+LambdaBodyIndentation: OuterScope
+
+# Alignment
+AlignAfterOpenBracket: false
+AlignOperands: DontAlign
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+  AlignCaseColons: false
+
+# Short constructs
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortLambdasOnASingleLine: None
+AllowShortCaseExpressionOnASingleLine: true
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortEnumsOnASingleLine: true
+
+# Wrapping / breaking
+AllowAllArgumentsOnNextLine: true
+AllowAllParametersOfDeclarationOnNextLine: true
+BreakConstructorInitializers: AfterColon
+PackConstructorInitializers: NextLine
+
+# Braces
+BreakBeforeBraces: Allman
+InsertBraces: true
+
+# Pointers / references
+DerivePointerAlignment: false
+PointerAlignment: Right
+
+# Spacing
+SpaceBeforeParens: ControlStatements
+SpaceBeforeAssignmentOperators: true
+SpaceBeforeCpp11BracedList: false
+SpaceAfterTemplateKeyword: true
+SpacesInParens: Never
+SpacesInAngles: Never
+SpacesInSquareBrackets: false
+
+# Other
+ColumnLimit: 120
+MaxEmptyLinesToKeep: 1
+SortIncludes: false
+ReflowComments: false
+FixNamespaceComments: false

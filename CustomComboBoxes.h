@@ -21,8 +21,8 @@ private:
 class LinkedComboBox : public AGEComboBox, public LinkedControl
 {
 public:
-    LinkedComboBox(wxWindow *parent, AGETextCtrl *link, wxArrayString *choices,
-        bool connect = true, int width = AGETextCtrl::LARGE);
+    LinkedComboBox(wxWindow *parent, AGETextCtrl *link, wxArrayString *choices, bool connect = true,
+        int width = AGETextCtrl::LARGE);
 
     inline void OnChoose(wxCommandEvent &event) override;
     inline void SetChoice(int value) override;

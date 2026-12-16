@@ -19,8 +19,7 @@
 
 //#include "genie/util/Logger.h"
 
-BaseMainFrame::BaseMainFrame(const wxString &title) :
-    wxFrame(nullptr, wxID_ANY, title)
+BaseMainFrame::BaseMainFrame(const wxString &title) : wxFrame(nullptr, wxID_ANY, title)
 {
 }
 
@@ -31,14 +30,14 @@ BaseMainFrame *BaseMainFrame::Create(wxString commands)
 
 AGE_Frame::AGE_Frame(const wxString &title, short window, wxString aP) :
     BaseMainFrame(title), window_num(window), argPath(aP), font(GetFont())
-    //font(8, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Tahoma")
+//font(8, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL, false, "Tahoma")
 {
     wxBusyCursor WaitCursor;
     {
         wxPanel model;
         //SetBackgroundStyle(wxBG_STYLE_SYSTEM);
-        SetBackgroundColour(*wxYELLOW);// Hack to force the color.
-        SetBackgroundColour(model.GetBackgroundColour());// Fixes most of the GUI drawing lag.
+        SetBackgroundColour(*wxYELLOW);                   // Hack to force the color.
+        SetBackgroundColour(model.GetBackgroundColour()); // Fixes most of the GUI drawing lag.
     }
     font.SetPointSize(8);
     SetIcon(wxIcon(AppIcon32_xpm));
@@ -49,7 +48,8 @@ AGE_Frame::AGE_Frame(const wxString &title, short window, wxString aP) :
     {
         int temp;
 
-        wxConfig Config("", "", std::format("AGE2\\ConfigWindow{}", window + 1), "", wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
+        wxConfig Config("", "", std::format("AGE2\\ConfigWindow{}", window + 1), "",
+            wxCONFIG_USE_LOCAL_FILE | wxCONFIG_USE_RELATIVE_PATH);
         Config.Read("/EditorVersion", &EditorVersionString, AboutDialog::AGE_VER);
         if (EditorVersionString >= AboutDialog::AGE_VER)
         {
@@ -160,20 +160,28 @@ AGE_Frame::AGE_Frame(const wxString &title, short window, wxString aP) :
     }
 
     slp_background_brush = wxBrush(ViewBackgroundColor);
-    if (TimesOpened < 2) AnimSLP = ShowSLP = ShowIcons = true; // For people that had these initialized to false in previous release.
+    if (TimesOpened < 2)
+    {
+        // For people that had these initialized to false in a previous release.
+        AnimSLP = ShowSLP = ShowIcons = true;
+    }
 
     CreateToolBar(wxTB_HORIZONTAL | wxTB_TEXT);
-    int bars[5] = { 295, 145, 145, 145, -1 };
+    int bars[5] = {295, 145, 145, 145, -1};
     CreateStatusBar(5)->SetStatusWidths(5, bars);
 
-    GetToolBar()->AddTool(eAddWindow, "+++", wxBitmap(AppIcon24_xpm), "Open multiple editors to easily copy between files and game versions\nUse the normal copy and paste buttons\n4 windows seem to be the maximum");
+    GetToolBar()->AddTool(eAddWindow, "+++", wxBitmap(AppIcon24_xpm),
+        "Open multiple editors to easily copy between files and game versions\nUse the normal copy and paste "
+        "buttons\n4 windows seem to be the maximum");
     GetToolBar()->AddTool(eOpen, "Open", wxBitmap(GateOpen_xpm), "Open files");
     GetToolBar()->AddTool(eSave, "Save", wxBitmap(GateClosed_xpm), "Save files");
     GetToolBar()->AddTool(eBackup, "Auto", wxBitmap(AutoBackup_xpm), "Automatically backup files", wxITEM_CHECK);
     GetToolBar()->AddTool(eHex, "Hex", wxBitmap(Ox_xpm), "Toggle hex mode (data not editable)", wxITEM_CHECK);
     GetToolBar()->AddTool(eFloat, "0001", wxBitmap(float_xpm), "Toggle float display mode", wxITEM_CHECK);
-    GetToolBar()->AddTool(eReselection, "List", wxBitmap(Reselection_xpm), "Toggle reselection when relisting", wxITEM_CHECK);
-    GetToolBar()->AddTool(ePaste, "Paste", wxBitmap(Paste_xpm), "Toggle pasting between 1:1 and sequentially", wxITEM_CHECK);
+    GetToolBar()->AddTool(
+        eReselection, "List", wxBitmap(Reselection_xpm), "Toggle reselection when relisting", wxITEM_CHECK);
+    GetToolBar()->AddTool(
+        ePaste, "Paste", wxBitmap(Paste_xpm), "Toggle pasting between 1:1 and sequentially", wxITEM_CHECK);
     GetToolBar()->AddTool(eDRS, "Sprite", wxBitmap(DRS_unlock_xpm), "Unload DRS files", wxITEM_CHECK);
     GetToolBar()->AddTool(eHelp, "Help", wxBitmap(Question_xpm), "Show help");
     GetToolBar()->ToggleTool(eBackup, AutoBackups);
@@ -302,7 +310,9 @@ AGE_Frame::AGE_Frame(const wxString &title, short window, wxString aP) :
             if (popUp.focusTarget)
             {
                 if (popUp.focusTarget->IsEnabled() && popUp.focusTarget->IsShownOnScreen())
+                {
                     popUp.focusTarget->SetFocus();
+                }
                 popUp.focusTarget = 0;
             }
         }
@@ -317,7 +327,10 @@ AGE_Frame::AGE_Frame(const wxString &title, short window, wxString aP) :
     Units_CopyTo->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
         size_t selections = Units_ListV->GetSelectedCount();
-        if (selections < 1) return;
+        if (selections < 1)
+        {
+            return;
+        }
 
         size_t edits = 0;
         GraphicCopies graphics;
@@ -327,18 +340,22 @@ AGE_Frame::AGE_Frame(const wxString &title, short window, wxString aP) :
             {
                 for (size_t loop = 0; loop < selections; ++loop)
                 {
-                    if (!CopyGraphics)// Let's copy graphics separately.
+                    if (!CopyGraphics) // Let's copy graphics separately.
+                    {
                         UnitsGraphicsCopy(graphics, civ, UnitIDs[loop]);
+                    }
                     dataset->Civs[civ].Units[UnitIDs[loop]] = dataset->Civs[UnitCivID].Units[UnitIDs[loop]];
-                    if (!CopyGraphics)// Let's paste graphics separately.
+                    if (!CopyGraphics) // Let's paste graphics separately.
+                    {
                         UnitsGraphicsPaste(graphics, civ, UnitIDs[loop]);
+                    }
                 }
                 ++edits;
             }
         }
 
         SetStatusText("Manual unit copy", 2);
-        SetStatusText(wxString::Format("Edits: %zu + %zu", popUp.unSaved, edits), 3);
+        SetStatusText(std::format("Edits: {} + {}", popUp.unSaved, edits), 3);
         popUp.unSaved += edits;
     });
     Units_SelectAll->Bind(wxEVT_BUTTON, &AGE_Frame::OnAutoCopy, this);
@@ -400,15 +417,10 @@ AGE_Frame::AGE_Frame(const wxString &title, short window, wxString aP) :
     }
 #endif
 
-    wxAcceleratorEntry shortcuts[] =
-    {
-        {wxACCEL_RAW_CTRL, int('O'), eOpen},
-        {wxACCEL_RAW_CTRL, int('S'), eSave},
-        {wxACCEL_RAW_CTRL, int('G'), eShowSLP},
-        {wxACCEL_CTRL, int('1'), hotWin1},
-        {wxACCEL_CTRL, int('2'), hotWin2},
-        {wxACCEL_CTRL, int('3'), hotWin3},
-        {wxACCEL_CTRL, int('4'), hotWin4}/*,
+    wxAcceleratorEntry shortcuts[] = {
+        {wxACCEL_RAW_CTRL, int('O'), eOpen}, {wxACCEL_RAW_CTRL, int('S'), eSave},
+        {wxACCEL_RAW_CTRL, int('G'), eShowSLP}, {wxACCEL_CTRL, int('1'), hotWin1}, {wxACCEL_CTRL, int('2'), hotWin2},
+        {wxACCEL_CTRL, int('3'), hotWin3}, {wxACCEL_CTRL, int('4'), hotWin4} /*,
         //Broken. Works only as checkers, no button toggling.
         {wxACCEL_CTRL, int('U'), eUnknown},
         {wxACCEL_CTRL, int('H'), eHex},

@@ -20,24 +20,27 @@ void LoadPalettes(std::vector<std::vector<genie::Color>> &palettes, const std::s
     wxString list;
     {
         wxFFile config(path);
-        if(config.IsOpened())
+        if (config.IsOpened())
         {
             config.ReadAll(&list);
         }
-        else wxMessageBox("Failed to load " + path);
+        else
+        {
+            wxMessageBox("Failed to load " + path);
+        }
     }
     palettes.resize(1);
     wxArrayString lines = wxStringTokenize(list, '\n');
     long avail_num = 1;
-    for(const wxString &line: lines)
+    for (const wxString &line : lines)
     {
         size_t splitter = line.find(',');
-        if(wxNOT_FOUND != splitter)
+        if (wxNOT_FOUND != splitter)
         {
             long pal_num;
-            if(line.Left(splitter).ToCLong(&pal_num))
+            if (line.Left(splitter).ToCLong(&pal_num))
             {
-                while(++avail_num <= pal_num)
+                while (++avail_num <= pal_num)
                 {
                     palettes.push_back(std::vector<genie::Color>());
                 }
@@ -48,7 +51,9 @@ void LoadPalettes(std::vector<std::vector<genie::Color>> &palettes, const std::s
                     pal.load((path.substr(0, ++cut) + line(++splitter, static_cast<size_t>(-1))).c_str());
                     palettes.push_back(pal.getColors());
                 }
-                catch(const std::ios_base::failure&){}
+                catch (const std::ios_base::failure &)
+                {
+                }
             }
         }
     }
@@ -66,7 +71,7 @@ void LoadPlayerPalette(std::vector<std::vector<genie::Color>> &palettes, const s
     {
         pal.load(path.c_str());
     }
-    catch (const std::ios_base::failure&)
+    catch (const std::ios_base::failure &)
     {
         wxMessageBox("Cannot load player palette");
         return;
@@ -95,12 +100,12 @@ std::string LoadSound(wxArrayString &folders, const std::string &filename, int r
     return "";
 }
 
-const unsigned char* LoadSound(std::vector<genie::DrsFile*> &datafiles, int resnum)
+const unsigned char *LoadSound(std::vector<genie::DrsFile *> &datafiles, int resnum)
 {
-    for(genie::DrsFile* file: datafiles)
+    for (genie::DrsFile *file : datafiles)
     {
-        const unsigned char* sound = file->getWavPtr(resnum);
-        if(sound)
+        const unsigned char *sound = file->getWavPtr(resnum);
+        if (sound)
         {
             return sound;
         }

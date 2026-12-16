@@ -96,8 +96,7 @@ public:
 class Loader : public wxThread
 {
 public:
-    Loader(AGE_Frame *frame, genie::Terrain *tp) :
-        wxThread()
+    Loader(AGE_Frame *frame, genie::Terrain *tp) : wxThread()
     {
         HostFrame = frame;
         TerrainPointer = tp;
@@ -118,10 +117,7 @@ public:
     AGE_Frame(const wxString &title, short window, wxString aP = wxEmptyString);
 
     void FixSize(float scale);
-    inline wxSize ASize(int x, int y) const
-    {
-        return wxSize(x * displayScaling, y * displayScaling);
-    }
+    inline wxSize ASize(int x, int y) const { return wxSize(x * displayScaling, y * displayScaling); }
 
     struct Pixels
     {
@@ -134,7 +130,7 @@ public:
     void OnExit(wxCloseEvent &event) override;
 
 private:
-//  Constructions Methods
+    //  Constructions Methods
 
     void CreateGeneralControls();
     void CreateResearchControls();
@@ -151,7 +147,7 @@ private:
     void CreatePlayerColorControls();
     void CreateUnknownControls();
 
-//  Other Events
+    //  Other Events
 
     bool DataOpened = false;
     bool SaveLang();
@@ -171,7 +167,7 @@ private:
     {
         TerrainLoader = new Loader(this, TerrainPointer);
         TerrainLoader->Create(); // Not needed in wxWidgets 3+
-        if(TerrainLoader->Run() != wxTHREAD_NO_ERROR)
+        if (TerrainLoader->Run() != wxTHREAD_NO_ERROR)
         {
             delete TerrainLoader;
             TerrainLoader = 0;
@@ -179,7 +175,7 @@ private:
     }
     void OnFrameKey(wxKeyEvent &event);
 
-//  Updates user interface after changing data name.
+    //  Updates user interface after changing data name.
 
     void OnSelection_SearchFilters(wxCommandEvent &event);
     void OnKillFocus_LangDLL(wxFocusEvent &event);
@@ -213,18 +209,17 @@ private:
     void OnUpdateCombo_Graphics(wxCommandEvent &event);
     void OnUpdateCombo_Terrains(wxCommandEvent &event);
 
-//  Other Methods
+    //  Other Methods
 
     void InitSearch(const wxTextCtrl *Include, const wxTextCtrl *Exclude);
-    bool initArt(AGE_SLP&, unsigned);
-    void initSounds(AGE_SLP&, unsigned, size_t);
+    bool initArt(AGE_SLP &, unsigned);
+    void initSounds(AGE_SLP &, unsigned, size_t);
     void ReloadAngles();
     void ResizeAngles();
     wxTimer animater;
     wxArrayString SearchYes, SearchNo, soundfolders;
 
-    template <typename T>
-    std::string FormatFloat(T value) const
+    template <typename T> std::string FormatFloat(T value) const
     {
         static_assert(std::is_floating_point_v<T>);
 
@@ -236,8 +231,7 @@ private:
         return std::format("{}", value);
     }
 
-    template <typename T>
-    std::string FormatInt(T value) const
+    template <typename T> std::string FormatInt(T value) const
     {
         static_assert(std::is_integral_v<T>);
 
@@ -268,39 +262,39 @@ private:
     bool Paste11Check(size_t numPastes, size_t numCopies);
     void OnDrawIconSLP(wxPaintEvent &event);
     void OnDrawGraphicSLP(wxPaintEvent &event);
-    void CalcDrawCenter(wxWindowBase*, int&, int&);
-    void CalcAngle(AGE_SLP&);
-    void SetDisplayBearings(AGE_SLP&, const genie::GraphicDelta&);
+    void CalcDrawCenter(wxWindowBase *, int &, int &);
+    void CalcAngle(AGE_SLP &);
+    void SetDisplayBearings(AGE_SLP &, const genie::GraphicDelta &);
     void OnDrawTechSLP(wxPaintEvent &event);
     void OnDrawBorderSLP(wxPaintEvent &event);
     void OnDrawPalette(wxPaintEvent &event);
     void OnGraphicAnim(wxTimerEvent &event);
-    int ShouldAnimate(AGE_SLP&, bool&);
-    void Listen(AGE_SLP&);
-    void ChooseNextFrame(AGE_SLP&, bool&);
-    void ChoosePreviousFrame(AGE_SLP&, bool&);
+    int ShouldAnimate(AGE_SLP &, bool &);
+    void Listen(AGE_SLP &);
+    void ChooseNextFrame(AGE_SLP &, bool &);
+    void ChoosePreviousFrame(AGE_SLP &, bool &);
     void HandleLastFrame(const uint16_t, bool, unsigned);
     int loadChosenGraphic(unsigned int unitID);
     void AddAnnexAndStackGraphics(unsigned int unitID, int offsetX = 0, int offsetY = 0, int apply = 0);
     void CalcAnnexCoords(const genie::unit::BuildingAnnex *annex);
-    void DrawGraphics(wxBufferedPaintDC&, AGE_SLPs&, int, int);
-    void DrawAngle(wxBufferedPaintDC&, int, int, int, int);
+    void DrawGraphics(wxBufferedPaintDC &, AGE_SLPs &, int, int);
+    void DrawAngle(wxBufferedPaintDC &, int, int, int, int);
     bool loadPalette(const wxString &folder);
     void addFilesToRead(const wxArrayString &files, const wxString &folder);
     void addDRSFolders4SLPs(wxArrayString &folders, const wxString &folder);
     void addSLPFolders4SLPs(wxArrayString &folders, wxString folder);
     void setForeAndBackColors(AGETextCtrl *box, wxColour color);
-    void OnChooseGraphic(wxCommandEvent&);
+    void OnChooseGraphic(wxCommandEvent &);
     void playWAV(wxCommandEvent &event);
-    AGE_SLPs* getCurrentGraphics();
-    int produceRecentValues(wxArrayString&, std::vector<wxArrayString>&);
+    AGE_SLPs *getCurrentGraphics();
+    int produceRecentValues(wxArrayString &, std::vector<wxArrayString> &);
     void autoOdds(wxCommandEvent &event);
     void autoDrsIncrement(wxCommandEvent &event);
     void copySoundsFromCivToCiv(wxCommandEvent &event);
     void tileToPixels(float sizeX, float sizeY, Pixels &p, int centerX, int centerY);
     void UpdateEffectResearchLocations(int techId);
 
-//  General Events
+    //  General Events
 
     void InitTTAges();
     void InitTTBuildings();
@@ -383,7 +377,7 @@ private:
     void OnMapElevationPasteInsert(wxCommandEvent &event);
     void OnMapElevationCopyToMaps(wxCommandEvent &event);
 
-//  Research Events
+    //  Research Events
 
     void ListResearches(bool all = true);
     void OnResearchSearch(wxCommandEvent &event);
@@ -409,7 +403,7 @@ private:
     void OnTechResearchLocationsCopyToTechs(wxCommandEvent &event);
     std::string GetTechResearchLocationName(int) const;
 
-//  Tech Events
+    //  Tech Events
 
     void ListEffects(bool all = true);
     void OnEffectSearch(wxCommandEvent &event);
@@ -437,12 +431,20 @@ private:
     std::string GetAttributeModifierDescription(const genie::EffectCommand &, std::string) const;
     std::string GetEffectCmdName(int, int) const;
 
-    void (*SetEffectTypeChoice)(LinkedComboBox *, short) = [](LinkedComboBox *, short) {};
-    void (*SetEffectAttributeChoice)(LinkedComboBox *, short) = [](LinkedComboBox *, short) {};
-    void (*OnChooseEffectType)(AGETextCtrl *, unsigned) = [](AGETextCtrl *, unsigned) {};
-    void (*OnChooseEffectAttribute)(AGETextCtrl *, unsigned) = [](AGETextCtrl *, unsigned) {};
+    void (*SetEffectTypeChoice)(LinkedComboBox *, short) = [](LinkedComboBox *, short)
+    {
+    };
+    void (*SetEffectAttributeChoice)(LinkedComboBox *, short) = [](LinkedComboBox *, short)
+    {
+    };
+    void (*OnChooseEffectType)(AGETextCtrl *, unsigned) = [](AGETextCtrl *, unsigned)
+    {
+    };
+    void (*OnChooseEffectAttribute)(AGETextCtrl *, unsigned) = [](AGETextCtrl *, unsigned)
+    {
+    };
 
-//  Tech Tree Events
+    //  Tech Tree Events
 
     void ListTTAges();
     void OnTTAgesSearch(wxCommandEvent &event);
@@ -640,7 +642,7 @@ private:
     void OnTTResearchItemPaste(wxCommandEvent &event);
     void OnTTResearchItemCopyToResearches(wxCommandEvent &event);
 
-//  Civilization Events
+    //  Civilization Events
 
     void ListCivs(bool all = true);
     void OnCivsSearch(wxCommandEvent &event);
@@ -667,7 +669,7 @@ private:
     std::string GetResourceName(size_t) const;
 
     void ListUnits(short civ, bool all = true);
-    void OnUnitsSearch(wxCommandEvent&); // Convert to local lambda
+    void OnUnitsSearch(wxCommandEvent &);     // Convert to local lambda
     void OnUnitSelect(wxCommandEvent &event); // Convert to local lambda
     void UnitsGraphicsCopy(GraphicCopies &store, short civ, short unit);
     void PasteUnits(bool OneOnOne = false);
@@ -728,7 +730,7 @@ private:
     void OnUnitArmorsCopyToUnits(wxCommandEvent &event);
     std::string GetUnitArmorName(int) const;
 
-//  Unit Events
+    //  Unit Events
 
     void ListUnitCommands();
     void OnUnitCommandsSearch(wxCommandEvent &event);
@@ -742,7 +744,7 @@ private:
     void OnUnitCommandsCopyToUnits(wxCommandEvent &event);
     std::string GetUnitCommandName(int) const;
 
-//  Unitline Events
+    //  Unitline Events
 
     void ListUnitLines();
     void OnUnitLinesSearch(wxCommandEvent &event);
@@ -767,7 +769,7 @@ private:
     void OnUnitLineUnitsCopyToUnitLines(wxCommandEvent &event);
     std::string GetUnitLineUnitName(int) const;
 
-//  Graphic Events
+    //  Graphic Events
 
     void ListGraphics(bool all = true);
     void OnGraphicsSearch(wxCommandEvent &event);
@@ -802,7 +804,7 @@ private:
     void OnGraphicAngleSoundsCopyToGraphics(wxCommandEvent &event);
     std::string GetGraphicAngleSoundName(int) const;
 
-//  Terrain Events
+    //  Terrain Events
 
     void ListTerrainNumbers();
     void OnTerrainCountChange(wxFocusEvent &event);
@@ -825,7 +827,7 @@ private:
     void OnTerrainsBorderPaste(wxCommandEvent &event);
     void OnTerrainsBorderCopyToBuildings(wxCommandEvent &event);
 
-//  Terrain Border Events
+    //  Terrain Border Events
 
     void ListTerrainBorders(bool all = true);
     void OnTerrainBordersSearch(wxCommandEvent &event);
@@ -852,7 +854,7 @@ private:
     void OnTerrainBorderBorderShapeCopyToBorders(wxCommandEvent &event);
     std::string GetTerrainBorderBorderShapeName(int) const;
 
-//  Terrain Restriction Events
+    //  Terrain Restriction Events
 
     void ListTerrainRestrictions(bool all = true);
     void OnTerrainRestrictionsSearch(wxCommandEvent &event);
@@ -868,7 +870,7 @@ private:
     void OnTerrainRestrictionsTerrainPaste(wxCommandEvent &event);
     std::string GetTerrainRestrictionName(int) const;
 
-//  Sound Events
+    //  Sound Events
 
     void ListSounds(bool all = true);
     void OnSoundsSearch(wxCommandEvent &event);
@@ -894,7 +896,7 @@ private:
     std::string GetSoundItemName(int, int, bool = false) const;
     void PrepSoundItemSearch();
 
-//  Player Color Events
+    //  Player Color Events
 
     void ListPlayerColors();
     void OnPlayerColorsSearch(wxCommandEvent &event);
@@ -907,7 +909,7 @@ private:
     void OnPlayerColorsPasteInsert(wxCommandEvent &event);
     std::string GetPlayerColorName(int) const;
 
-//  Application Variables
+    //  Application Variables
 
     float slp_zoom = 1, boxWidthMultiplier, displayScaling;
     wxString EditorVersionString, slp_extra_info;
@@ -918,7 +920,7 @@ private:
     bool ShowSLP, AnimSLP, ShowShadows, ShowOutline, ShowDeltas, ShowStack, ShowAnnexes, ShowIcons, DrawHot = false;
     bool DrawTerrain, RotateAngles, FillMissingFrames;
     bool DrawCollisionShape, DrawClearanceShape, DrawOutline, DrawAngles, PlaySounds, AutoCopyAngles;
-    std::vector<genie::DrsFile*> datafiles;
+    std::vector<genie::DrsFile *> datafiles;
     std::vector<std::vector<genie::Color>> palettes, pc_palettes;
     genie::DatFile *dataset = 0;
     genie::LangFile *Lang = 0, *LangX = 0, *LangXP = 0;
@@ -929,8 +931,8 @@ private:
     wxFrame *slp_window = nullptr;
     APanel *slp_view;
     wxSizer *slp_sizer;
-    wxButton *slp_next, *slp_frame_export, *slp_frame_import, *slp_save, *slp_prev, *slp_first,
-        *slp_tool, *slp_merge_shadow, *slp_zoom_btn;
+    wxButton *slp_next, *slp_frame_export, *slp_frame_import, *slp_save, *slp_prev, *slp_first, *slp_tool,
+        *slp_merge_shadow, *slp_zoom_btn;
     wxFilePickerCtrl *slp_source1, *slp_source2, *slp_target1;
     wxFlexGridSizer *slp_tool_layout;
     wxRadioBox *slp_radio, *slp_unit_actions;
@@ -940,28 +942,31 @@ private:
     wxColourPickerCtrl *slp_background;
     int times_listed = 0;
 
-    std::vector<AGEComboBox*> ResearchComboBoxList, TechComboBoxList, CivComboBoxList, ResourceComboBoxList,
+    std::vector<AGEComboBox *> ResearchComboBoxList, TechComboBoxList, CivComboBoxList, ResourceComboBoxList,
         UnitComboBoxList, GraphicComboBoxList, TerrainComboBoxList, TerrainBorderComboBoxList,
         TerrainRestrictionComboBoxList, SoundComboBoxList;
 
-    std::vector<int> RandomMapIDs, UnknownFSIDs, UnknownSSIDs, UnknownTSIDs, Unknown4SIDs,
-        ResearchIDs, ResearchLocationIDs, TechIDs, EffectIDs,
-        TTAgeIDs, TTAgeBuildIDs, TTAgeUnitIDs, TTAgeResIDs, TTAgeUnknownIDs, TTItemIDs, TTUnknownItemIDs,
-        TTBuildConIDs, TTBuildBuildIDs, TTBuildUnitIDs, TTBuildResIDs,
-        TTUnitConIDs, TTUnitUnitIDs,
-        TTResConIDs, TTResBuildIDs, TTResUnitIDs, TTResResIDs,
-        CivIDs, ResourceIDs,
-        UnitIDs, DamageGraphicIDs, DropSiteIDs, AttackIDs, ArmorIDs, CommandIDs, TrainLocationIDs,
-        UnitLineIDs, UnitLineUnitIDs,
-        GraphicIDs, DeltaIDs, AttackSoundIDs,
-        TerrainIDs, TerBorderIDs, TerRestrictIDs, TerRestrictTerIDs,
-        SoundIDs, SoundItemIDs, ColorIDs,
-        BorderIDs, BorderTileTypeIDs, BorderShapeIDs;
+    std::vector<int> RandomMapIDs, UnknownFSIDs, UnknownSSIDs, UnknownTSIDs, Unknown4SIDs, ResearchIDs,
+        ResearchLocationIDs, TechIDs, EffectIDs, TTAgeIDs, TTAgeBuildIDs, TTAgeUnitIDs, TTAgeResIDs, TTAgeUnknownIDs,
+        TTItemIDs, TTUnknownItemIDs, TTBuildConIDs, TTBuildBuildIDs, TTBuildUnitIDs, TTBuildResIDs, TTUnitConIDs,
+        TTUnitUnitIDs, TTResConIDs, TTResBuildIDs, TTResUnitIDs, TTResResIDs, CivIDs, ResourceIDs, UnitIDs,
+        DamageGraphicIDs, DropSiteIDs, AttackIDs, ArmorIDs, CommandIDs, TrainLocationIDs, UnitLineIDs, UnitLineUnitIDs,
+        GraphicIDs, DeltaIDs, AttackSoundIDs, TerrainIDs, TerBorderIDs, TerRestrictIDs, TerRestrictTerIDs, SoundIDs,
+        SoundItemIDs, ColorIDs, BorderIDs, BorderTileTypeIDs, BorderShapeIDs;
     int UnitCivID;
 
     bool SaveDat, SaveApf, WriteLangs, SaveLangs, LangWriteToLatest, SyncSaveWithOpen,
         UseTXT = false, UseDRS, UseMod, UseExtra, FilterAllSubs, UseLooseSLP, UseLooseModSLP, LooseHD;
-    enum class ListMode { SEARCH, ADD, DEL, PASTE, INSNEW, INSPASTE, ENABLE } How2List = ListMode::SEARCH;
+    enum class ListMode
+    {
+        SEARCH,
+        ADD,
+        DEL,
+        PASTE,
+        INSNEW,
+        INSPASTE,
+        ENABLE
+    } How2List = ListMode::SEARCH;
     short techAttributeNameId, techResearchNameId;
     int TimesOpened, GameVersion, DatUsed, SaveGameVersion;
     int maxWindowWidthV2, minWindowWidth, lastWindowPosX, lastWindowPosY;
@@ -981,15 +986,20 @@ private:
     //void WriteTranslatedText(int ID, wxString Name);
     bool exportFrame = false;
     void LoadTXT(const wxString &filename);
-    bool LoadSLP(AGE_SLP*);
-    void FrameToBitmap(AGE_SLP*, bool = false);
-    void BitmapToSLP(AGE_SLP*);
+    bool LoadSLP(AGE_SLP *);
+    void FrameToBitmap(AGE_SLP *, bool = false);
+    void BitmapToSLP(AGE_SLP *);
     void LoadSpriteDeltaFileWithDialog(wxCommandEvent &event);
     void LoadSpriteDeltaFileAuto(wxCommandEvent &event);
     void ParseSpriteDeltaFile(std::string filePath, uint32_t spriteID);
     AGE_SLP iconSLP, techSLP, tileSLP, borderSLP;
     AGE_SLPs gallery, museum;
-    enum class SHOW { NONE, UNIT, GRAPHIC } currentDisplay = SHOW::NONE;
+    enum class SHOW
+    {
+        NONE,
+        UNIT,
+        GRAPHIC
+    } currentDisplay = SHOW::NONE;
     uint8_t playerColorStart = 0, playerColorID = 0;
     unsigned setbearing;
     float bearing;
@@ -1006,18 +1016,38 @@ private:
     } swgbOffsets;
 
 public:
-//  Constants, remove unneeded entries.
+    //  Constants, remove unneeded entries.
 
     enum
     {
         // menus and tool bar
-        ePrompt = wxID_HIGHEST + 1, eVasili,
-        eButtons, eNeverHide, eTips, eStayOnTop, eAbout,
-        eBackup, eHelp, eDRS, eHex, eFloat, ePaste,
-        eReselection, eAddWindow, eCompileList, eBoxWidth, eScrollRate,
+        ePrompt = wxID_HIGHEST + 1,
+        eVasili,
+        eButtons,
+        eNeverHide,
+        eTips,
+        eStayOnTop,
+        eAbout,
+        eBackup,
+        eHelp,
+        eDRS,
+        eHex,
+        eFloat,
+        ePaste,
+        eReselection,
+        eAddWindow,
+        eCompileList,
+        eBoxWidth,
+        eScrollRate,
 
         // animation menu
-        eShowSLP, eShowIcons, eSlpPals, eSlpPCPal, eStayOnTopSLP, eCacheDepth, eSlpZoom,
+        eShowSLP,
+        eShowIcons,
+        eSlpPals,
+        eSlpPCPal,
+        eStayOnTopSLP,
+        eCacheDepth,
+        eSlpZoom,
 
         // open and save
         eOpen,
@@ -1027,51 +1057,70 @@ public:
         eTabBar,
 
         // buttons
-        eNextFrame, ePrevFrame, eFirstFrame, eExportFrame, eImportFrame, eSaveSLP, eSLPTool,
-        eSLPMergeShadow, eZoom,
+        eNextFrame,
+        ePrevFrame,
+        eFirstFrame,
+        eExportFrame,
+        eImportFrame,
+        eSaveSLP,
+        eSLPTool,
+        eSLPMergeShadow,
+        eZoom,
 
         // check boxes
-        eShowHotspot, eAnimSLP, eShowShadows, eShowOutline, eShowDeltas, eShowStack, eShowAnnexes,
-        eShowTerrain, eCollisionShape, eClearanceShape, eOutline, eShowAngles, eRotateAngles,
+        eShowHotspot,
+        eAnimSLP,
+        eShowShadows,
+        eShowOutline,
+        eShowDeltas,
+        eShowStack,
+        eShowAnnexes,
+        eShowTerrain,
+        eCollisionShape,
+        eClearanceShape,
+        eOutline,
+        eShowAngles,
+        eRotateAngles,
         ePlaySounds,
 
         // color picker
         ePickBgColor,
 
         // invisible
-        hotWin1, hotWin2, hotWin3, hotWin4, closeAll
+        hotWin1,
+        hotWin2,
+        hotWin3,
+        hotWin4,
+        closeAll
     };
 
-//  User Interface
+    //  User Interface
 private:
-
     //  Data combo box strings
-    wxArrayString sound_names, graphic_names, resource_names, terrain_names,
-        unit_names, class_names, action_names, research_names, restriction_names,
-        unitline_names, civ_names, armor_names, border_names, tech_names, color_names,
-        age_names, effect_type_names, effect_attribute_names,
+    wxArrayString sound_names, graphic_names, resource_names, terrain_names, unit_names, class_names, action_names,
+        research_names, restriction_names, unitline_names, civ_names, armor_names, border_names, tech_names,
+        color_names, age_names, effect_type_names, effect_attribute_names,
 
-    //  Search filter strings
-        unit_filters, terrain_filters, tt_research_filters, tt_unit_filters,
-        tt_building_filters, soundfile_filters, research_filters, graphic_filters,
+        //  Search filter strings
+        unit_filters, terrain_filters, tt_research_filters, tt_unit_filters, tt_building_filters, soundfile_filters,
+        research_filters, graphic_filters,
 
-    //  Miscellaneous combo box strings
-        task_names, unit_type_names, graphicset_names, specialcopy_names,
-        unit_filter_options, civ_names_only, mode_names, modify_research_names, research_locations;
+        //  Miscellaneous combo box strings
+        task_names, unit_type_names, graphicset_names, specialcopy_names, unit_filter_options, civ_names_only,
+        mode_names, modify_research_names, research_locations;
 
     wxMenuBar *MenuBar_Main;
     wxMenu *SubMenu_Options, *SubMenu_Help, *SubMenu_SLP;
 
     wxNotebook *TabBar_Main, *TabBar_TechTree;
 
-    ATabPage *Tab_General = nullptr, *Tab_Research = nullptr, *Tab_Techs = nullptr,
-        *Tab_TechTrees = nullptr, *Tab_Civs = nullptr, *Tab_Units = nullptr, *Tab_UnitLine = nullptr,
-        *Tab_Graphics = nullptr, *Tab_Terrains = nullptr, *Tab_TerrainBorders = nullptr,
-        *Tab_TerrainRestrictions = nullptr, *Tab_Sounds = nullptr, *Tab_PlayerColors = nullptr,
-        *Tab_Unknown = nullptr, *Tab_TechTreeAges = nullptr, *Tab_TechTreeBuildings = nullptr,
-        *Tab_TechTreeUnits = nullptr, *Tab_TechTreeResearches = nullptr;
+    ATabPage *Tab_General = nullptr, *Tab_Research = nullptr, *Tab_Techs = nullptr, *Tab_TechTrees = nullptr;
+    ATabPage *Tab_Civs = nullptr, *Tab_Units = nullptr, *Tab_UnitLine = nullptr, *Tab_Graphics = nullptr;
+    ATabPage *Tab_Terrains = nullptr, *Tab_TerrainBorders = nullptr, *Tab_TerrainRestrictions = nullptr;
+    ATabPage *Tab_Sounds = nullptr, *Tab_PlayerColors = nullptr, *Tab_Unknown = nullptr, *Tab_TechTreeAges = nullptr;
+    ATabPage *Tab_TechTreeBuildings = nullptr, *Tab_TechTreeUnits = nullptr, *Tab_TechTreeResearches = nullptr;
 
-//  General user interface
+    //  General user interface
 
     wxBoxSizer *General_Main;
     wxBoxSizer *General_TopRow;
@@ -1083,8 +1132,8 @@ private:
     wxBoxSizer *General_ScrollSpace;
     SolidText *General_TileSizes_Text;
     wxGridSizer *General_TileSizes_Grid;
-    std::array<wxBoxSizer*, 19> General_TileSizes_Sizers;
-    std::array<AGETextCtrl*, 57> General_TileSizes;
+    std::array<wxBoxSizer *, 19> General_TileSizes_Sizers;
+    std::array<AGETextCtrl *, 57> General_TileSizes;
 
     wxBoxSizer *MapRowOffset_Sizer;
     SolidText *MapRowOffset_Text;
@@ -1164,9 +1213,9 @@ private:
 
     SolidText *General_TerrainRendering_Text;
     wxGridSizer *General_TerrainRendering_Grid;
-    std::array<AGETextCtrl*, 25> General_SomeBytes;
+    std::array<AGETextCtrl *, 25> General_SomeBytes;
     wxGridSizer *General_Something_Grid1, *General_Something_Grid2;
-    std::array<AGETextCtrl*, 157> General_Something;
+    std::array<AGETextCtrl *, 157> General_Something;
 
     wxBoxSizer *Borders_Main;
     wxStaticBoxSizer *Borders_Borders;
@@ -1227,7 +1276,7 @@ private:
     wxBoxSizer *Borders_Colors_Holder;
     wxGridSizer *Borders_Colors_Grid;
     SolidText *Borders_Colors_Text;
-    std::array<AGETextCtrl*, 3> Borders_Colors;
+    std::array<AGETextCtrl *, 3> Borders_Colors;
     wxBoxSizer *Borders_Animation_Grid1;
     wxBoxSizer *Borders_Animation_Grid2;
     wxBoxSizer *Borders_IsAnimated_Holder;
@@ -1281,7 +1330,8 @@ private:
     SolidText *Borders_BorderStyle_Text;
     AGETextCtrl *Borders_BorderStyle;
 
-    std::vector<AGETextCtrl*> uiGroupMaps, uiGroupTT, uiGroupTTAge, uiGroupTTBuilding, uiGroupTTUnit, uiGroupTTResearch;
+    std::vector<AGETextCtrl *> uiGroupMaps, uiGroupTT, uiGroupTTAge, uiGroupTTBuilding, uiGroupTTUnit,
+        uiGroupTTResearch;
     wxBoxSizer *General_Variables2_Grid;
     wxStaticBoxSizer *General_Variables1_Holder;
     wxStaticBoxSizer *General_Variables2_Holder;
@@ -1307,9 +1357,9 @@ private:
     SolidText *General_UngarrisonSound_Text;
     LinkedComboBox *General_UngarrisonSound_ComboBox;
     AGETextCtrl *General_UngarrisonSound;
-    std::array<wxBoxSizer*, 8> General_TTKnown_Holder;
-    std::array<SolidText*, 8> General_TTKnown_Text;
-    std::array<AGETextCtrl*, 8> General_TTKnown;
+    std::array<wxBoxSizer *, 8> General_TTKnown_Holder;
+    std::array<SolidText *, 8> General_TTKnown_Text;
+    std::array<AGETextCtrl *, 8> General_TTKnown;
 
     wxBoxSizer *General_MapPointer_Holder;
     SolidText *General_MapPointer_Text;
@@ -1337,7 +1387,7 @@ private:
     AScrolled *RMS_Scroller;
     wxBoxSizer *Unknown_ScrollSpace;
 
-    std::vector<AGETextCtrl*> uiGroupRandomMap, uiGroupRMBase, uiGroupRMTerrain, uiGroupRMUnit, uiGroupRMUnknown;
+    std::vector<AGETextCtrl *> uiGroupRandomMap, uiGroupRMBase, uiGroupRMTerrain, uiGroupRMUnit, uiGroupRMUnknown;
     SolidText *RMS_MapsPtr_Text;
     AGETextCtrl *RMS_MapsPtr;
 
@@ -1358,9 +1408,9 @@ private:
     AGETextCtrl *RMS_MapID;
     wxGridSizer *RMS_LandData_Grid;
     wxBoxSizer *RMS_MapID_Holder;
-    std::array<wxBoxSizer*, 9> RMS_LandData_Holder;
-    std::array<SolidText*, 9> RMS_LandData_Text;
-    std::array<AGETextCtrl*, 9> RMS_LandData;
+    std::array<wxBoxSizer *, 9> RMS_LandData_Holder;
+    std::array<SolidText *, 9> RMS_LandData_Text;
+    std::array<AGETextCtrl *, 9> RMS_LandData;
     SolidText *RMS_LandsPtr_Text;
     AGETextCtrl *RMS_LandsPtr;
     SolidText *RMS_TerrainsPtr_Text;
@@ -1451,9 +1501,9 @@ private:
     wxButton *RMS_Terrain_CopyToMaps;
 
     wxGridSizer *RMS_TerrainData_Grid;
-    std::array<wxBoxSizer*, 6> RMS_TerrainData_Holder;
-    std::array<SolidText*, 6> RMS_TerrainData_Text;
-    std::array<AGETextCtrl*, 6> RMS_TerrainData;
+    std::array<wxBoxSizer *, 6> RMS_TerrainData_Holder;
+    std::array<SolidText *, 6> RMS_TerrainData_Text;
+    std::array<AGETextCtrl *, 6> RMS_TerrainData;
 
     wxStaticBoxSizer *RMSUnit;
     wxBoxSizer *RMS_Unit_ListArea;
@@ -1525,11 +1575,11 @@ private:
     wxButton *RMS_Elevation_CopyToMaps;
 
     wxGridSizer *RMS_ElevationData_Grid;
-    std::array<wxBoxSizer*, 6> RMS_ElevationData_Holder;
-    std::array<SolidText*, 6> RMS_ElevationData_Text;
-    std::array<AGETextCtrl*, 6> RMS_ElevationData;
+    std::array<wxBoxSizer *, 6> RMS_ElevationData_Holder;
+    std::array<SolidText *, 6> RMS_ElevationData_Text;
+    std::array<AGETextCtrl *, 6> RMS_ElevationData;
 
-//  Techs user interface
+    //  Techs user interface
 
     wxBoxSizer *Research_Main;
     wxGridSizer *Research_Research_Buttons;
@@ -1555,7 +1605,7 @@ private:
     wxButton *Research_Paste;
     wxButton *Research_PasteInsert;
 
-    std::vector<AGETextCtrl*> uiGroupResearch;
+    std::vector<AGETextCtrl *> uiGroupResearch;
     wxBoxSizer *Research_RequiredTechArea_Holder;
     wxGridSizer *Research_RequiredTechs_Holder;
     SolidText *Research_RequiredTechArea_Text;
@@ -1567,7 +1617,7 @@ private:
 
     wxStaticBoxSizer *Research_CostHeader_Holder;
     wxBoxSizer *Research_Cost_Texts;
-    std::array<wxBoxSizer*, 3> Research_Cost_Sizers;
+    std::array<wxBoxSizer *, 3> Research_Cost_Sizers;
     SolidText *Research_Resources_Text;
     AGETextCtrl *Research_Resources[3];
     LinkedComboBox *Research_Resources_ComboBox[3];
@@ -1663,7 +1713,7 @@ private:
     SolidText *Research_Name_Text[2];
     StringControl *Research_Name[2];
 
-//  Techs user interface
+    //  Techs user interface
 
     wxBoxSizer *Techs_Main;
     wxGridSizer *Techs_Buttons;
@@ -1675,14 +1725,14 @@ private:
     wxBoxSizer *Effects_DataB_Holder;
     wxBoxSizer *Effects_DataC_Holder;
     wxBoxSizer *Effects_DataD_Holder;
-    wxBoxSizer *Effects_DataF_Holder;   // for attack/armor class
+    wxBoxSizer *Effects_DataF_Holder; // for attack/armor class
     wxBoxSizer *Effects_A_Holder;
     wxBoxSizer *Effects_B_Holder;
     wxBoxSizer *Effects_C_Holder;
     wxBoxSizer *Effects_D_Holder;
-    wxBoxSizer *Effects_89_Type_Holder;   // for attack/armor class
+    wxBoxSizer *Effects_89_Type_Holder; // for attack/armor class
 
-    wxTextCtrl *Effects_89_Amount;  // amount
+    wxTextCtrl *Effects_89_Amount; // amount
     SolidText *Effects_89_Type_Text;
     AGETextCtrl *Effects_89_Type; // class
     LinkedComboBox *Effects_89_Type_CB1;
@@ -1730,7 +1780,7 @@ private:
     wxButton *Techs_Effects_CopyToTechs;
 
     wxBoxSizer *Effects_DataArea;
-    std::vector<AGETextCtrl*> uiGroupTechEffect;
+    std::vector<AGETextCtrl *> uiGroupTechEffect;
     wxBoxSizer *Effects_Type_Holder;
     wxBoxSizer *Effects_Type2_Holder;
     SolidText *Effects_Type_Text;
@@ -1759,7 +1809,7 @@ private:
     LinkedComboBox *Effects_D_ComboBox;
     SolidText *Effects_Info_D;
 
-//  Civs user interface
+    //  Civs user interface
 
     wxBoxSizer *Civs_Main;
     wxGridSizer *Civs_Civs_Buttons;
@@ -1774,7 +1824,7 @@ private:
     wxButton *Civs_Paste;
     wxButton *Civs_PasteInsert;
 
-    std::vector<AGETextCtrl*> uiGroupCiv;
+    std::vector<AGETextCtrl *> uiGroupCiv;
     wxBoxSizer *Civs_DataArea;
     wxBoxSizer *Civs_DataGrid1;
     wxBoxSizer *Civs_DataGrid2;
@@ -1816,11 +1866,11 @@ private:
     SolidText *Civs_ResourceValue_Text;
     AGETextCtrl *Civs_ResourceValue;
 
-//  Units user interface
+    //  Units user interface
 
-//  Type 10+
+    //  Type 10+
 
-    AScrolled *Units_Scroller;    // Scrollable unit section
+    AScrolled *Units_Scroller; // Scrollable unit section
 
     SolidText *visibleUnitCiv;
     AGETextCtrl *Units_Type;
@@ -1901,7 +1951,7 @@ private:
     AGETextCtrl *Units_ObstructionClass;
     AGETextCtrl *Units_Trait;
     wxBoxSizer *Units_Trait_Grid;
-    std::array<wxCheckBox*, 8> Units_Trait_CheckBox;
+    std::array<wxCheckBox *, 8> Units_Trait_CheckBox;
     AGETextCtrl *Units_Civ;
     LinkedComboBox *Units_Civ_ComboBox;
     AGETextCtrl *Units_Nothing;
@@ -1931,11 +1981,11 @@ private:
     AGETextCtrl *Units_BaseID;
     AGETextCtrl *Units_TelemetryID;
 
-//  Type 20+
+    //  Type 20+
 
     AGETextCtrl *Units_Speed;
 
-//  Type 30+
+    //  Type 30+
 
     AGETextCtrl *Units_WalkingGraphic[2];
     LinkedComboBox *Units_WalkingGraphic_ComboBox[2];
@@ -1946,9 +1996,9 @@ private:
     AGETextCtrl *Units_TrackingUnitMode;
     AGETextCtrl *Units_TrackingUnitDensity;
     AGETextCtrl *Units_MoveAlgorithm;
-    std::array<AGETextCtrl*, 5> Units_RotationAngles;
+    std::array<AGETextCtrl *, 5> Units_RotationAngles;
 
-//  Type 40+
+    //  Type 40+
 
     SolidText *Units_DefaultTaskID_Text;
     AGETextCtrl *Units_DefaultTaskID;
@@ -1966,7 +2016,7 @@ private:
     SolidText *Units_RunPattern_Text;
     AGETextCtrl *Units_Exists;
 
-//  Type 50+
+    //  Type 50+
 
     NumberControl *Units_BaseArmor;
     AGETextCtrl *Units_DefenseTerrainBonus;
@@ -1999,7 +2049,7 @@ private:
     AGETextCtrl *Units_AttackGraphic2;
     LinkedComboBox *Units_AttackGraphic2_ComboBox;
 
-//  Type 60 only
+    //  Type 60 only
 
     AGETextCtrl *Units_ProjectileType;
     AGETextCtrl *Units_SmartMode;
@@ -2008,7 +2058,7 @@ private:
     AGETextCtrl *Units_AreaEffectSpecials;
     AGETextCtrl *Units_ProjectileArc;
 
-//  Type 70+
+    //  Type 70+
 
     AGETextCtrl *Units_CostType[3];
     LinkedComboBox *Units_CostType_ComboBox[3];
@@ -2053,12 +2103,12 @@ private:
     AGETextCtrl *Units_ChargeType;
     AGETextCtrl *Units_ChargeTarget;
     wxBoxSizer *Units_ChargeTarget_Grid;
-    std::array<wxCheckBox*, 9> Units_ChargeTarget_CheckBox;
+    std::array<wxCheckBox *, 9> Units_ChargeTarget_CheckBox;
     AGETextCtrl *Units_MinConversionTimeMod;
     AGETextCtrl *Units_MaxConversionTimeMod;
     AGETextCtrl *Units_ConversionChanceMod;
 
-//  Type 80
+    //  Type 80
 
     AGETextCtrl *Units_ConstructionGraphicID;
     AGETextCtrl *Units_SnowGraphicID;
@@ -2100,15 +2150,15 @@ private:
     LinkedComboBox *Units_ConstructionSound_ComboBox;
     AGETextCtrl *Units_GarrisonType;
     wxBoxSizer *Units_GarrisonType_Grid;
-    std::array<wxCheckBox*, 8> Units_GarrisonType_CheckBox;
+    std::array<wxCheckBox *, 8> Units_GarrisonType_CheckBox;
     AGETextCtrl *Units_GarrisonHealRate;
     AGETextCtrl *Units_GarrisonRepairRate;
     AGETextCtrl *Units_PileUnit;
     LinkedComboBox *Units_PileUnit_ComboBox;
-    std::array<AGETextCtrl*, 6> Units_LootSwitch;
+    std::array<AGETextCtrl *, 6> Units_LootSwitch;
 
-//  Data Container Names
-//  Type 10+
+    //  Data Container Names
+    //  Type 10+
 
     SolidText *Units_Type_Text;
     SolidText *Units_ID1_Text;
@@ -2174,11 +2224,11 @@ private:
     SolidText *Units_BaseID_Text;
     SolidText *Units_TelemetryID_Text;
 
-//  Type 20+
+    //  Type 20+
 
     SolidText *Units_Speed_Text;
 
-//  Type 30+
+    //  Type 30+
 
     SolidText *Units_WalkingGraphic_Text;
     SolidText *Units_RotationSpeed_Text;
@@ -2189,9 +2239,9 @@ private:
     SolidText *Units_MoveAlgorithm_Text;
     SolidText *Units_RotationAngles_Text;
     wxString Units_RotationAngles_Label;
-    std::array<SolidText*, 5> Units_TurnStats_Text;
+    std::array<SolidText *, 5> Units_TurnStats_Text;
 
-//  Type 40+
+    //  Type 40+
 
     SolidText *Units_SearchRadius_Text;
     SolidText *Units_WorkRate_Text;
@@ -2200,7 +2250,7 @@ private:
     SolidText *Units_MoveSound_Text;
     SolidText *Units_Exists_Text;
 
-//  Type 50+
+    //  Type 50+
 
     SolidText *Units_BaseArmor_Text;
     SolidText *Units_DefenseTerrainBonus_Text;
@@ -2226,7 +2276,7 @@ private:
     SolidText *Units_DisplayedRange_Text;
     SolidText *Units_DisplayedReloadTime_Text;
 
-//  Type 60 only
+    //  Type 60 only
 
     SolidText *Units_ProjectileType_Text;
     SolidText *Units_SmartMode_Text;
@@ -2235,7 +2285,7 @@ private:
     SolidText *Units_AreaEffectSpecials_Text;
     SolidText *Units_ProjectileArc_Text;
 
-//  Type 70+
+    //  Type 70+
 
     SolidText *Units_CostType_Text;
     SolidText *Units_CostAmount_Text;
@@ -2272,7 +2322,7 @@ private:
     SolidText *Units_GarrisonFirepower_Text;
     SolidText *Units_ConversionChanceMod_Text;
 
-//  Type 80
+    //  Type 80
 
     SolidText *Units_ConstructionGraphicID_Text;
     SolidText *Units_SnowGraphicID_Text;
@@ -2298,8 +2348,8 @@ private:
     SolidText *Units_PileUnit_Text;
     SolidText *Units_LootSwitch_Text;
 
-//  Invisible Holder Windows
-//  Type 10+
+    //  Invisible Holder Windows
+    //  Type 10+
 
     wxBoxSizer *Units_Type_Holder;
     wxBoxSizer *Units_ID1_Holder;
@@ -2362,7 +2412,7 @@ private:
     wxBoxSizer *Units_SelectionRadius_Holder;
     wxStaticBoxSizer *Units_ResourceStorageHeader_Holder;
     wxBoxSizer *Units_ResourceStorage_Texts;
-    std::array<wxBoxSizer*, 3> Units_ResourceStorage_Holder;
+    std::array<wxBoxSizer *, 3> Units_ResourceStorage_Holder;
     wxBoxSizer *Units_SelectionSound_Holder;
     wxBoxSizer *Units_DyingSound_Holder;
     wxBoxSizer *Units_AttackReaction_Holder;
@@ -2375,11 +2425,11 @@ private:
     wxBoxSizer *Units_BaseID_Holder;
     wxBoxSizer *Units_TelemetryID_Holder;
 
-//  Type 20+
+    //  Type 20+
 
     wxBoxSizer *Units_Speed_Holder;
 
-//  Type 30+
+    //  Type 30+
 
     wxBoxSizer *Units_WalkingGraphic_Holder;
     wxGridSizer *Units_WalkingGraphic_Grid;
@@ -2392,7 +2442,7 @@ private:
     wxBoxSizer *Units_RotationAngles_Holder;
     wxGridSizer *Units_RotationAngles_Grid;
 
-//  Type 40+
+    //  Type 40+
 
     wxBoxSizer *Units_DefaultTaskID_Holder;
     wxBoxSizer *Units_SearchRadius_Holder;
@@ -2402,7 +2452,7 @@ private:
     wxBoxSizer *Units_RunPattern_Holder;
     wxBoxSizer *Units_Exists_Holder;
 
-//  Type 50+
+    //  Type 50+
 
     wxBoxSizer *Units_BaseArmor_Holder;
     wxBoxSizer *Units_DefenseTerrainBonus_Holder;
@@ -2430,7 +2480,7 @@ private:
     wxBoxSizer *Units_DisplayedRange_Holder;
     wxBoxSizer *Units_DisplayedReloadTime_Holder;
 
-//  Type 60 only
+    //  Type 60 only
 
     wxBoxSizer *Units_ProjectileType_Holder;
     wxBoxSizer *Units_SmartMode_Holder;
@@ -2439,11 +2489,11 @@ private:
     wxBoxSizer *Units_AreaEffectSpecials_Holder;
     wxBoxSizer *Units_ProjectileArc_Holder;
 
-//  Type 70+
+    //  Type 70+
 
     wxStaticBoxSizer *Units_CostHeader_Holder;
     wxBoxSizer *Unit_Cost_Texts;
-    std::array<wxBoxSizer*, 3> Unit_Cost_Sizers;
+    std::array<wxBoxSizer *, 3> Unit_Cost_Sizers;
     wxBoxSizer *Units_RearAttackModifier_Holder;
     wxBoxSizer *Units_FlankAttackModifier_Holder;
     wxBoxSizer *Units_CreatableType_Holder;
@@ -2470,7 +2520,7 @@ private:
     wxBoxSizer *Units_IdleAttackGraphic_Holder;
     wxBoxSizer *Units_ChargeTarget_Holder;
 
-//  Type 80
+    //  Type 80
 
     wxBoxSizer *Units_ConstructionGraphicID_Holder;
     wxBoxSizer *Units_SnowGraphicID_Holder;
@@ -2499,7 +2549,7 @@ private:
     wxBoxSizer *Units_LootSwitch_Holder;
     wxGridSizer *Units_LootSwitch_Grid;
 
-//  Unit Controls SubControls
+    //  Unit Controls SubControls
 
     wxBoxSizer *Units_DamageGraphics_Holder_Data;
     AGETextCtrl *DamageGraphics_GraphicID;
@@ -2625,22 +2675,22 @@ private:
     wxButton *Units_Armors_PasteInsert;
     wxButton *Units_Armors_CopyToUnits;
 
-//  End of Unit Controls
+    //  End of Unit Controls
 
     wxBoxSizer *Units_Main; // Unit window
 
-    wxStaticBoxSizer *Units_Units;  // Unit list section vertical division excluding window borders
+    wxStaticBoxSizer *Units_Units; // Unit list section vertical division excluding window borders
     //wxStaticLine *Units_Line;
     wxBoxSizer *Units_Special;
-    AGEComboBox *Units_Civs_List;  // Civ list combo box
+    AGEComboBox *Units_Civs_List; // Civ list combo box
     wxBoxSizer *Units_Searches[2];
     wxTextCtrl *Units_Search;   // Unit search
     wxTextCtrl *Units_Search_R; // Unit reverse search
     AGEComboBox *Units_FilterSelector;
-    AGEComboBox *Units_SearchFilters[2];   // Unit search
+    AGEComboBox *Units_SearchFilters[2]; // Unit search
     wxCheckBox *Units_UseAnd[2];
     ProperList *Units_ListV;
-    wxButton *Units_Add;    // Buttons
+    wxButton *Units_Add; // Buttons
     wxButton *Units_Insert;
     wxButton *Units_Delete;
     wxButton *Units_Copy;
@@ -2656,11 +2706,11 @@ private:
     wxButton *Units_SpecialPasteInsert;
     AGEComboBox *Units_SpecialCopy_Options;
     wxCheckBox *Units_SpecialCopy_Civs;
-//  wxButton *Units_Undo;
+    //  wxButton *Units_Undo;
 
     wxBoxSizer *Units_DataArea; // Unit window other-than unit-list-section
 
-    std::vector<AGETextCtrl*> uiGroupUnit, uiGroupUnitDmgGraphic, uiGroupUnitTask;
+    std::vector<AGETextCtrl *> uiGroupUnit, uiGroupUnitDmgGraphic, uiGroupUnitTask;
     wxBoxSizer *Units_ScrollSpace;
     wxStaticBoxSizer *Units_Identity_Holder;
     wxBoxSizer *Units_TypeArea_Holder;
@@ -2692,7 +2742,7 @@ private:
     wxStaticBoxSizer *TasksArea_Holder;
     wxBoxSizer *Units_Top_Holder;
     wxWrapSizer *Units_TopGrid_Holder;
-    std::vector<wxCheckBox*> Units_CivBoxes;
+    std::vector<wxCheckBox *> Units_CivBoxes;
     //std::vector<SolidText*> Units_CivLabels;
     wxButton *Units_CopyTo;
     wxCheckBox *Units_CopyGraphics;
@@ -2703,7 +2753,7 @@ private:
     wxButton *Units_SelectAll;
     wxButton *Units_SelectClear;
 
-//  Unit Attributes section
+    //  Unit Attributes section
 
     wxBoxSizer *TaskHolder_Lists;
     SolidText *Units_UnitHeads_Name;
@@ -2746,7 +2796,7 @@ private:
     wxBoxSizer *Tasks_TargetDiplomacy_Holder;
     wxBoxSizer *Tasks_CarryCheck_Holder;
     wxBoxSizer *Tasks_PickForConstruction_Holder;
-    std::array<wxBoxSizer*, 6> Tasks_Graphics_Holder;
+    std::array<wxBoxSizer *, 6> Tasks_Graphics_Holder;
     wxBoxSizer *Tasks_Enabled_Holder;
 
     SolidText *Tasks_Type_Text;
@@ -2772,7 +2822,7 @@ private:
     SolidText *Tasks_TargetDiplomacy_Text;
     LinkedCheckBox *Tasks_CarryCheck_Text;
     LinkedCheckBox *Tasks_PickForConstruction_Text;
-    std::array<SolidText*, 6> Tasks_Graphics_Text;
+    std::array<SolidText *, 6> Tasks_Graphics_Text;
     SolidText *Tasks_Enabled_Text;
 
     AGETextCtrl *Tasks_Type;
@@ -2807,12 +2857,12 @@ private:
     AGETextCtrl *Tasks_PickForConstruction;
     AGETextCtrl *Tasks_WwiseResourceGatheringSound;
     AGETextCtrl *Tasks_WwiseResourceDepositSound;
-    std::array<AGETextCtrl*, 6> Tasks_Graphics;
-    std::array<LinkedComboBox*, 6> Tasks_Graphics_ComboBox;
+    std::array<AGETextCtrl *, 6> Tasks_Graphics;
+    std::array<LinkedComboBox *, 6> Tasks_Graphics_ComboBox;
     AGETextCtrl *Tasks_Enabled;
     LinkedComboBox *Tasks_Enabled_ComboBox;
 
-//  Graphics user interface
+    //  Graphics user interface
 
     wxBoxSizer *Graphics_Main;
     wxGridSizer *Graphics_Graphics_Buttons;
@@ -2841,7 +2891,7 @@ private:
     AScrolled *Graphics_Scroller;
     wxBoxSizer *Graphics_ScrollSpace;
 
-    std::vector<AGETextCtrl*> uiGroupGraphic, uiGroupGraphicDelta, uiGroupGraphicSound;
+    std::vector<AGETextCtrl *> uiGroupGraphic, uiGroupGraphicDelta, uiGroupGraphicSound;
     wxBoxSizer *Graphics_NameArea_Holder;
     wxBoxSizer *Graphics_Name_Holder;
     wxBoxSizer *Graphics_FileName_Holder;
@@ -2982,9 +3032,9 @@ private:
     wxButton *Deltas_Import;
     wxButton *Deltas_Import_Auto;
 
-//  Terrains user interface
+    //  Terrains user interface
 
-    std::vector<AGETextCtrl*> uiGroupTerrain, uiGroupBorder, uiGroupBorderFrame;
+    std::vector<AGETextCtrl *> uiGroupTerrain, uiGroupBorder, uiGroupBorderFrame;
     wxBoxSizer *Terrains_Main;
     wxStaticBoxSizer *Terrains_Terrains;
     wxBoxSizer *Terrains_Terrains_Searches[2];
@@ -3079,11 +3129,11 @@ private:
     wxBoxSizer *Terrains_Colors_Holder;
     wxGridSizer *Terrains_Colors_Grid;
     SolidText *Terrains_Colors_Text;
-    std::array<AGETextCtrl*, 3> Terrains_Colors;
+    std::array<AGETextCtrl *, 3> Terrains_Colors;
     wxBoxSizer *Terrains_CliffColors_Holder;
     wxGridSizer *Terrains_CliffColors_Grid;
     SolidText *Terrains_CliffColors_Text;
-    std::array<AGETextCtrl*, 2> Terrains_CliffColors;
+    std::array<AGETextCtrl *, 2> Terrains_CliffColors;
     wxBoxSizer *Terrains_PassableTerrain_Holder;
     wxBoxSizer *Terrains_ImpassableTerrain_Holder;
     SolidText *Terrains_PassableTerrain_Text;
@@ -3129,35 +3179,35 @@ private:
     wxBoxSizer *Terrains_ElevationGraphics_Holder;
     wxBoxSizer *Terrain_TileGraphics_Sizer;
     SolidText *Terrains_ElevationGraphics_Text;
-    std::array<wxBoxSizer*, 19>Terrain_TileGraphics_Sizers;
-    std::array<AGETextCtrl*, 57>Terrains_ElevationGraphics;
+    std::array<wxBoxSizer *, 19> Terrain_TileGraphics_Sizers;
+    std::array<AGETextCtrl *, 57> Terrains_ElevationGraphics;
     wxBoxSizer *Terrains_TerrainReplacementID_Holder;
     SolidText *Terrains_TerrainReplacementID_Text;
     AGETextCtrl *Terrains_TerrainReplacementID;
     LinkedComboBox *Terrains_TerrainReplacementID_ComboBox;
     wxBoxSizer *Terrains_TerrainDimensions_Holder;
     SolidText *Terrains_TerrainDimensions_Text;
-    std::array<AGETextCtrl*, 2>Terrains_TerrainDimensions;
+    std::array<AGETextCtrl *, 2> Terrains_TerrainDimensions;
     size_t static const TERRAINUNITS = 30;
     wxBoxSizer *Terrains_TerrainUnits_Holder;
     wxBoxSizer *Terrains_TerrainUnitID_Holder;
     wxBoxSizer *Terrains_TerrainUnitID_Holder1;
     SolidText *Terrains_TerrainUnitID_Text;
-    std::array<AGETextCtrl*, TERRAINUNITS>Terrains_TerrainUnitID;
-    std::array<LinkedComboBox*, TERRAINUNITS>Terrains_TerrainUnitID_ComboBox;
+    std::array<AGETextCtrl *, TERRAINUNITS> Terrains_TerrainUnitID;
+    std::array<LinkedComboBox *, TERRAINUNITS> Terrains_TerrainUnitID_ComboBox;
     wxBoxSizer *Terrains_TerrainUnitDensity_Holder;
     wxBoxSizer *Terrains_TerrainUnitMaskedDensity_Holder;
     wxBoxSizer *Terrains_TerrainUnitPriority_Holder;
     SolidText *Terrains_TerrainUnitDensity_Text;
     SolidText *Terrains_TerrainUnitPriority_Text;
-    std::array<AGETextCtrl*, TERRAINUNITS>Terrains_TerrainUnitDensity;
-    std::array<AGETextCtrl*, TERRAINUNITS>Terrains_TerrainUnitMaskedDensity;
-    std::array<AGETextCtrl*, TERRAINUNITS>Terrains_TerrainUnitPriority;
+    std::array<AGETextCtrl *, TERRAINUNITS> Terrains_TerrainUnitDensity;
+    std::array<AGETextCtrl *, TERRAINUNITS> Terrains_TerrainUnitMaskedDensity;
+    std::array<AGETextCtrl *, TERRAINUNITS> Terrains_TerrainUnitPriority;
     wxBoxSizer *Terrains_UsedTerrainUnits_Holder;
     SolidText *Terrains_UsedTerrainUnits_Text;
     AGETextCtrl *Terrains_UsedTerrainUnits;
 
-//  Terrain restrictions user interface
+    //  Terrain restrictions user interface
 
     wxBoxSizer *TerRestrict_Main;
     wxGridSizer *TerRestrict_TerRestrict_Buttons;
@@ -3172,12 +3222,12 @@ private:
     wxButton *TerRestrict_Paste;
     wxButton *TerRestrict_PasteInsert;
 
-    std::vector<AGETextCtrl*> uiGroupRestriction;
+    std::vector<AGETextCtrl *> uiGroupRestriction;
     wxBoxSizer *TerRestrict_Terrains;
     wxBoxSizer *TerRestrict_DataArea;
     wxTextCtrl *TerRestrict_Terrains_Search;
     wxTextCtrl *TerRestrict_Terrains_Search_R;
-//  wxCheckBox *TerRestrict_Terrains_UseAnd;
+    //  wxCheckBox *TerRestrict_Terrains_UseAnd;
     ProperList *TerRestrict_Terrains_ListV;
     wxGridSizer *TerRestrict_Terrains_Buttons;
     wxButton *TerRestrict_Terrains_Copy;
@@ -3192,7 +3242,7 @@ private:
     SolidText *TerRestrict_Amount_Text;
     NumberControl *TerRestrict_Amount;
 
-//  Sound user interface
+    //  Sound user interface
 
     wxBoxSizer *Sounds_Main;
     wxGridSizer *Sounds_Sounds_Buttons;
@@ -3225,7 +3275,7 @@ private:
     wxButton *SoundItems_PasteInsert;
     wxButton *SoundItems_CopyToSounds;
 
-    std::vector<AGETextCtrl*> uiGroupSound, uiGroupSoundFile;
+    std::vector<AGETextCtrl *> uiGroupSound, uiGroupSoundFile;
     wxBoxSizer *Sounds_ID_Holder;
     SolidText *Sounds_ID_Text;
     AGETextCtrl *Sounds_ID;
@@ -3276,7 +3326,7 @@ private:
     wxButton *Sounds_AllItems_Load;
     wxButton *Sounds_AllItems_Clear;
 
-//  Player Color user interface
+    //  Player Color user interface
 
     wxBoxSizer *Colors_Main;
     wxGridSizer *Colors_Colors_Buttons;
@@ -3291,7 +3341,7 @@ private:
     wxButton *Colors_Paste;
     wxButton *Colors_PasteInsert;
 
-    std::vector<AGETextCtrl*> uiGroupColor;
+    std::vector<AGETextCtrl *> uiGroupColor;
     wxBoxSizer *Colors_DataArea;
     wxWrapSizer *Colors_WrapArea;
     wxBoxSizer *Colors_Name_Holder;
@@ -3333,7 +3383,7 @@ private:
     LinkedComboBox *Colors_ReferenceID_ComboBox;
     APanel *Colors_Palette_Display;
 
-//  Unitline user interface
+    //  Unitline user interface
 
     wxBoxSizer *UnitLines_Main;
     wxGridSizer *UnitLines_UnitLines_Buttons;
@@ -3375,7 +3425,7 @@ private:
     AGETextCtrl *UnitLineUnits_Units;
     LinkedComboBox *UnitLineUnits_ComboBox;
 
-//  Tech Tree user interface
+    //  Tech Tree user interface
 
     wxBoxSizer *TechTrees_Main;
     wxBoxSizer *TechTrees_TabAges;
@@ -3560,10 +3610,9 @@ private:
     SolidText *TechTrees_Researches_LineMode_Text;
     AGETextCtrl *TechTrees_Researches_LineMode;
 
-//  Template functions
+    //  Template functions
 
-    template <class P>
-    inline void AddToList(P &path)
+    template <class P> inline void AddToList(P &path)
     {
         path.emplace_back();
         if constexpr (requires { path[0].setGameVersion(GenieVersion); })
@@ -3577,8 +3626,7 @@ private:
         How2List = ListMode::ADD;
     }
 
-    template <class P>
-    inline void InsertToList(P &path, int place)
+    template <class P> inline void InsertToList(P &path, int place)
     {
         path.emplace(path.begin() + place);
         if constexpr (requires { path[0].setGameVersion(GenieVersion); })
@@ -3595,8 +3643,7 @@ private:
         How2List = ListMode::INSNEW;
     }
 
-    template <class P, class T = int>
-    inline void DeleteFromList(P &path, std::vector<T> &places)
+    template <class P, class T = int> inline void DeleteFromList(P &path, std::vector<T> &places)
     {
         for (size_t loop = places.size(); loop-- > 0;)
         {
@@ -3612,8 +3659,7 @@ private:
         How2List = ListMode::DEL;
     }
 
-    template <class P, class C>
-    inline void CopyFromList(P &path, std::vector<int> &places, C &copies)
+    template <class P, class C> inline void CopyFromList(P &path, std::vector<int> &places, C &copies)
     {
         copies.resize(places.size());
         for (size_t loop = 0; loop < places.size(); ++loop)
@@ -3630,7 +3676,9 @@ private:
         {
             if (places.size() != copies.size())
             {
-                wxMessageBox(wxString::Format("%u copies, %u selections.\nClick paste tool to switch to sequential paste.", copies.size(), places.size()), "Selections Mismatch");
+                wxMessageBox(std::format("{} copies, {} selections.\nClick paste tool to switch to sequential paste.",
+                                 copies.size(), places.size()),
+                    "Selections Mismatch");
                 return 0u;
             }
         }
@@ -3673,8 +3721,7 @@ private:
         How2List = ListMode::PASTE;
     }
 
-    template <class P, class C>
-    inline void PasteInsertToList(P &path, int place, C &copies)
+    template <class P, class C> inline void PasteInsertToList(P &path, int place, C &copies)
     {
         if constexpr (requires { copies[0].setGameVersion(GenieVersion); })
         {
@@ -3694,15 +3741,13 @@ private:
         How2List = ListMode::INSPASTE;
     }
 
-    template <class P>
-    inline void MoveUpInList(P &path, int place, int number)
+    template <class P> inline void MoveUpInList(P &path, int place, int number)
     {
         auto beg = path.begin() + place;
         rotate(beg, beg + 1, beg + number);
     }
 
-    template <class P>
-    inline void MoveDownInList(P &path, int place, int number)
+    template <class P> inline void MoveDownInList(P &path, int place, int number)
     {
         auto beg = path.begin() + place;
         rotate(beg, beg - 1 + number, beg + number);

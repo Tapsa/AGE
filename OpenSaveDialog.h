@@ -6,7 +6,7 @@
 #include <wx/odcombo.h>
 #include <wx/sizer.h>
 
-class PairedCheckBox: public wxCheckBox
+class PairedCheckBox : public wxCheckBox
 {
 public:
     PairedCheckBox(wxWindow *parent, const wxString &label, wxWindow **pair);

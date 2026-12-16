@@ -9,7 +9,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
 
     task_names.Clear();
     // When changing this, edit all 4 other places too
-    task_names.Add("Unused Ability/Invalid Ability");   // Selection 0
+    task_names.Add("Unused Ability/Invalid Ability"); // Selection 0
     task_names.Add("0: None");
     task_names.Add("1: Move to");
     task_names.Add(GenieVersion < genie::GV_AoKA ? "2: None" : "2: Follow");
@@ -24,7 +24,8 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     task_names.Add("11: Deleted (Scare/Hunt)");
     task_names.Add("12: Unload (Boat-Like)");
     task_names.Add(GenieVersion < genie::GV_AoKA ? "13: None" : "13: Guard");
-    task_names.Add(GenieVersion < genie::GV_Cysion || GenieVersion > genie::GV_LatestDE2 ? "14: None" : "14: Unload Over Wall");
+    task_names.Add(
+        GenieVersion < genie::GV_Cysion || GenieVersion > genie::GV_LatestDE2 ? "14: None" : "14: Unload Over Wall");
     task_names.Add("20: Deleted (Escape)");
     task_names.Add("21: Make");
     task_names.Add("101: Build");
@@ -102,7 +103,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     }
 
     class_names.Clear();
-    class_names.Add("No Class/Invalid Class");   // Selection 0
+    class_names.Add("No Class/Invalid Class"); // Selection 0
     if (GenieVersion < genie::GV_SWGB)
     {
         class_names.Add("0 - Archer");
@@ -179,7 +180,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     }
     else
     {
-        class_names.Add("0 - Unused");   // Selection 1
+        class_names.Add("0 - Unused"); // Selection 1
         class_names.Add("1 - Nerf/Bantha");
         class_names.Add("2 - Fambaa");
         class_names.Add("3 - Unused");
@@ -248,8 +249,8 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     Effects_B_ComboBox->Flash();
 
     effect_attribute_names.Clear();
-    effect_attribute_names.Add("No Attribute/Invalid Attribute");     // Selection 0
-    effect_attribute_names.Add("0 - Hit Points");     // Selection 1
+    effect_attribute_names.Add("No Attribute/Invalid Attribute"); // Selection 0
+    effect_attribute_names.Add("0 - Hit Points");                 // Selection 1
     effect_attribute_names.Add("1 - Line of Sight");
     effect_attribute_names.Add("2 - Garrison Capacity");
     effect_attribute_names.Add("3 - Unit Size X");
@@ -582,8 +583,8 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     Units_GraphicSet->Flash();
 
     effect_type_names.Clear();
-    effect_type_names.Add("No Type/Invalid Type");  // Selection 0
-    effect_type_names.Add("0 - Attribute Modifier (Set)");  // Selection 1
+    effect_type_names.Add("No Type/Invalid Type");         // Selection 0
+    effect_type_names.Add("0 - Attribute Modifier (Set)"); // Selection 1
     effect_type_names.Add("1 - Resource Modifier (Set/+/-)");
     effect_type_names.Add("2 - Enable/Disable Unit");
     effect_type_names.Add("3 - Upgrade Unit");
@@ -996,30 +997,30 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     // Various hardcoded offsets for SWGB
     wxString KeyValueOffsets = KeyTerrainTables + "Offsets/";
 
-    auto setupValueOffset = [&](wxString paramName, int32_t& value, int32_t defaultValue)
+    auto setupValueOffset = [&](wxString paramName, int32_t &value, int32_t defaultValue)
+    {
+        if (!Customs.Read(paramName, &value, defaultValue))
         {
-            if (!Customs.Read(paramName, &value, defaultValue))
-            {
-                Customs.Write(paramName, value);
-            }
-        };
+            Customs.Write(paramName, value);
+        }
+    };
 
     if (GenieVersion >= genie::GV_SWGB)
     {
-        setupValueOffset(KeyValueOffsets + "Worker", swgbOffsets.worker,
-            GenieVersion >= genie::GV_CCV2 ? 100136 : 100140);
-        setupValueOffset(KeyValueOffsets + "Commander", swgbOffsets.commander,
-            GenieVersion >= genie::GV_CCV2 ? 99937 : 100200);
-        setupValueOffset(KeyValueOffsets + "Temple", swgbOffsets.temple,
-            GenieVersion >= genie::GV_CCV2 ? 99917 : 100220);
-        setupValueOffset(KeyValueOffsets + "CargoTrader", swgbOffsets.cargo_trader,
-            GenieVersion >= genie::GV_CCV2 ? 99957 : 100210);
-        setupValueOffset(KeyValueOffsets + "BuildingIcons", swgbOffsets.icon_bldg,
-            GenieVersion >= genie::GV_CCV2 ? 53300 : 53240);
-        setupValueOffset(KeyValueOffsets + "UnitIcons", swgbOffsets.icon_unit,
-            GenieVersion >= genie::GV_CCV2 ? 53330 : 53250);
-        setupValueOffset(KeyValueOffsets + "TechIcons", swgbOffsets.icon_tech,
-            GenieVersion >= genie::GV_CCV2 ? 53360 : 53260);
+        setupValueOffset(
+            KeyValueOffsets + "Worker", swgbOffsets.worker, GenieVersion >= genie::GV_CCV2 ? 100136 : 100140);
+        setupValueOffset(
+            KeyValueOffsets + "Commander", swgbOffsets.commander, GenieVersion >= genie::GV_CCV2 ? 99937 : 100200);
+        setupValueOffset(
+            KeyValueOffsets + "Temple", swgbOffsets.temple, GenieVersion >= genie::GV_CCV2 ? 99917 : 100220);
+        setupValueOffset(
+            KeyValueOffsets + "CargoTrader", swgbOffsets.cargo_trader, GenieVersion >= genie::GV_CCV2 ? 99957 : 100210);
+        setupValueOffset(
+            KeyValueOffsets + "BuildingIcons", swgbOffsets.icon_bldg, GenieVersion >= genie::GV_CCV2 ? 53300 : 53240);
+        setupValueOffset(
+            KeyValueOffsets + "UnitIcons", swgbOffsets.icon_unit, GenieVersion >= genie::GV_CCV2 ? 53330 : 53250);
+        setupValueOffset(
+            KeyValueOffsets + "TechIcons", swgbOffsets.icon_tech, GenieVersion >= genie::GV_CCV2 ? 53360 : 53260);
     }
 
     wxString read_buf;
@@ -1042,7 +1043,9 @@ void AGE_Frame::FillListsBasedOnGameVersion()
         {
         public:
             ArmorWriter(wxFileConfig &file, wxString &key, wxArrayString &list) :
-                index(0), key(key), file(file), list(list) {}
+                index(0), key(key), file(file), list(list)
+            {
+            }
             void Add(wxString name)
             {
                 wxString indexAsText = std::to_string(index++);
@@ -1050,6 +1053,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
                 list.Add(indexAsText + " - " + name);
             }
             long NumNames(void) const { return index; }
+
         private:
             long index;
             wxString &key;
@@ -1218,13 +1222,13 @@ void AGE_Frame::FillListsBasedOnGameVersion()
             }
             else
             {
-                names.Add("Aircraft");  // Selection 1
+                names.Add("Aircraft"); // Selection 1
             }
             // Airspeeder
             // AIR SHIPS!!!
             // Geonosian Warrior
             // Wild Gungan Flyer
-            names.Add("Assault Walkers");    // Selection 2
+            names.Add("Assault Walkers"); // Selection 2
             // Assault Mech
             // AT-AT
             // Blizzards
@@ -1437,8 +1441,9 @@ void AGE_Frame::FillListsBasedOnGameVersion()
     class NameWriter
     {
     public:
-        NameWriter(wxFileConfig &file, wxString &key, wxArrayString &list) :
-            index(0), key(key), file(file), list(list) {}
+        NameWriter(wxFileConfig &file, wxString &key, wxArrayString &list) : index(0), key(key), file(file), list(list)
+        {
+        }
         void Add(wxString name)
         {
             wxString line = key + std::to_string(index++);
@@ -1446,6 +1451,7 @@ void AGE_Frame::FillListsBasedOnGameVersion()
             list.Add(name);
         }
         long NumNames(void) const { return index; }
+
     private:
         long index;
         wxString &key;
@@ -2980,20 +2986,24 @@ bool AGE_Frame::SearchMatches(const std::string_view what) const
         {
             matches = true;
             for (const wxString &pin : SearchYes)
+            {
                 if (wxNOT_FOUND == hay.Find(pin))
                 {
                     matches = false;
                     break;
                 }
+            }
         }
         else // Only one match needed.
         {
             for (const wxString &pin : SearchYes)
+            {
                 if (wxNOT_FOUND != hay.Find(pin))
                 {
                     matches = true;
                     break;
                 }
+            }
         }
     }
 
@@ -3009,20 +3019,24 @@ bool AGE_Frame::SearchMatches(const std::string_view what) const
         {
             matches = false;
             for (const wxString &pin : SearchNo)
+            {
                 if (wxNOT_FOUND == hay.Find(pin))
                 {
                     matches = true;
                     break;
                 }
+            }
         }
         else // Only one match needed.
         {
             for (const wxString &pin : SearchNo)
+            {
                 if (wxNOT_FOUND != hay.Find(pin))
                 {
                     matches = false;
                     break;
                 }
+            }
         }
     }
 
@@ -3138,7 +3152,11 @@ bool AGE_Frame::Paste11Check(size_t numPastes, size_t numCopies)
 {
     bool result = numCopies == numPastes;
     if (!result)
-        wxMessageBox(wxString::Format("%u copies, %u selections.\nClick paste tool to switch to sequential paste.", numCopies, numPastes), "Selections Mismatch");
+    {
+        wxMessageBox(std::format("{} copies, {} selections.\nClick paste tool to switch to sequential paste.",
+                         numCopies, numPastes),
+            "Selections Mismatch");
+    }
     return result;
 }
 

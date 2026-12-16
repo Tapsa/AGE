@@ -55,23 +55,26 @@ void AGE_Frame::OnPlayerColorSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, Colors_Colors_ListV, ColorIDs);
 
-    for (AGETextCtrl *box : uiGroupColor) box->clear();
+    for (AGETextCtrl *box : uiGroupColor)
+    {
+        box->clear();
+    }
     Colors_ID->clear();
 
-    genie::PlayerColour * PlayerColorPointer = 0;
-    for(size_t loop = selections; loop--> 0;)
+    genie::PlayerColour *PlayerColorPointer = 0;
+    for (size_t loop = selections; loop-- > 0;)
     {
         PlayerColorPointer = &dataset->PlayerColours[ColorIDs[loop]];
 
         Colors_ID->prepend(&PlayerColorPointer->ID);
         Colors_MinimapColor->prepend(&PlayerColorPointer->MinimapColour);
-        if(GenieVersion < genie::GV_AoKE3)  //  AoE and RoR
+        if (GenieVersion < genie::GV_AoKE3) //  AoE and RoR
         {
             Colors_Name->prepend(&PlayerColorPointer->Name);
             Colors_ResourceID->prepend(&PlayerColorPointer->ResourceID);
             Colors_Type->prepend(&PlayerColorPointer->Type);
         }
-        else    //  Above AoE and RoR
+        else //  Above AoE and RoR
         {
             Colors_PlayerPalette->prepend(&PlayerColorPointer->PlayerColorBase);
             Colors_OutlineColor->prepend(&PlayerColorPointer->UnitOutlineColor);
@@ -82,17 +85,20 @@ void AGE_Frame::OnPlayerColorSelect(wxCommandEvent &event)
             Colors_ReferenceID->prepend(&PlayerColorPointer->StatisticsText);
         }
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected color: %d",
-        selections, selections > 0 ? ColorIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected color: {}", selections, selections > 0 ? ColorIDs.front() : -1), 0);
 
-    for (AGETextCtrl *box : uiGroupColor) box->update();
+    for (AGETextCtrl *box : uiGroupColor)
+    {
+        box->update();
+    }
     Colors_ID->refill();
-    if(PlayerColorPointer && !palettes.empty() && !palettes.front().empty())
+    if (PlayerColorPointer && !palettes.empty() && !palettes.front().empty())
     {
         genie::Color minimap = palettes.front()[(uint8_t)PlayerColorPointer->MinimapColour];
         setForeAndBackColors(Colors_MinimapColor, wxColour(minimap.r, minimap.g, minimap.b));
 
-        if(GenieVersion < genie::GV_AoKE3)
+        if (GenieVersion < genie::GV_AoKE3)
         {
             playerColorStart = uint8_t(16 * (1 + ColorIDs.front()));
         }
@@ -121,9 +127,14 @@ void AGE_Frame::OnPlayerColorSelect(wxCommandEvent &event)
 void AGE_Frame::setForeAndBackColors(AGETextCtrl *box, wxColour color)
 {
     box->SetBackgroundColour(color);
-    if(color.Red() / 2 + 2 * color.Green() + color.Blue() > 384)
-    box->SetForegroundColour(wxColour(0, 0, 0));
-    else box->SetForegroundColour(wxColour(255, 255, 255));
+    if (color.Red() / 2 + 2 * color.Green() + color.Blue() > 384)
+    {
+        box->SetForegroundColour(wxColour(0, 0, 0));
+    }
+    else
+    {
+        box->SetForegroundColour(wxColour(255, 255, 255));
+    }
 }
 
 void AGE_Frame::OnDrawPalette(wxPaintEvent &event)
@@ -131,7 +142,9 @@ void AGE_Frame::OnDrawPalette(wxPaintEvent &event)
     wxBufferedPaintDC dc(Colors_Palette_Display);
     dc.Clear();
     if (paletteView >= palettes.size() || palettes[paletteView].size() < 256)
+    {
         return;
+    }
 
     std::vector<uint8_t> rgbdata(768);
     uint8_t *val = rgbdata.data();
@@ -150,7 +163,10 @@ void AGE_Frame::OnDrawPalette(wxPaintEvent &event)
 
 void AGE_Frame::OnPlayerColorsAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->PlayerColours);
@@ -160,7 +176,10 @@ void AGE_Frame::OnPlayerColorsAdd(wxCommandEvent &event)
 void AGE_Frame::OnPlayerColorsInsert(wxCommandEvent &event)
 {
     size_t selections = Colors_Colors_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->PlayerColours, ColorIDs.front());
@@ -170,7 +189,10 @@ void AGE_Frame::OnPlayerColorsInsert(wxCommandEvent &event)
 void AGE_Frame::OnPlayerColorsDelete(wxCommandEvent &event)
 {
     size_t selections = Colors_Colors_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->PlayerColours, ColorIDs);
@@ -180,12 +202,15 @@ void AGE_Frame::OnPlayerColorsDelete(wxCommandEvent &event)
 void AGE_Frame::OnPlayerColorsCopy(wxCommandEvent &event)
 {
     size_t selections = Colors_Colors_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->PlayerColours, ColorIDs, copies.PlayerColor);
     Colors_Colors_ListV->SetFocus();
-    if(palettes.size())
+    if (palettes.size())
     {
         paletteView = (paletteView + 1) % palettes.size();
         Colors_Palette_Display->Refresh();
@@ -195,7 +220,10 @@ void AGE_Frame::OnPlayerColorsCopy(wxCommandEvent &event)
 void AGE_Frame::OnPlayerColorsPaste(wxCommandEvent &event)
 {
     size_t selections = Colors_Colors_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->PlayerColours, ColorIDs, copies.PlayerColor);
@@ -205,7 +233,10 @@ void AGE_Frame::OnPlayerColorsPaste(wxCommandEvent &event)
 void AGE_Frame::OnPlayerColorsPasteInsert(wxCommandEvent &event)
 {
     size_t selections = Colors_Colors_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->PlayerColours, ColorIDs.front(), copies.PlayerColor);
@@ -261,7 +292,8 @@ void AGE_Frame::CreatePlayerColorControls()
     Colors_ResourceID = new NumberControl(CShort, Tab_PlayerColors, this, &uiGroupColor);
     Colors_ResourceID->SetToolTip("Unused");
     Colors_PlayerPalette = new NumberControl(CLong, Tab_PlayerColors, this, &uiGroupColor);
-    Colors_PlayerPalette->SetToolTip("Starting index of the main color palette\nfrom where 8 colors are dedicated to this player color");
+    Colors_PlayerPalette->SetToolTip(
+        "Starting index of the main color palette\nfrom where 8 colors are dedicated to this player color");
     Colors_OutlineColor = new NumberControl(CLong, Tab_PlayerColors, this, &uiGroupColor);
     Colors_OutlineColor->SetToolTip(COL_TT);
     Colors_MinimapColor = new NumberControl(CLong, Tab_PlayerColors, this, &uiGroupColor);
@@ -352,18 +384,23 @@ void AGE_Frame::CreatePlayerColorControls()
     Colors_Name->Bind(wxEVT_KILL_FOCUS, &AGE_Frame::OnKillFocus_Colors, this);
     Colors_Name->Bind(wxEVT_TEXT_ENTER, &AGE_Frame::OnEnter_Colors, this);
     Colors_Palette_Display->Bind(wxEVT_PAINT, &AGE_Frame::OnDrawPalette, this);
-    Colors_Palette_Display->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent&){});
+    Colors_Palette_Display->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent &)
+    {
+    });
 }
 
 void AGE_Frame::OnEnter_Colors(wxCommandEvent &event)
 {
-    static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+    static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
     ListPlayerColors();
 }
 
 void AGE_Frame::OnKillFocus_Colors(wxFocusEvent &event)
 {
     event.Skip();
-    if(static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() != 0) return;
+    if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() != 0)
+    {
+        return;
+    }
     ListPlayerColors();
 }

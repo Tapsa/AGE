@@ -6,8 +6,7 @@
 #include <vector>
 #include <wx/textctrl.h>
 
-template <typename T>
-bool TryParse(const std::string_view s, T &out)
+template <typename T> bool TryParse(const std::string_view s, T &out)
 {
     T value{};
     auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
@@ -24,7 +23,14 @@ bool TryParse(const std::string_view s, T &out)
 //  The purpose of these custom text controls is that you get specified error messages
 //  when your mouse cursor focus gets off from a data edit box.
 
-enum ContainerType { CUByte, CFloat, CLong, CULong, CShort };
+enum ContainerType
+{
+    CUByte,
+    CFloat,
+    CLong,
+    CULong,
+    CShort
+};
 
 class BaseMainFrame;
 class LinkedControl;
@@ -46,7 +52,11 @@ public:
     static wxColour ByteColor, ShortColor, LongColor, FloatColor;
 
 protected:
-    inline void OnKillFocus(wxFocusEvent &event) { event.Skip(); SaveEdits(); }
+    inline void OnKillFocus(wxFocusEvent &event)
+    {
+        event.Skip();
+        SaveEdits();
+    }
     inline void OnEnter(wxCommandEvent &) { SaveEdits(true); }
     void HandleResults(int casted);
 
@@ -68,8 +78,8 @@ public:
 class NumberControl : public AGETextCtrl
 {
 public:
-    NumberControl(ContainerType type, wxWindow *parent, BaseMainFrame *frame,
-        std::vector<AGETextCtrl *> *group, bool connect = true, int width = NORMAL);
+    NumberControl(ContainerType type, wxWindow *parent, BaseMainFrame *frame, std::vector<AGETextCtrl *> *group,
+        bool connect = true, int width = NORMAL);
     void SetCastType(const ContainerType type);
 
 private:
@@ -78,19 +88,17 @@ private:
     void (NumberControl::*ShowNumber)() = nullptr;
     int (NumberControl::*SaveChanges)(bool) = nullptr;
 
-    template <typename T>
-    void ShowNumberAs();
+    template <typename T> void ShowNumberAs();
     void ShowNumberAsFloat();
 
-    template <typename T>
-    int SaveChangesAs(bool force = false);
+    template <typename T> int SaveChangesAs(bool force = false);
 };
 
 class StringControl : public AGETextCtrl
 {
 public:
-    StringControl(wxWindow *parent, BaseMainFrame *frame, std::vector<AGETextCtrl *> *group,
-        unsigned length = NORMAL, bool connect = true);
+    StringControl(wxWindow *parent, BaseMainFrame *frame, std::vector<AGETextCtrl *> *group, unsigned length = NORMAL,
+        bool connect = true);
     int SaveEdits(bool forced = false) override;
     void Replenish() override;
     inline void setMaxChars(unsigned short size) { maxSize = size; }

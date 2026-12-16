@@ -49,13 +49,16 @@ void AGE_Frame::OnTTAgeSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, TechTrees_MainList_Ages_ListV, TTAgeIDs);
 
-    for (AGETextCtrl *box : uiGroupTTAge) box->clear();
+    for (AGETextCtrl *box : uiGroupTTAge)
+    {
+        box->clear();
+    }
     TechTrees_Ages_ZoneData.UsedItems->clear();
     TechTrees_Ages_ZoneData.Unknown->clear();
     TechTrees_Ages_Items.UsedItems->clear();
 
-    genie::TechTreeAge * AgePointer;
-    for(size_t sel = selections; sel--> 0;)
+    genie::TechTreeAge *AgePointer;
+    for (size_t sel = selections; sel-- > 0;)
     {
         AgePointer = &dataset->TechTree.TechTreeAges[TTAgeIDs[sel]];
 
@@ -66,10 +69,13 @@ void AGE_Frame::OnTTAgeSelect(wxCommandEvent &event)
         TechTrees_Ages_LineMode->prepend(&AgePointer->LineMode);
         TechTrees_Ages_Items.UsedItems->prepend(&AgePointer->Common.SlotsUsed);
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected age: %d",
-        selections, selections > 0 ? TTAgeIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected age: {}", selections, selections > 0 ? TTAgeIDs.front() : -1), 0);
 
-    for (AGETextCtrl *box : uiGroupTTAge) box->update();
+    for (AGETextCtrl *box : uiGroupTTAge)
+    {
+        box->update();
+    }
     TechTrees_Ages_ZoneData.UsedItems->update();
     TechTrees_Ages_ZoneData.Unknown->update();
     TechTrees_Ages_Items.UsedItems->update();
@@ -83,7 +89,10 @@ void AGE_Frame::OnTTAgeSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnTTAgesAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.TechTreeAges);
@@ -93,7 +102,10 @@ void AGE_Frame::OnTTAgesAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Ages_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.TechTreeAges, TTAgeIDs.front());
@@ -103,7 +115,10 @@ void AGE_Frame::OnTTAgesInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Ages_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.TechTreeAges, TTAgeIDs);
@@ -113,7 +128,10 @@ void AGE_Frame::OnTTAgesDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Ages_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.TechTreeAges, TTAgeIDs, copies.TTAge);
@@ -123,7 +141,10 @@ void AGE_Frame::OnTTAgesCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Ages_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.TechTreeAges, TTAgeIDs, copies.TTAge);
@@ -133,7 +154,10 @@ void AGE_Frame::OnTTAgesPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Ages_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->TechTree.TechTreeAges, TTAgeIDs.front(), copies.TTAge);
@@ -177,7 +201,8 @@ void AGE_Frame::ListTTAgeBuildings()
     {
         for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetBuildingName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetBuildingName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Ages_Buildings.List->names.Add(Name);
@@ -196,11 +221,11 @@ void AGE_Frame::OnTTAgesBuildingSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Ages_Buildings.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Ages_Buildings.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Ages_Buildings.List, TTAgeBuildIDs);
-        int32_t * BuildingPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *BuildingPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             BuildingPointer = &dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings[TTAgeBuildIDs[loop]];
             TechTrees_Ages_Buildings.Item->prepend(BuildingPointer);
@@ -212,7 +237,10 @@ void AGE_Frame::OnTTAgesBuildingSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesBuildingAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Ages_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings);
@@ -222,7 +250,10 @@ void AGE_Frame::OnTTAgesBuildingAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesBuildingInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings, TTAgeBuildIDs.front());
@@ -232,7 +263,10 @@ void AGE_Frame::OnTTAgesBuildingInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesBuildingDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings, TTAgeBuildIDs);
@@ -242,7 +276,10 @@ void AGE_Frame::OnTTAgesBuildingDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesBuildingCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings, TTAgeBuildIDs, copies.TTAgeBuild);
@@ -252,7 +289,10 @@ void AGE_Frame::OnTTAgesBuildingCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesBuildingPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings, TTAgeBuildIDs, copies.TTAgeBuild);
@@ -262,18 +302,23 @@ void AGE_Frame::OnTTAgesBuildingPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesBuildingPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteInsertToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings, TTAgeBuildIDs.front(), copies.TTAgeBuild);
+    PasteInsertToList(
+        dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings, TTAgeBuildIDs.front(), copies.TTAgeBuild);
     ListTTAgeBuildings();
 }
 
 void AGE_Frame::OnTTAgesBuildingCopyToAges(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTAgeIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTAgeIDs.size(); ++loop)
     {
-        dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].Buildings = dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings;
+        dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].Buildings =
+            dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Buildings;
     }
 }
 
@@ -293,7 +338,8 @@ void AGE_Frame::ListTTAgeUnits()
     {
         for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetUnitLineUnitName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Ages_Units.List->names.Add(Name);
@@ -312,11 +358,11 @@ void AGE_Frame::OnTTAgesUnitSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Ages_Units.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Ages_Units.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Ages_Units.List, TTAgeUnitIDs);
-        int32_t * UnitPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *UnitPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             UnitPointer = &dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units[TTAgeUnitIDs[loop]];
             TechTrees_Ages_Units.Item->prepend(UnitPointer);
@@ -328,7 +374,10 @@ void AGE_Frame::OnTTAgesUnitSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesUnitAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Ages_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units);
@@ -338,7 +387,10 @@ void AGE_Frame::OnTTAgesUnitAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesUnitInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units, TTAgeUnitIDs.front());
@@ -348,7 +400,10 @@ void AGE_Frame::OnTTAgesUnitInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesUnitDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units, TTAgeUnitIDs);
@@ -358,7 +413,10 @@ void AGE_Frame::OnTTAgesUnitDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesUnitCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units, TTAgeUnitIDs, copies.TTAgeUnit);
@@ -368,7 +426,10 @@ void AGE_Frame::OnTTAgesUnitCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesUnitPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units, TTAgeUnitIDs, copies.TTAgeUnit);
@@ -378,7 +439,10 @@ void AGE_Frame::OnTTAgesUnitPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesUnitPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units, TTAgeUnitIDs.front(), copies.TTAgeUnit);
@@ -387,7 +451,7 @@ void AGE_Frame::OnTTAgesUnitPasteInsert(wxCommandEvent &event)
 
 void AGE_Frame::OnTTAgesUnitCopyToAges(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTAgeIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTAgeIDs.size(); ++loop)
     {
         dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].Units = dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Units;
     }
@@ -430,7 +494,8 @@ void AGE_Frame::ListTTAgeResearches()
     {
         for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetSimpleResearchName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetSimpleResearchName(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Ages_Researches.List->names.Add(Name);
@@ -449,11 +514,11 @@ void AGE_Frame::OnTTAgesResearchSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Ages_Researches.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Ages_Researches.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Ages_Researches.List, TTAgeResIDs);
-        int32_t * ResearchPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *ResearchPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             ResearchPointer = &dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs[TTAgeResIDs[loop]];
             TechTrees_Ages_Researches.Item->prepend(ResearchPointer);
@@ -465,7 +530,10 @@ void AGE_Frame::OnTTAgesResearchSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesResearchAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Ages_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs);
@@ -475,7 +543,10 @@ void AGE_Frame::OnTTAgesResearchAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesResearchInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs, TTAgeResIDs.front());
@@ -485,7 +556,10 @@ void AGE_Frame::OnTTAgesResearchInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesResearchDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs, TTAgeResIDs);
@@ -495,7 +569,10 @@ void AGE_Frame::OnTTAgesResearchDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesResearchCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs, TTAgeResIDs, copies.TTAgeRes);
@@ -505,7 +582,10 @@ void AGE_Frame::OnTTAgesResearchCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesResearchPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs, TTAgeResIDs, copies.TTAgeRes);
@@ -515,7 +595,10 @@ void AGE_Frame::OnTTAgesResearchPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTAgesResearchPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs, TTAgeResIDs.front(), copies.TTAgeRes);
@@ -524,7 +607,7 @@ void AGE_Frame::OnTTAgesResearchPasteInsert(wxCommandEvent &event)
 
 void AGE_Frame::OnTTAgesResearchCopyToAges(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTAgeIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTAgeIDs.size(); ++loop)
     {
         dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].Techs = dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Techs;
     }
@@ -538,8 +621,8 @@ void AGE_Frame::OnTTAgeItemSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTAgeItems()
 {
-    ListTTCommonItems(TechTrees_Ages_Items, TTAgeIDs.size() ?
-        &dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Common : nullptr);
+    ListTTCommonItems(
+        TechTrees_Ages_Items, TTAgeIDs.size() ? &dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Common : nullptr);
     wxCommandEvent e;
     OnTTAgeItemSelect(e);
 }
@@ -555,7 +638,7 @@ void AGE_Frame::SelectTTCommonItems(AGE_AreaTT84 &area, genie::techtree::Common 
         getSelectedItems(selections, area.List, TTItemIDs);
 
         int32_t *item_ptr = nullptr;
-        for(size_t loop = selections; loop--> 0;)
+        for (size_t loop = selections; loop-- > 0;)
         {
             item_ptr = &tt_cmn_ptr->Mode[TTItemIDs[loop]];
             area.Mode->prepend(item_ptr);
@@ -564,21 +647,13 @@ void AGE_Frame::SelectTTCommonItems(AGE_AreaTT84 &area, genie::techtree::Common 
 
         int32_t mode = *item_ptr;
         bool mode_valid = true;
-        switch(mode)
+        switch (mode)
         {
-            case 0:
-                area.ItemCombo->SwapList(&age_names);
-                break;
+            case 0:  area.ItemCombo->SwapList(&age_names); break;
             case 1:
-            case 2:
-                area.ItemCombo->SwapList(&unit_names);
-                break;
-            case 3:
-                area.ItemCombo->SwapList(&research_names);
-                break;
-            default:
-                mode_valid = false;
-                break;
+            case 2:  area.ItemCombo->SwapList(&unit_names); break;
+            case 3:  area.ItemCombo->SwapList(&research_names); break;
+            default: mode_valid = false; break;
         }
         area.ModeCombo->Show(mode_valid);
         area.ItemCombo->Show(mode_valid);
@@ -592,14 +667,17 @@ void AGE_Frame::SelectTTCommonItems(AGE_AreaTT84 &area, genie::techtree::Common 
 
 void AGE_Frame::OnTTAgeItemSelect(wxCommandEvent &event)
 {
-    SelectTTCommonItems(TechTrees_Ages_Items, TTAgeIDs.size() ?
-        &dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Common : nullptr);
+    SelectTTCommonItems(
+        TechTrees_Ages_Items, TTAgeIDs.size() ? &dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Common : nullptr);
 }
 
 void AGE_Frame::OnTTAgeItemCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Items.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
@@ -610,7 +688,10 @@ void AGE_Frame::OnTTAgeItemCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTAgeItemPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_Items.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
@@ -620,7 +701,7 @@ void AGE_Frame::OnTTAgeItemPaste(wxCommandEvent &event)
 
 void AGE_Frame::OnTTAgeItemCopyToAges(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTAgeIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTAgeIDs.size(); ++loop)
     {
         dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].Common = dataset->TechTree.TechTreeAges[TTAgeIDs.front()].Common;
     }
@@ -642,9 +723,9 @@ void AGE_Frame::ListTTAgeUnknownItems()
     {
         for (size_t loop = 0; loop < dataset->TechTree.TechTreeAges[TTAgeIDs.front()].getZoneCount(); ++loop)
         {
-            std::string Name = std::format("{} - {}",
-                dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone[loop],
-                dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone[loop]);
+            std::string Name =
+                std::format("{} - {}", dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone[loop],
+                    dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone[loop]);
             if (SearchMatches(Name))
             {
                 TechTrees_Ages_ZoneData.List->names.Add(Name);
@@ -664,11 +745,11 @@ void AGE_Frame::OnTTAgeUnknownItemSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     TechTrees_Ages_ZoneData.Unknown1->clear();
     TechTrees_Ages_ZoneData.Unknown2->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Ages_ZoneData.List, TTUnknownItemIDs);
-        genie::TechTreeAge* agePointer = &dataset->TechTree.TechTreeAges[TTAgeIDs.front()];
-        for(size_t loop = selections; loop--> 0;)
+        genie::TechTreeAge *agePointer = &dataset->TechTree.TechTreeAges[TTAgeIDs.front()];
+        for (size_t loop = selections; loop-- > 0;)
         {
             TechTrees_Ages_ZoneData.Unknown1->prepend(&agePointer->BuildingsPerZone[TTUnknownItemIDs[loop]]);
             TechTrees_Ages_ZoneData.Unknown2->prepend(&agePointer->GroupLengthPerZone[TTUnknownItemIDs[loop]]);
@@ -681,31 +762,42 @@ void AGE_Frame::OnTTAgeUnknownItemSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTAgeUnknownItemCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_ZoneData.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    CopyFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone, TTUnknownItemIDs, copies.TTUnknown4);
-    CopyFromList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone, TTUnknownItemIDs, copies.TTUnknown5);
+    CopyFromList(
+        dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone, TTUnknownItemIDs, copies.TTUnknown4);
+    CopyFromList(
+        dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone, TTUnknownItemIDs, copies.TTUnknown5);
     TechTrees_Ages_ZoneData.List->SetFocus();
 }
 
 void AGE_Frame::OnTTAgeUnknownItemPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Ages_ZoneData.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone, TTUnknownItemIDs, copies.TTUnknown4);
-    PasteToList(dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone, TTUnknownItemIDs, copies.TTUnknown5);
+    PasteToList(
+        dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone, TTUnknownItemIDs, copies.TTUnknown5);
     ListTTAgeUnknownItems();
 }
 
 void AGE_Frame::OnTTAgeUnknownItemCopyToAges(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTAgeIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTAgeIDs.size(); ++loop)
     {
-        dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].BuildingsPerZone = dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone;
-        dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].GroupLengthPerZone = dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone;
+        dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].BuildingsPerZone =
+            dataset->TechTree.TechTreeAges[TTAgeIDs.front()].BuildingsPerZone;
+        dataset->TechTree.TechTreeAges[TTAgeIDs[loop]].GroupLengthPerZone =
+            dataset->TechTree.TechTreeAges[TTAgeIDs.front()].GroupLengthPerZone;
     }
 }
 
@@ -749,7 +841,10 @@ void AGE_Frame::PrepTTBuildingSearch()
     for (size_t loop = 0; loop < 2; ++loop)
     {
         int selection = TechTrees_MainList_Buildings_SearchFilters[loop]->GetSelection();
-        if (selection < 1) continue;
+        if (selection < 1)
+        {
+            continue;
+        }
         wxString label = tt_building_filters[selection];
 
         if (label.compare("Internal Name") == 0)
@@ -758,55 +853,71 @@ void AGE_Frame::PrepTTBuildingSearch()
             continue;
         }
         else if (label.compare("Status") == 0)
-            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            return "S " + FormatInt(unit_ptr->Status);
-        });
+            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
+            {
+                return "S " + FormatInt(unit_ptr->Status);
+            });
+        }
         else if (label.compare("Required Items") == 0)
-            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            return "I " + FormatInt(unit_ptr->Common.SlotsUsed);
-        });
+            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
+            {
+                return "I " + FormatInt(unit_ptr->Common.SlotsUsed);
+            });
+        }
         else if (label.compare("Age (1st Item)") == 0)
-            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            return "A " + FormatInt(unit_ptr->Common.UnitResearch[0]);
-        });
+            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
+            {
+                return "A " + FormatInt(unit_ptr->Common.UnitResearch[0]);
+            });
+        }
         else if (label.compare("Location in Age") == 0)
-            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            return "LA " + FormatInt(unit_ptr->LocationInAge);
-        });
+            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
+            {
+                return "LA " + FormatInt(unit_ptr->LocationInAge);
+            });
+        }
         else if (label.compare("Units & Techs by Age") == 0)
-            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            std::string name = "UT";
-            for (short age = 0; age < 5; ++age)
+            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
             {
-                name += " " + FormatInt(unit_ptr->UnitsTechsTotal[age]);
-            }
-            return name;
-        });
+                std::string name = "UT";
+                for (short age = 0; age < 5; ++age)
+                {
+                    name += " " + FormatInt(unit_ptr->UnitsTechsTotal[age]);
+                }
+                return name;
+            });
+        }
         else if (label.compare("Units & Techs @ 1st by Age") == 0)
-            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            std::string name = "UT1";
-            for (short age = 0; age < 5; ++age)
+            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
             {
-                name += " " + FormatInt(unit_ptr->UnitsTechsFirst[age]);
-            }
-            return name;
-        });
+                std::string name = "UT1";
+                for (short age = 0; age < 5; ++age)
+                {
+                    name += " " + FormatInt(unit_ptr->UnitsTechsFirst[age]);
+                }
+                return name;
+            });
+        }
         else if (label.compare("Line Mode") == 0)
-            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            return "LM " + FormatInt(unit_ptr->LineMode);
-        });
+            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
+            {
+                return "LM " + FormatInt(unit_ptr->LineMode);
+            });
+        }
         else if (label.compare("Enabling Tech") == 0)
-            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
         {
-            return "E " + FormatInt(unit_ptr->EnablingResearch);
-        });
+            TechTreeBuildingFilterFunctions.push_back([this](genie::BuildingConnection *unit_ptr)
+            {
+                return "E " + FormatInt(unit_ptr->EnablingResearch);
+            });
+        }
     }
 }
 
@@ -853,11 +964,14 @@ void AGE_Frame::OnTTBuildingSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, TechTrees_MainList_Buildings_ListV, TTBuildConIDs);
 
-    for (AGETextCtrl *box : uiGroupTTBuilding) box->clear();
+    for (AGETextCtrl *box : uiGroupTTBuilding)
+    {
+        box->clear();
+    }
     TechTrees_Buildings_Items.UsedItems->clear();
 
-    genie::BuildingConnection * BuildingConPointer;
-    for(size_t sel = selections; sel--> 0;)
+    genie::BuildingConnection *BuildingConPointer;
+    for (size_t sel = selections; sel-- > 0;)
     {
         BuildingConPointer = &dataset->TechTree.BuildingConnections[TTBuildConIDs[sel]];
 
@@ -867,19 +981,23 @@ void AGE_Frame::OnTTBuildingSelect(wxCommandEvent &event)
         TechTrees_Buildings_LocationInAge->prepend(&BuildingConPointer->LocationInAge);
         TechTrees_Buildings_LineMode->prepend(&BuildingConPointer->LineMode);
         TechTrees_Buildings_EnablingResearch->prepend(&BuildingConPointer->EnablingResearch);
-        for(size_t loop = 0; loop < 5; ++loop)
+        for (size_t loop = 0; loop < 5; ++loop)
         {
             TechTrees_Buildings_TotalUnitsTechs[loop]->prepend(&BuildingConPointer->UnitsTechsTotal[loop]);
-            TechTrees_Buildings_TotalUnitsTechs[loop+5]->prepend(&BuildingConPointer->UnitsTechsFirst[loop]);
+            TechTrees_Buildings_TotalUnitsTechs[loop + 5]->prepend(&BuildingConPointer->UnitsTechsFirst[loop]);
         }
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected building: %d",
-        selections, selections > 0 ? TTBuildConIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected building: {}", selections, selections > 0 ? TTBuildConIDs.front() : -1),
+        0);
 
-    for (AGETextCtrl *box : uiGroupTTBuilding) box->update();
+    for (AGETextCtrl *box : uiGroupTTBuilding)
+    {
+        box->update();
+    }
     TechTrees_Buildings_Items.UsedItems->update();
 
-    if(selections)
+    if (selections)
     {
         ListTTBuildingBuildings();
         ListTTBuildingUnits();
@@ -890,7 +1008,10 @@ void AGE_Frame::OnTTBuildingSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnTTBuildingAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.BuildingConnections);
@@ -900,7 +1021,10 @@ void AGE_Frame::OnTTBuildingAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Buildings_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.BuildingConnections, TTBuildConIDs.front());
@@ -910,7 +1034,10 @@ void AGE_Frame::OnTTBuildingInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Buildings_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.BuildingConnections, TTBuildConIDs);
@@ -920,7 +1047,10 @@ void AGE_Frame::OnTTBuildingDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Buildings_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.BuildingConnections, TTBuildConIDs, copies.TTBuildCon);
@@ -930,7 +1060,10 @@ void AGE_Frame::OnTTBuildingCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Buildings_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.BuildingConnections, TTBuildConIDs, copies.TTBuildCon);
@@ -940,7 +1073,10 @@ void AGE_Frame::OnTTBuildingPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Buildings_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->TechTree.BuildingConnections, TTBuildConIDs.front(), copies.TTBuildCon);
@@ -961,9 +1097,11 @@ void AGE_Frame::ListTTBuildingBuildings()
 
     if (!TTBuildConIDs.empty())
     {
-        for (size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings.size();
+            ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetBuildingName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetBuildingName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Buildings_Buildings.List->names.Add(Name);
@@ -982,13 +1120,14 @@ void AGE_Frame::OnTTBuildingBuildingSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Buildings_Buildings.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Buildings_Buildings.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Buildings_Buildings.List, TTBuildBuildIDs);
-        int32_t * BuildingPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *BuildingPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
-            BuildingPointer = &dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings[TTBuildBuildIDs[loop]];
+            BuildingPointer =
+                &dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings[TTBuildBuildIDs[loop]];
             TechTrees_Buildings_Buildings.Item->prepend(BuildingPointer);
         }
     }
@@ -998,7 +1137,10 @@ void AGE_Frame::OnTTBuildingBuildingSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingBuildingAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Buildings_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings);
@@ -1008,7 +1150,10 @@ void AGE_Frame::OnTTBuildingBuildingAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingBuildingInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings, TTBuildBuildIDs.front());
@@ -1018,7 +1163,10 @@ void AGE_Frame::OnTTBuildingBuildingInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingBuildingDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings, TTBuildBuildIDs);
@@ -1028,38 +1176,51 @@ void AGE_Frame::OnTTBuildingBuildingDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingBuildingCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    CopyFromList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings, TTBuildBuildIDs, copies.TTBuildBuild);
+    CopyFromList(
+        dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings, TTBuildBuildIDs, copies.TTBuildBuild);
     TechTrees_Buildings_Buildings.List->SetFocus();
 }
 
 void AGE_Frame::OnTTBuildingBuildingPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings, TTBuildBuildIDs, copies.TTBuildBuild);
+    PasteToList(
+        dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings, TTBuildBuildIDs, copies.TTBuildBuild);
     ListTTBuildingBuildings();
 }
 
 void AGE_Frame::OnTTBuildingBuildingPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteInsertToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings, TTBuildBuildIDs.front(), copies.TTBuildBuild);
+    PasteInsertToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings, TTBuildBuildIDs.front(),
+        copies.TTBuildBuild);
     ListTTBuildingBuildings();
 }
 
 void AGE_Frame::OnTTBuildingBuildingCopyToBuildings(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTBuildConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTBuildConIDs.size(); ++loop)
     {
-        dataset->TechTree.BuildingConnections[TTBuildConIDs[loop]].Buildings = dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings;
+        dataset->TechTree.BuildingConnections[TTBuildConIDs[loop]].Buildings =
+            dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Buildings;
     }
 }
 
@@ -1079,7 +1240,8 @@ void AGE_Frame::ListTTBuildingUnits()
     {
         for (size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetUnitLineUnitName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Buildings_Units.List->names.Add(Name);
@@ -1098,11 +1260,11 @@ void AGE_Frame::OnTTBuildingUnitSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Buildings_Units.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Buildings_Units.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Buildings_Units.List, TTBuildUnitIDs);
-        int32_t * UnitPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *UnitPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             UnitPointer = &dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units[TTBuildUnitIDs[loop]];
             TechTrees_Buildings_Units.Item->prepend(UnitPointer);
@@ -1114,7 +1276,10 @@ void AGE_Frame::OnTTBuildingUnitSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingUnitAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Buildings_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units);
@@ -1124,7 +1289,10 @@ void AGE_Frame::OnTTBuildingUnitAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingUnitInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units, TTBuildUnitIDs.front());
@@ -1134,7 +1302,10 @@ void AGE_Frame::OnTTBuildingUnitInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingUnitDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units, TTBuildUnitIDs);
@@ -1144,17 +1315,24 @@ void AGE_Frame::OnTTBuildingUnitDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingUnitCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    CopyFromList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units, TTBuildUnitIDs, copies.TTBuildUnit);
+    CopyFromList(
+        dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units, TTBuildUnitIDs, copies.TTBuildUnit);
     TechTrees_Buildings_Units.List->SetFocus();
 }
 
 void AGE_Frame::OnTTBuildingUnitPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units, TTBuildUnitIDs, copies.TTBuildUnit);
@@ -1164,18 +1342,23 @@ void AGE_Frame::OnTTBuildingUnitPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingUnitPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteInsertToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units, TTBuildUnitIDs.front(), copies.TTBuildUnit);
+    PasteInsertToList(
+        dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units, TTBuildUnitIDs.front(), copies.TTBuildUnit);
     ListTTBuildingUnits();
 }
 
 void AGE_Frame::OnTTBuildingUnitCopyToBuildings(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTBuildConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTBuildConIDs.size(); ++loop)
     {
-        dataset->TechTree.BuildingConnections[TTBuildConIDs[loop]].Units = dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units;
+        dataset->TechTree.BuildingConnections[TTBuildConIDs[loop]].Units =
+            dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Units;
     }
 }
 
@@ -1195,7 +1378,8 @@ void AGE_Frame::ListTTBuildingResearches()
     {
         for (size_t loop = 0; loop < dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetSimpleResearchName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetSimpleResearchName(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Buildings_Researches.List->names.Add(Name);
@@ -1214,11 +1398,11 @@ void AGE_Frame::OnTTBuildingResearchSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Buildings_Researches.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Buildings_Researches.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Buildings_Researches.List, TTBuildResIDs);
-        int32_t * ResearchPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *ResearchPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             ResearchPointer = &dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs[TTBuildResIDs[loop]];
             TechTrees_Buildings_Researches.Item->prepend(ResearchPointer);
@@ -1230,7 +1414,10 @@ void AGE_Frame::OnTTBuildingResearchSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingResearchAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Buildings_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs);
@@ -1240,7 +1427,10 @@ void AGE_Frame::OnTTBuildingResearchAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingResearchInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs, TTBuildResIDs.front());
@@ -1250,7 +1440,10 @@ void AGE_Frame::OnTTBuildingResearchInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingResearchDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs, TTBuildResIDs);
@@ -1260,7 +1453,10 @@ void AGE_Frame::OnTTBuildingResearchDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingResearchCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs, TTBuildResIDs, copies.TTBuildRes);
@@ -1270,7 +1466,10 @@ void AGE_Frame::OnTTBuildingResearchCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingResearchPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs, TTBuildResIDs, copies.TTBuildRes);
@@ -1280,18 +1479,23 @@ void AGE_Frame::OnTTBuildingResearchPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingResearchPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteInsertToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs, TTBuildResIDs.front(), copies.TTBuildRes);
+    PasteInsertToList(
+        dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs, TTBuildResIDs.front(), copies.TTBuildRes);
     ListTTBuildingResearches();
 }
 
 void AGE_Frame::OnTTBuildingResearchCopyToBuildings(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTBuildConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTBuildConIDs.size(); ++loop)
     {
-        dataset->TechTree.BuildingConnections[TTBuildConIDs[loop]].Techs = dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs;
+        dataset->TechTree.BuildingConnections[TTBuildConIDs[loop]].Techs =
+            dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Techs;
     }
 }
 
@@ -1303,25 +1507,29 @@ void AGE_Frame::OnTTBuildingItemSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTBuildingItems()
 {
-    ListTTCommonItems(TechTrees_Buildings_Items, TTBuildConIDs.size() ?
-        &dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common : nullptr);
+    ListTTCommonItems(TechTrees_Buildings_Items,
+        TTBuildConIDs.size() ? &dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common : nullptr);
     wxCommandEvent e;
     OnTTBuildingItemSelect(e);
 }
 
 void AGE_Frame::OnTTBuildingItemSelect(wxCommandEvent &event)
 {
-    SelectTTCommonItems(TechTrees_Buildings_Items, TTBuildConIDs.size() ?
-        &dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common : nullptr);
+    SelectTTCommonItems(TechTrees_Buildings_Items,
+        TTBuildConIDs.size() ? &dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common : nullptr);
 }
 
 void AGE_Frame::OnTTBuildingItemCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Items.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    CopyFromList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
+    CopyFromList(
+        dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
     CopyFromList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common.Mode, TTItemIDs, copies.TTMode);
     TechTrees_Buildings_Items.List->SetFocus();
 }
@@ -1329,19 +1537,24 @@ void AGE_Frame::OnTTBuildingItemCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTBuildingItemPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Buildings_Items.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
+    PasteToList(
+        dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
     PasteToList(dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common.Mode, TTItemIDs, copies.TTMode);
     ListTTBuildingItems();
 }
 
 void AGE_Frame::OnTTBuildingItemCopyToBuildings(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTBuildConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTBuildConIDs.size(); ++loop)
     {
-        dataset->TechTree.BuildingConnections[TTBuildConIDs[loop]].Common = dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common;
+        dataset->TechTree.BuildingConnections[TTBuildConIDs[loop]].Common =
+            dataset->TechTree.BuildingConnections[TTBuildConIDs.front()].Common;
     }
 }
 
@@ -1385,7 +1598,10 @@ void AGE_Frame::PrepTTUnitSearch()
     for (size_t loop = 0; loop < 2; ++loop)
     {
         int selection = TechTrees_MainList_Units_SearchFilters[loop]->GetSelection();
-        if (selection < 1) continue;
+        if (selection < 1)
+        {
+            continue;
+        }
         wxString label = tt_unit_filters[selection];
 
         if (label.compare("Internal Name") == 0)
@@ -1394,50 +1610,68 @@ void AGE_Frame::PrepTTUnitSearch()
             continue;
         }
         else if (label.compare("Status") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "S " + FormatInt(unit_ptr->Status);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "S " + FormatInt(unit_ptr->Status);
+            });
+        }
         else if (label.compare("Upper Building") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "U " + FormatInt(unit_ptr->UpperBuilding);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "U " + FormatInt(unit_ptr->UpperBuilding);
+            });
+        }
         else if (label.compare("Required Items") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "I " + FormatInt(unit_ptr->Common.SlotsUsed);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "I " + FormatInt(unit_ptr->Common.SlotsUsed);
+            });
+        }
         else if (label.compare("Age (1st Item)") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "A " + FormatInt(unit_ptr->Common.UnitResearch[0]);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "A " + FormatInt(unit_ptr->Common.UnitResearch[0]);
+            });
+        }
         else if (label.compare("Vertical Line Number") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "V " + FormatInt(unit_ptr->VerticalLine);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "V " + FormatInt(unit_ptr->VerticalLine);
+            });
+        }
         else if (label.compare("Location in Age") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "LA " + FormatInt(unit_ptr->LocationInAge);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "LA " + FormatInt(unit_ptr->LocationInAge);
+            });
+        }
         else if (label.compare("Required Tech") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "R " + FormatInt(unit_ptr->RequiredResearch);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "R " + FormatInt(unit_ptr->RequiredResearch);
+            });
+        }
         else if (label.compare("Line Mode") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "LM " + FormatInt(unit_ptr->LineMode);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "LM " + FormatInt(unit_ptr->LineMode);
+            });
+        }
         else if (label.compare("Enabling Tech") == 0)
-            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
         {
-            return "E " + FormatInt(unit_ptr->EnablingResearch);
-        });
+            TechTreeUnitFilterFunctions.push_back([this](genie::UnitConnection *unit_ptr)
+            {
+                return "E " + FormatInt(unit_ptr->EnablingResearch);
+            });
+        }
     }
 }
 
@@ -1484,11 +1718,14 @@ void AGE_Frame::OnTTUnitSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, TechTrees_MainList_Units_ListV, TTUnitConIDs);
 
-    for (AGETextCtrl *box : uiGroupTTUnit) box->clear();
+    for (AGETextCtrl *box : uiGroupTTUnit)
+    {
+        box->clear();
+    }
     TechTrees_Units_Items.UsedItems->clear();
 
-    genie::UnitConnection * UnitConPointer;
-    for(size_t sel = selections; sel--> 0;)
+    genie::UnitConnection *UnitConPointer;
+    for (size_t sel = selections; sel-- > 0;)
     {
         UnitConPointer = &dataset->TechTree.UnitConnections[TTUnitConIDs[sel]];
 
@@ -1502,13 +1739,16 @@ void AGE_Frame::OnTTUnitSelect(wxCommandEvent &event)
         TechTrees_Units_LineMode->prepend(&UnitConPointer->LineMode);
         TechTrees_Units_EnablingResearch->prepend(&UnitConPointer->EnablingResearch);
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected unit: %d",
-        selections, selections > 0 ? TTUnitConIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected unit: {}", selections, selections > 0 ? TTUnitConIDs.front() : -1), 0);
 
-    for (AGETextCtrl *box : uiGroupTTUnit) box->update();
+    for (AGETextCtrl *box : uiGroupTTUnit)
+    {
+        box->update();
+    }
     TechTrees_Units_Items.UsedItems->update();
 
-    if(selections)
+    if (selections)
     {
         ListTTUnitUnits();
         ListTTUnitItems();
@@ -1517,7 +1757,10 @@ void AGE_Frame::OnTTUnitSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnTTUnitAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.UnitConnections);
@@ -1527,7 +1770,10 @@ void AGE_Frame::OnTTUnitAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Units_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.UnitConnections, TTUnitConIDs.front());
@@ -1537,7 +1783,10 @@ void AGE_Frame::OnTTUnitInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Units_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.UnitConnections, TTUnitConIDs);
@@ -1547,7 +1796,10 @@ void AGE_Frame::OnTTUnitDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Units_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.UnitConnections, TTUnitConIDs, copies.TTUnitCon);
@@ -1557,7 +1809,10 @@ void AGE_Frame::OnTTUnitCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Units_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.UnitConnections, TTUnitConIDs, copies.TTUnitCon);
@@ -1567,7 +1822,10 @@ void AGE_Frame::OnTTUnitPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Units_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->TechTree.UnitConnections, TTUnitConIDs.front(), copies.TTUnitCon);
@@ -1590,7 +1848,8 @@ void AGE_Frame::ListTTUnitUnits()
     {
         for (size_t loop = 0; loop < dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetUnitLineUnitName(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Units_Units.List->names.Add(Name);
@@ -1609,11 +1868,11 @@ void AGE_Frame::OnTTUnitUnitSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Units_Units.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Units_Units.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Units_Units.List, TTUnitUnitIDs);
-        int32_t * UnitPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *UnitPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             UnitPointer = &dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units[TTUnitUnitIDs[loop]];
             TechTrees_Units_Units.Item->prepend(UnitPointer);
@@ -1625,7 +1884,10 @@ void AGE_Frame::OnTTUnitUnitSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitUnitAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Units_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units);
@@ -1635,7 +1897,10 @@ void AGE_Frame::OnTTUnitUnitAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitUnitInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Units_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units, TTUnitUnitIDs.front());
@@ -1645,7 +1910,10 @@ void AGE_Frame::OnTTUnitUnitInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitUnitDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Units_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units, TTUnitUnitIDs);
@@ -1655,7 +1923,10 @@ void AGE_Frame::OnTTUnitUnitDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitUnitCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Units_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units, TTUnitUnitIDs, copies.TTUnitUnit);
@@ -1665,7 +1936,10 @@ void AGE_Frame::OnTTUnitUnitCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitUnitPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Units_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units, TTUnitUnitIDs, copies.TTUnitUnit);
@@ -1675,18 +1949,23 @@ void AGE_Frame::OnTTUnitUnitPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitUnitPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Units_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteInsertToList(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units, TTUnitUnitIDs.front(), copies.TTUnitUnit);
+    PasteInsertToList(
+        dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units, TTUnitUnitIDs.front(), copies.TTUnitUnit);
     ListTTUnitUnits();
 }
 
 void AGE_Frame::OnTTUnitUnitCopyToUnits(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTUnitConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTUnitConIDs.size(); ++loop)
     {
-        dataset->TechTree.UnitConnections[TTUnitConIDs[loop]].Units = dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units;
+        dataset->TechTree.UnitConnections[TTUnitConIDs[loop]].Units =
+            dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Units;
     }
 }
 
@@ -1703,18 +1982,10 @@ void AGE_Frame::ListTTCommonItems(AGE_AreaTT84 &area, genie::techtree::Common *t
             std::string Name;
             switch (tt_cmn_ptr->Mode[loop])
             {
-                case 0:
-                    Name = "Age: " + FormatInt(tt_cmn_ptr->UnitResearch[loop]);
-                    break;
-                case 1:
-                    Name = "Building: " + GetBuildingName(tt_cmn_ptr->UnitResearch[loop]);
-                    break;
-                case 2:
-                    Name = "Unit: " + GetBuildingName(tt_cmn_ptr->UnitResearch[loop]);
-                    break;
-                case 3:
-                    Name = "Technology: " + GetSimpleResearchName(tt_cmn_ptr->UnitResearch[loop]);
-                    break;
+                case 0: Name = "Age: " + FormatInt(tt_cmn_ptr->UnitResearch[loop]); break;
+                case 1: Name = "Building: " + GetBuildingName(tt_cmn_ptr->UnitResearch[loop]); break;
+                case 2: Name = "Unit: " + GetBuildingName(tt_cmn_ptr->UnitResearch[loop]); break;
+                case 3: Name = "Technology: " + GetSimpleResearchName(tt_cmn_ptr->UnitResearch[loop]); break;
                 default:
                     Name = FormatInt(tt_cmn_ptr->Mode[loop]) + " None: " + FormatInt(tt_cmn_ptr->UnitResearch[loop]);
             }
@@ -1737,22 +2008,25 @@ void AGE_Frame::OnTTUnitItemSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTUnitItems()
 {
-    ListTTCommonItems(TechTrees_Units_Items, TTUnitConIDs.size() ?
-        &dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Common : nullptr);
+    ListTTCommonItems(TechTrees_Units_Items,
+        TTUnitConIDs.size() ? &dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Common : nullptr);
     wxCommandEvent e;
     OnTTUnitItemSelect(e);
 }
 
 void AGE_Frame::OnTTUnitItemSelect(wxCommandEvent &event)
 {
-    SelectTTCommonItems(TechTrees_Units_Items, TTUnitConIDs.size() ?
-        &dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Common : nullptr);
+    SelectTTCommonItems(TechTrees_Units_Items,
+        TTUnitConIDs.size() ? &dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Common : nullptr);
 }
 
 void AGE_Frame::OnTTUnitItemCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Units_Items.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
@@ -1763,7 +2037,10 @@ void AGE_Frame::OnTTUnitItemCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTUnitItemPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Units_Items.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
@@ -1773,9 +2050,10 @@ void AGE_Frame::OnTTUnitItemPaste(wxCommandEvent &event)
 
 void AGE_Frame::OnTTUnitItemCopyToUnits(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTUnitConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTUnitConIDs.size(); ++loop)
     {
-        dataset->TechTree.UnitConnections[TTUnitConIDs[loop]].Common = dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Common;
+        dataset->TechTree.UnitConnections[TTUnitConIDs[loop]].Common =
+            dataset->TechTree.UnitConnections[TTUnitConIDs.front()].Common;
     }
 }
 
@@ -1819,7 +2097,10 @@ void AGE_Frame::PrepTTResearchSearch()
     for (size_t loop = 0; loop < 2; ++loop)
     {
         int selection = TechTrees_MainList_Researches_SearchFilters[loop]->GetSelection();
-        if (selection < 1) continue;
+        if (selection < 1)
+        {
+            continue;
+        }
         wxString label = tt_research_filters[selection];
 
         if (label.compare("Internal Name") == 0)
@@ -1828,40 +2109,54 @@ void AGE_Frame::PrepTTResearchSearch()
             continue;
         }
         else if (label.compare("Status") == 0)
-            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
         {
-            return "S " + FormatInt(tech_ptr->Status);
-        });
+            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
+            {
+                return "S " + FormatInt(tech_ptr->Status);
+            });
+        }
         else if (label.compare("Upper Building") == 0)
-            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
         {
-            return "U " + FormatInt(tech_ptr->UpperBuilding);
-        });
+            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
+            {
+                return "U " + FormatInt(tech_ptr->UpperBuilding);
+            });
+        }
         else if (label.compare("Required Items") == 0)
-            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
         {
-            return "I " + FormatInt(tech_ptr->Common.SlotsUsed);
-        });
+            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
+            {
+                return "I " + FormatInt(tech_ptr->Common.SlotsUsed);
+            });
+        }
         else if (label.compare("Age (1st Item)") == 0)
-            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
         {
-            return "A " + FormatInt(tech_ptr->Common.UnitResearch[0]);
-        });
+            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
+            {
+                return "A " + FormatInt(tech_ptr->Common.UnitResearch[0]);
+            });
+        }
         else if (label.compare("Vertical Line Number") == 0)
-            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
         {
-            return "V " + FormatInt(tech_ptr->VerticalLine);
-        });
+            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
+            {
+                return "V " + FormatInt(tech_ptr->VerticalLine);
+            });
+        }
         else if (label.compare("Location in Age") == 0)
-            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
         {
-            return "LA " + FormatInt(tech_ptr->LocationInAge);
-        });
+            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
+            {
+                return "LA " + FormatInt(tech_ptr->LocationInAge);
+            });
+        }
         else if (label.compare("Line Mode") == 0)
-            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
         {
-            return "LM " + FormatInt(tech_ptr->LineMode);
-        });
+            TechTreeTechFilterFunctions.push_back([this](genie::ResearchConnection *tech_ptr)
+            {
+                return "LM " + FormatInt(tech_ptr->LineMode);
+            });
+        }
     }
 }
 
@@ -1908,11 +2203,14 @@ void AGE_Frame::OnTTResearchSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, TechTrees_MainList_Researches_ListV, TTResConIDs);
 
-    for (AGETextCtrl *box : uiGroupTTResearch) box->clear();
+    for (AGETextCtrl *box : uiGroupTTResearch)
+    {
+        box->clear();
+    }
     TechTrees_Researches_Items.UsedItems->clear();
 
-    genie::ResearchConnection * ResearchConPointer;
-    for(size_t sel = selections; sel--> 0;)
+    genie::ResearchConnection *ResearchConPointer;
+    for (size_t sel = selections; sel-- > 0;)
     {
         ResearchConPointer = &dataset->TechTree.ResearchConnections[TTResConIDs[sel]];
 
@@ -1924,13 +2222,17 @@ void AGE_Frame::OnTTResearchSelect(wxCommandEvent &event)
         TechTrees_Researches_LocationInAge->prepend(&ResearchConPointer->LocationInAge);
         TechTrees_Researches_LineMode->prepend(&ResearchConPointer->LineMode);
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected technology: %d",
-        selections, selections > 0 ? TTResConIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected technology: {}", selections, selections > 0 ? TTResConIDs.front() : -1),
+        0);
 
-    for (AGETextCtrl *box : uiGroupTTResearch) box->update();
+    for (AGETextCtrl *box : uiGroupTTResearch)
+    {
+        box->update();
+    }
     TechTrees_Researches_Items.UsedItems->update();
 
-    if(selections)
+    if (selections)
     {
         ListTTResearchBuildings();
         ListTTResearchUnits();
@@ -1941,7 +2243,10 @@ void AGE_Frame::OnTTResearchSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnTTResearchAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.ResearchConnections);
@@ -1951,7 +2256,10 @@ void AGE_Frame::OnTTResearchAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Researches_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.ResearchConnections, TTResConIDs.front());
@@ -1961,7 +2269,10 @@ void AGE_Frame::OnTTResearchInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Researches_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.ResearchConnections, TTResConIDs);
@@ -1971,7 +2282,10 @@ void AGE_Frame::OnTTResearchDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Researches_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.ResearchConnections, TTResConIDs, copies.TTResCon);
@@ -1981,7 +2295,10 @@ void AGE_Frame::OnTTResearchCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Researches_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.ResearchConnections, TTResConIDs, copies.TTResCon);
@@ -1991,7 +2308,10 @@ void AGE_Frame::OnTTResearchPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Researches_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->TechTree.ResearchConnections, TTResConIDs.front(), copies.TTResCon);
@@ -2012,9 +2332,11 @@ void AGE_Frame::ListTTResearchBuildings()
 
     if (!TTResConIDs.empty())
     {
-        for (size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings.size();
+            ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetBuildingName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetBuildingName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Researches_Buildings.List->names.Add(Name);
@@ -2033,13 +2355,14 @@ void AGE_Frame::OnTTResearchBuildingSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Researches_Buildings.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Researches_Buildings.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Researches_Buildings.List, TTResBuildIDs);
-        int32_t * BuildingPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *BuildingPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
-            BuildingPointer = &dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings[TTResBuildIDs[loop]];
+            BuildingPointer =
+                &dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings[TTResBuildIDs[loop]];
             TechTrees_Researches_Buildings.Item->prepend(BuildingPointer);
         }
     }
@@ -2049,7 +2372,10 @@ void AGE_Frame::OnTTResearchBuildingSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchBuildingAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Researches_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings);
@@ -2059,7 +2385,10 @@ void AGE_Frame::OnTTResearchBuildingAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchBuildingInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings, TTResBuildIDs.front());
@@ -2069,7 +2398,10 @@ void AGE_Frame::OnTTResearchBuildingInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchBuildingDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings, TTResBuildIDs);
@@ -2079,17 +2411,24 @@ void AGE_Frame::OnTTResearchBuildingDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchBuildingCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    CopyFromList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings, TTResBuildIDs, copies.TTResBuild);
+    CopyFromList(
+        dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings, TTResBuildIDs, copies.TTResBuild);
     TechTrees_Researches_Buildings.List->SetFocus();
 }
 
 void AGE_Frame::OnTTResearchBuildingPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings, TTResBuildIDs, copies.TTResBuild);
@@ -2099,18 +2438,23 @@ void AGE_Frame::OnTTResearchBuildingPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchBuildingPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Buildings.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteInsertToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings, TTResBuildIDs.front(), copies.TTResBuild);
+    PasteInsertToList(
+        dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings, TTResBuildIDs.front(), copies.TTResBuild);
     ListTTResearchBuildings();
 }
 
 void AGE_Frame::OnTTResearchBuildingCopyToResearches(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTResConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTResConIDs.size(); ++loop)
     {
-        dataset->TechTree.ResearchConnections[TTResConIDs[loop]].Buildings = dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings;
+        dataset->TechTree.ResearchConnections[TTResConIDs[loop]].Buildings =
+            dataset->TechTree.ResearchConnections[TTResConIDs.front()].Buildings;
     }
 }
 
@@ -2130,7 +2474,8 @@ void AGE_Frame::ListTTResearchUnits()
     {
         for (size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetUnitLineUnitName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Researches_Units.List->names.Add(Name);
@@ -2149,11 +2494,11 @@ void AGE_Frame::OnTTResearchUnitSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Researches_Units.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Researches_Units.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Researches_Units.List, TTResUnitIDs);
-        int32_t * UnitPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *UnitPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             UnitPointer = &dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units[TTResUnitIDs[loop]];
             TechTrees_Researches_Units.Item->prepend(UnitPointer);
@@ -2165,7 +2510,10 @@ void AGE_Frame::OnTTResearchUnitSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchUnitAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Researches_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units);
@@ -2175,7 +2523,10 @@ void AGE_Frame::OnTTResearchUnitAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchUnitInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units, TTResUnitIDs.front());
@@ -2185,7 +2536,10 @@ void AGE_Frame::OnTTResearchUnitInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchUnitDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units, TTResUnitIDs);
@@ -2195,7 +2549,10 @@ void AGE_Frame::OnTTResearchUnitDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchUnitCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units, TTResUnitIDs, copies.TTResUnit);
@@ -2205,7 +2562,10 @@ void AGE_Frame::OnTTResearchUnitCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchUnitPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units, TTResUnitIDs, copies.TTResUnit);
@@ -2215,18 +2575,23 @@ void AGE_Frame::OnTTResearchUnitPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchUnitPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Units.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteInsertToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units, TTResUnitIDs.front(), copies.TTResUnit);
+    PasteInsertToList(
+        dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units, TTResUnitIDs.front(), copies.TTResUnit);
     ListTTResearchUnits();
 }
 
 void AGE_Frame::OnTTResearchUnitCopyToResearches(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTResConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTResConIDs.size(); ++loop)
     {
-        dataset->TechTree.ResearchConnections[TTResConIDs[loop]].Units = dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units;
+        dataset->TechTree.ResearchConnections[TTResConIDs[loop]].Units =
+            dataset->TechTree.ResearchConnections[TTResConIDs.front()].Units;
     }
 }
 
@@ -2246,7 +2611,8 @@ void AGE_Frame::ListTTResearchResearches()
     {
         for (size_t loop = 0; loop < dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetSimpleResearchName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs[loop]));
+            std::string Name = std::format("{} - {}", FormatInt(loop),
+                GetSimpleResearchName(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs[loop]));
             if (SearchMatches(Name))
             {
                 TechTrees_Researches_Researches.List->names.Add(Name);
@@ -2265,11 +2631,11 @@ void AGE_Frame::OnTTResearchResearchSelect(wxCommandEvent &event)
     size_t selections = TechTrees_Researches_Researches.List->GetSelectedCount();
     wxBusyCursor WaitCursor;
     TechTrees_Researches_Researches.Item->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, TechTrees_Researches_Researches.List, TTResResIDs);
-        int32_t * ResearchPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int32_t *ResearchPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             ResearchPointer = &dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs[TTResResIDs[loop]];
             TechTrees_Researches_Researches.Item->prepend(ResearchPointer);
@@ -2281,7 +2647,10 @@ void AGE_Frame::OnTTResearchResearchSelect(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchResearchAdd(wxCommandEvent &event)
 {
     size_t selections = TechTrees_MainList_Researches_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs);
@@ -2291,7 +2660,10 @@ void AGE_Frame::OnTTResearchResearchAdd(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchResearchInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs, TTResResIDs.front());
@@ -2301,7 +2673,10 @@ void AGE_Frame::OnTTResearchResearchInsert(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchResearchDelete(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs, TTResResIDs);
@@ -2311,7 +2686,10 @@ void AGE_Frame::OnTTResearchResearchDelete(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchResearchCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs, TTResResIDs, copies.TTResRes);
@@ -2321,7 +2699,10 @@ void AGE_Frame::OnTTResearchResearchCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchResearchPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs, TTResResIDs, copies.TTResRes);
@@ -2331,18 +2712,23 @@ void AGE_Frame::OnTTResearchResearchPaste(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchResearchPasteInsert(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Researches.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteInsertToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs, TTResResIDs.front(), copies.TTResRes);
+    PasteInsertToList(
+        dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs, TTResResIDs.front(), copies.TTResRes);
     ListTTResearchResearches();
 }
 
 void AGE_Frame::OnTTResearchResearchCopyToResearches(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTResConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTResConIDs.size(); ++loop)
     {
-        dataset->TechTree.ResearchConnections[TTResConIDs[loop]].Techs = dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs;
+        dataset->TechTree.ResearchConnections[TTResConIDs[loop]].Techs =
+            dataset->TechTree.ResearchConnections[TTResConIDs.front()].Techs;
     }
 }
 
@@ -2354,25 +2740,29 @@ void AGE_Frame::OnTTResearchItemSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTTResearchItems()
 {
-    ListTTCommonItems(TechTrees_Researches_Items, TTResConIDs.size() ?
-        &dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common : nullptr);
+    ListTTCommonItems(TechTrees_Researches_Items,
+        TTResConIDs.size() ? &dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common : nullptr);
     wxCommandEvent e;
     OnTTResearchItemSelect(e);
 }
 
 void AGE_Frame::OnTTResearchItemSelect(wxCommandEvent &event)
 {
-    SelectTTCommonItems(TechTrees_Researches_Items, TTResConIDs.size() ?
-        &dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common : nullptr);
+    SelectTTCommonItems(TechTrees_Researches_Items,
+        TTResConIDs.size() ? &dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common : nullptr);
 }
 
 void AGE_Frame::OnTTResearchItemCopy(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Items.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    CopyFromList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
+    CopyFromList(
+        dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
     CopyFromList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common.Mode, TTItemIDs, copies.TTMode);
     TechTrees_Researches_Items.List->SetFocus();
 }
@@ -2380,24 +2770,29 @@ void AGE_Frame::OnTTResearchItemCopy(wxCommandEvent &event)
 void AGE_Frame::OnTTResearchItemPaste(wxCommandEvent &event)
 {
     size_t selections = TechTrees_Researches_Items.List->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
+    PasteToList(
+        dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common.UnitResearch, TTItemIDs, copies.TTItem);
     PasteToList(dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common.Mode, TTItemIDs, copies.TTMode);
     ListTTResearchItems();
 }
 
 void AGE_Frame::OnTTResearchItemCopyToResearches(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TTResConIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TTResConIDs.size(); ++loop)
     {
-        dataset->TechTree.ResearchConnections[TTResConIDs[loop]].Common = dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common;
+        dataset->TechTree.ResearchConnections[TTResConIDs[loop]].Common =
+            dataset->TechTree.ResearchConnections[TTResConIDs.front()].Common;
     }
 }
 
-void AGE_List32Box::CreateControls(AGE_Frame* frame, DelayedMessageRelay* popUp, AScrolled* scroller, const wxString& itemName,
-    const wxString& listName, wxArrayString* choices)
+void AGE_List32Box::CreateControls(AGE_Frame *frame, DelayedMessageRelay *popUp, AScrolled *scroller,
+    const wxString &itemName, const wxString &listName, wxArrayString *choices)
 {
     ItemList = new wxStaticBoxSizer(wxVERTICAL, scroller, listName);
     Search = new wxTextCtrl(scroller, wxID_ANY);
@@ -2412,7 +2807,8 @@ void AGE_List32Box::CreateControls(AGE_Frame* frame, DelayedMessageRelay* popUp,
     Copy = new wxButton(scroller, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     Paste = new wxButton(scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     PasteInsert = new wxButton(scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    CopyAllToSelected = new wxButton(scroller, wxID_ANY, "Copy all to selected " + itemName, wxDefaultPosition, wxSize(10, -1));
+    CopyAllToSelected =
+        new wxButton(scroller, wxID_ANY, "Copy all to selected " + itemName, wxDefaultPosition, wxSize(10, -1));
 
     Buttons->Add(Add, 1, wxEXPAND);
     Buttons->Add(Delete, 1, wxEXPAND);
@@ -2430,8 +2826,8 @@ void AGE_List32Box::CreateControls(AGE_Frame* frame, DelayedMessageRelay* popUp,
     ItemList->Add(CopyAllToSelected, 0, wxEXPAND);
 }
 
-void AGE_AreaTT84::CreateControls(AGE_Frame* frame, DelayedMessageRelay* popUp, AScrolled* scroller, const wxString& itemName,
-    wxArrayString* choices)
+void AGE_AreaTT84::CreateControls(
+    AGE_Frame *frame, DelayedMessageRelay *popUp, AScrolled *scroller, const wxString &itemName, wxArrayString *choices)
 {
     Area = new wxStaticBoxSizer(wxVERTICAL, scroller, "Connected Items");
     ItemList = new wxBoxSizer(wxVERTICAL);
@@ -2450,7 +2846,8 @@ void AGE_AreaTT84::CreateControls(AGE_Frame* frame, DelayedMessageRelay* popUp, 
     Buttons = new wxGridSizer(2, 0, 0);
     Copy = new wxButton(scroller, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     Paste = new wxButton(scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    CopyAllToSelected = new wxButton(scroller, wxID_ANY, "Copy all to selected " + itemName, wxDefaultPosition, wxSize(10, -1));
+    CopyAllToSelected =
+        new wxButton(scroller, wxID_ANY, "Copy all to selected " + itemName, wxDefaultPosition, wxSize(10, -1));
 
     ModeCombo->Flash();
 
@@ -2475,7 +2872,7 @@ void AGE_AreaTT84::CreateControls(AGE_Frame* frame, DelayedMessageRelay* popUp, 
     Area->Add(ItemList, 0, wxEXPAND | wxTOP, 2);
 }
 
-void AGE_AreaTT31020::CreateControls(AGE_Frame* frame, DelayedMessageRelay* popUp, AScrolled* scroller)
+void AGE_AreaTT31020::CreateControls(AGE_Frame *frame, DelayedMessageRelay *popUp, AScrolled *scroller)
 {
     Area = new wxStaticBoxSizer(wxVERTICAL, scroller, "Unused Zone Data");
     ItemList = new wxBoxSizer(wxVERTICAL);
@@ -2498,7 +2895,8 @@ void AGE_AreaTT31020::CreateControls(AGE_Frame* frame, DelayedMessageRelay* popU
     Buttons = new wxGridSizer(2, 0, 0);
     Copy = new wxButton(scroller, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     Paste = new wxButton(scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    CopyAllToSelected = new wxButton(scroller, wxID_ANY, "Copy all to selected ages", wxDefaultPosition, wxSize(10, -1));
+    CopyAllToSelected =
+        new wxButton(scroller, wxID_ANY, "Copy all to selected ages", wxDefaultPosition, wxSize(10, -1));
 
     Buttons->Add(Copy, 1, wxEXPAND);
     Buttons->Add(Paste, 1, wxEXPAND);
@@ -2552,15 +2950,16 @@ void AGE_Frame::CreateTechTreeControls()
     mode_names.Add("Unit");
     mode_names.Add("Technology");
 
-    wxString StatusHelp = "0   Nothing\n1   None\n2   Available to player\n3   Not available to player\n"
+    wxString StatusHelp =
+        "0   Nothing\n1   None\n2   Available to player\n3   Not available to player\n"
         "4   Researching or constructing or creating\n5   Technology researched or building built\n6   End";
     wxString LocationInAgeHelp = "0   Hidden\n1   First\n2   Second";
     wxString LineModeHelp = "0   Research: First age\n1   Age\n"
-        "2   Unit: First in vertical line\n3   Unit: Not first\n4   Research\n"
-        "5   Building: One or more connections\n6   Building: No connections";
+                            "2   Unit: First in vertical line\n3   Unit: Not first\n4   Research\n"
+                            "5   Building: One or more connections\n6   Building: No connections";
 
     General_Variables2_Holder = new wxStaticBoxSizer(wxHORIZONTAL, Tab_TechTrees, "History Totals");
-    for(size_t loop = 0; loop < General_TTKnown.size(); ++loop)
+    for (size_t loop = 0; loop < General_TTKnown.size(); ++loop)
     {
         General_TTKnown_Holder[loop] = new wxBoxSizer(wxVERTICAL);
         General_TTKnown[loop] = new NumberControl(CLong, Tab_TechTrees, this, &uiGroupMaps);
@@ -2584,11 +2983,15 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_MainList_Ages_ListV = new ProperList(Tab_TechTreeAges, ASize(200, 300));
     TechTrees_MainList_Ages_Buttons = new wxGridSizer(3, 0, 0);
     TechTrees_MainList_Ages_Add = new wxButton(Tab_TechTreeAges, wxID_ANY, "Add", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Ages_Insert = new wxButton(Tab_TechTreeAges, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Ages_Delete = new wxButton(Tab_TechTreeAges, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Ages_Insert =
+        new wxButton(Tab_TechTreeAges, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Ages_Delete =
+        new wxButton(Tab_TechTreeAges, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     TechTrees_MainList_Ages_Copy = new wxButton(Tab_TechTreeAges, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Ages_Paste = new wxButton(Tab_TechTreeAges, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Ages_PasteInsert = new wxButton(Tab_TechTreeAges, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Ages_Paste =
+        new wxButton(Tab_TechTreeAges, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Ages_PasteInsert =
+        new wxButton(Tab_TechTreeAges, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
 
     TechTrees_Ages_ID_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Ages_ID_Text = new SolidText(TechTrees_ScrollerAges, " Age Number");
@@ -2606,11 +3009,13 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Data_Ages2 = new wxBoxSizer(wxHORIZONTAL);
     TechTrees_Data_Ages1 = new wxBoxSizer(wxHORIZONTAL);
     TechTrees_ConnectedHolder_Ages = new wxBoxSizer(wxHORIZONTAL);
-    TechTrees_Ages_Buildings.CreateControls(this, &popUp, TechTrees_ScrollerAges, "ages", "Connected Buildings", &unit_names);
+    TechTrees_Ages_Buildings.CreateControls(
+        this, &popUp, TechTrees_ScrollerAges, "ages", "Connected Buildings", &unit_names);
     UnitComboBoxList.push_back(TechTrees_Ages_Buildings.ItemCombo);
     TechTrees_Ages_Units.CreateControls(this, &popUp, TechTrees_ScrollerAges, "ages", "Connected Units", &unit_names);
     UnitComboBoxList.push_back(TechTrees_Ages_Units.ItemCombo);
-    TechTrees_Ages_Researches.CreateControls(this, &popUp, TechTrees_ScrollerAges, "ages", "Connected Techs", &research_names);
+    TechTrees_Ages_Researches.CreateControls(
+        this, &popUp, TechTrees_ScrollerAges, "ages", "Connected Techs", &research_names);
     ResearchComboBoxList.push_back(TechTrees_Ages_Researches.ItemCombo);
 
     TechTrees_Ages_Items.CreateControls(this, &popUp, TechTrees_ScrollerAges, "ages", &mode_names);
@@ -2620,24 +3025,31 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_MainList_Buildings_UseAnd[0] = new wxCheckBox(Tab_TechTreeBuildings, wxID_ANY, "And");
     TechTrees_MainList_Buildings_Search_R = new wxTextCtrl(Tab_TechTreeBuildings, wxID_ANY);
     TechTrees_MainList_Buildings_UseAnd[1] = new wxCheckBox(Tab_TechTreeBuildings, wxID_ANY, "And");
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         TechTrees_MainList_Buildings_Searches[loop] = new wxBoxSizer(wxHORIZONTAL);
         TechTrees_MainList_Buildings_SearchFilters[loop] = new AGEComboBox(Tab_TechTreeBuildings, &tt_building_filters);
     }
     TechTrees_MainList_Buildings_ListV = new ProperList(Tab_TechTreeBuildings, ASize(200, 300));
     TechTrees_MainList_Buildings_Buttons = new wxGridSizer(3, 0, 0);
-    TechTrees_MainList_Buildings_Add = new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Add", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Buildings_Insert = new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Buildings_Delete = new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Buildings_Copy = new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Buildings_Paste = new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Buildings_PasteInsert = new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Buildings_Add =
+        new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Add", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Buildings_Insert =
+        new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Buildings_Delete =
+        new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Buildings_Copy =
+        new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Buildings_Paste =
+        new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Buildings_PasteInsert =
+        new wxButton(Tab_TechTreeBuildings, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
 
     TechTrees_Buildings_ID_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Buildings_ID_Text = new SolidText(TechTrees_ScrollerBuildings, " Building Number");
     TechTrees_Buildings_ID = new NumberControl(CLong, TechTrees_ScrollerBuildings, this, &uiGroupTTBuilding, false);
-    TechTrees_Buildings_ID_ComboBox = new LinkedComboBox(TechTrees_ScrollerBuildings, TechTrees_Buildings_ID, &unit_names, false);
+    TechTrees_Buildings_ID_ComboBox =
+        new LinkedComboBox(TechTrees_ScrollerBuildings, TechTrees_Buildings_ID, &unit_names, false);
     UnitComboBoxList.push_back(TechTrees_Buildings_ID_ComboBox);
     TechTrees_Buildings_Status_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Buildings_Status_Text = new SolidText(TechTrees_ScrollerBuildings, " Status *");
@@ -2645,7 +3057,8 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Buildings_Status->SetToolTip(StatusHelp);
     TechTrees_Buildings_LocationInAge_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Buildings_LocationInAge_Text = new SolidText(TechTrees_ScrollerBuildings, " Location in Age *");
-    TechTrees_Buildings_LocationInAge = new NumberControl(CUByte, TechTrees_ScrollerBuildings, this, &uiGroupTTBuilding);
+    TechTrees_Buildings_LocationInAge =
+        new NumberControl(CUByte, TechTrees_ScrollerBuildings, this, &uiGroupTTBuilding);
     TechTrees_Buildings_LocationInAge->SetToolTip(LocationInAgeHelp);
     TechTrees_Buildings_LineMode_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Buildings_LineMode_Text = new SolidText(TechTrees_ScrollerBuildings, " Line Mode *");
@@ -2653,9 +3066,12 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Buildings_LineMode->SetToolTip(LineModeHelp);
     TechTrees_Buildings_EnablingResearch_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Buildings_EnablingResearch_Text = new SolidText(TechTrees_ScrollerBuildings, " Enabling Tech *");
-    TechTrees_Buildings_EnablingResearch = new NumberControl(CLong, TechTrees_ScrollerBuildings, this, &uiGroupTTBuilding);
-    TechTrees_Buildings_EnablingResearch->SetToolTip("Makes available\nUsed by buildings, which need a technology to be available");
-    TechTrees_Buildings_EnablingResearch_ComboBox = new LinkedComboBox(TechTrees_ScrollerBuildings, TechTrees_Buildings_EnablingResearch, &research_names);
+    TechTrees_Buildings_EnablingResearch =
+        new NumberControl(CLong, TechTrees_ScrollerBuildings, this, &uiGroupTTBuilding);
+    TechTrees_Buildings_EnablingResearch->SetToolTip(
+        "Makes available\nUsed by buildings, which need a technology to be available");
+    TechTrees_Buildings_EnablingResearch_ComboBox =
+        new LinkedComboBox(TechTrees_ScrollerBuildings, TechTrees_Buildings_EnablingResearch, &research_names);
     ResearchComboBoxList.push_back(TechTrees_Buildings_EnablingResearch_ComboBox);
 
     TechTrees_Data_Buildings = new wxBoxSizer(wxVERTICAL);
@@ -2663,30 +3079,38 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Data_Buildings3 = new wxBoxSizer(wxVERTICAL);
     TechTrees_Data_Buildings1 = new wxBoxSizer(wxHORIZONTAL);
     TechTrees_ConnectedHolder_Buildings = new wxBoxSizer(wxHORIZONTAL);
-    TechTrees_Buildings_Buildings.CreateControls(this, &popUp, TechTrees_ScrollerBuildings, "buildings", "Connected Buildings", &unit_names);
+    TechTrees_Buildings_Buildings.CreateControls(
+        this, &popUp, TechTrees_ScrollerBuildings, "buildings", "Connected Buildings", &unit_names);
     UnitComboBoxList.push_back(TechTrees_Buildings_Buildings.ItemCombo);
-    TechTrees_Buildings_Units.CreateControls(this, &popUp, TechTrees_ScrollerBuildings, "buildings", "Connected Units", &unit_names);
+    TechTrees_Buildings_Units.CreateControls(
+        this, &popUp, TechTrees_ScrollerBuildings, "buildings", "Connected Units", &unit_names);
     UnitComboBoxList.push_back(TechTrees_Buildings_Units.ItemCombo);
-    TechTrees_Buildings_Researches.CreateControls(this, &popUp, TechTrees_ScrollerBuildings, "buildings", "Connected Techs", &research_names);
+    TechTrees_Buildings_Researches.CreateControls(
+        this, &popUp, TechTrees_ScrollerBuildings, "buildings", "Connected Techs", &research_names);
     ResearchComboBoxList.push_back(TechTrees_Buildings_Researches.ItemCombo);
 
     TechTrees_Buildings_Items.CreateControls(this, &popUp, TechTrees_ScrollerBuildings, "buildings", &mode_names);
 
-    TechTrees_Buildings_TotalUnitsTechs_Holder[0] = new wxStaticBoxSizer(wxHORIZONTAL, TechTrees_ScrollerBuildings, "Total units and techs by age *");
-    TechTrees_Buildings_TotalUnitsTechs_Holder[1] = new wxStaticBoxSizer(wxHORIZONTAL, TechTrees_ScrollerBuildings, "Total units and techs at first in age *");
-    for(size_t loop = 0; loop < 10; ++loop)
-    TechTrees_Buildings_TotalUnitsTechs[loop] = new NumberControl(CUByte, TechTrees_ScrollerBuildings, this, &uiGroupTTBuilding, true, AGETextCtrl::SMALL);
-    for(size_t loop = 0; loop < 5; ++loop)
+    TechTrees_Buildings_TotalUnitsTechs_Holder[0] =
+        new wxStaticBoxSizer(wxHORIZONTAL, TechTrees_ScrollerBuildings, "Total units and techs by age *");
+    TechTrees_Buildings_TotalUnitsTechs_Holder[1] =
+        new wxStaticBoxSizer(wxHORIZONTAL, TechTrees_ScrollerBuildings, "Total units and techs at first in age *");
+    for (size_t loop = 0; loop < 10; ++loop)
     {
-        TechTrees_Buildings_TotalUnitsTechs[loop]->SetToolTip("Age "+FormatInt(loop+1));
-        TechTrees_Buildings_TotalUnitsTechs[loop+5]->SetToolTip("Age "+FormatInt(loop+1));
+        TechTrees_Buildings_TotalUnitsTechs[loop] =
+            new NumberControl(CUByte, TechTrees_ScrollerBuildings, this, &uiGroupTTBuilding, true, AGETextCtrl::SMALL);
+    }
+    for (size_t loop = 0; loop < 5; ++loop)
+    {
+        TechTrees_Buildings_TotalUnitsTechs[loop]->SetToolTip("Age " + FormatInt(loop + 1));
+        TechTrees_Buildings_TotalUnitsTechs[loop + 5]->SetToolTip("Age " + FormatInt(loop + 1));
     }
 
     TechTrees_MainList_Units_Search = new wxTextCtrl(Tab_TechTreeUnits, wxID_ANY);
     TechTrees_MainList_Units_UseAnd[0] = new wxCheckBox(Tab_TechTreeUnits, wxID_ANY, "And");
     TechTrees_MainList_Units_Search_R = new wxTextCtrl(Tab_TechTreeUnits, wxID_ANY);
     TechTrees_MainList_Units_UseAnd[1] = new wxCheckBox(Tab_TechTreeUnits, wxID_ANY, "And");
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         TechTrees_MainList_Units_Searches[loop] = new wxBoxSizer(wxHORIZONTAL);
         TechTrees_MainList_Units_SearchFilters[loop] = new AGEComboBox(Tab_TechTreeUnits, &tt_unit_filters);
@@ -2694,11 +3118,16 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_MainList_Units_ListV = new ProperList(Tab_TechTreeUnits, ASize(200, 300));
     TechTrees_MainList_Units_Buttons = new wxGridSizer(3, 0, 0);
     TechTrees_MainList_Units_Add = new wxButton(Tab_TechTreeUnits, wxID_ANY, "Add", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Units_Insert = new wxButton(Tab_TechTreeUnits, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Units_Delete = new wxButton(Tab_TechTreeUnits, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Units_Copy = new wxButton(Tab_TechTreeUnits, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Units_Paste = new wxButton(Tab_TechTreeUnits, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Units_PasteInsert = new wxButton(Tab_TechTreeUnits, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Units_Insert =
+        new wxButton(Tab_TechTreeUnits, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Units_Delete =
+        new wxButton(Tab_TechTreeUnits, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Units_Copy =
+        new wxButton(Tab_TechTreeUnits, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Units_Paste =
+        new wxButton(Tab_TechTreeUnits, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Units_PasteInsert =
+        new wxButton(Tab_TechTreeUnits, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
 
     TechTrees_Units_ID_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Units_ID_Text = new SolidText(TechTrees_ScrollerUnits, " Unit Number");
@@ -2712,7 +3141,8 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Units_UpperBuilding_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Units_UpperBuilding_Text = new SolidText(TechTrees_ScrollerUnits, " Upper Building");
     TechTrees_Units_UpperBuilding = new NumberControl(CLong, TechTrees_ScrollerUnits, this, &uiGroupTTUnit);
-    TechTrees_Units_UpperBuilding_ComboBox = new LinkedComboBox(TechTrees_ScrollerUnits, TechTrees_Units_UpperBuilding, &unit_names);
+    TechTrees_Units_UpperBuilding_ComboBox =
+        new LinkedComboBox(TechTrees_ScrollerUnits, TechTrees_Units_UpperBuilding, &unit_names);
     UnitComboBoxList.push_back(TechTrees_Units_UpperBuilding_ComboBox);
     TechTrees_Units_VerticalLine_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Units_VerticalLine_Text = new SolidText(TechTrees_ScrollerUnits, " Vertical Line #");
@@ -2725,7 +3155,8 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Units_RequiredResearch_Text = new SolidText(TechTrees_ScrollerUnits, " Required Tech *");
     TechTrees_Units_RequiredResearch = new NumberControl(CLong, TechTrees_ScrollerUnits, this, &uiGroupTTUnit);
     TechTrees_Units_RequiredResearch->SetToolTip("Upgrades unit\nUsed by units, which aren't first in upgrade line");
-    TechTrees_Units_RequiredResearch_ComboBox = new LinkedComboBox(TechTrees_ScrollerUnits, TechTrees_Units_RequiredResearch, &research_names);
+    TechTrees_Units_RequiredResearch_ComboBox =
+        new LinkedComboBox(TechTrees_ScrollerUnits, TechTrees_Units_RequiredResearch, &research_names);
     ResearchComboBoxList.push_back(TechTrees_Units_RequiredResearch_ComboBox);
     TechTrees_Units_LineMode_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Units_LineMode_Text = new SolidText(TechTrees_ScrollerUnits, " Line Mode *");
@@ -2734,8 +3165,10 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Units_EnablingResearch_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Units_EnablingResearch_Text = new SolidText(TechTrees_ScrollerUnits, " Enabling Tech *");
     TechTrees_Units_EnablingResearch = new NumberControl(CLong, TechTrees_ScrollerUnits, this, &uiGroupTTUnit);
-    TechTrees_Units_EnablingResearch->SetToolTip("Makes available\nUsed by units, which need a technology to be available");
-    TechTrees_Units_EnablingResearch_ComboBox = new LinkedComboBox(TechTrees_ScrollerUnits, TechTrees_Units_EnablingResearch, &research_names);
+    TechTrees_Units_EnablingResearch->SetToolTip(
+        "Makes available\nUsed by units, which need a technology to be available");
+    TechTrees_Units_EnablingResearch_ComboBox =
+        new LinkedComboBox(TechTrees_ScrollerUnits, TechTrees_Units_EnablingResearch, &research_names);
     ResearchComboBoxList.push_back(TechTrees_Units_EnablingResearch_ComboBox);
 
     TechTrees_Data_Units = new wxBoxSizer(wxVERTICAL);
@@ -2743,26 +3176,34 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Data_Units2 = new wxBoxSizer(wxHORIZONTAL);
     TechTrees_ConnectedHolder_Units = new wxBoxSizer(wxHORIZONTAL);
     TechTrees_Units_Items.CreateControls(this, &popUp, TechTrees_ScrollerUnits, "units", &mode_names);
-    TechTrees_Units_Units.CreateControls(this, &popUp, TechTrees_ScrollerUnits, "units", "Connected Units", &unit_names);
+    TechTrees_Units_Units.CreateControls(
+        this, &popUp, TechTrees_ScrollerUnits, "units", "Connected Units", &unit_names);
     UnitComboBoxList.push_back(TechTrees_Units_Units.ItemCombo);
 
     TechTrees_MainList_Researches_Search = new wxTextCtrl(Tab_TechTreeResearches, wxID_ANY);
     TechTrees_MainList_Researches_UseAnd[0] = new wxCheckBox(Tab_TechTreeResearches, wxID_ANY, "And");
     TechTrees_MainList_Researches_Search_R = new wxTextCtrl(Tab_TechTreeResearches, wxID_ANY);
     TechTrees_MainList_Researches_UseAnd[1] = new wxCheckBox(Tab_TechTreeResearches, wxID_ANY, "And");
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         TechTrees_MainList_Researches_Searches[loop] = new wxBoxSizer(wxHORIZONTAL);
-        TechTrees_MainList_Researches_SearchFilters[loop] = new AGEComboBox(Tab_TechTreeResearches, &tt_research_filters);
+        TechTrees_MainList_Researches_SearchFilters[loop] =
+            new AGEComboBox(Tab_TechTreeResearches, &tt_research_filters);
     }
     TechTrees_MainList_Researches_ListV = new ProperList(Tab_TechTreeResearches, ASize(200, 300));
     TechTrees_MainList_Researches_Buttons = new wxGridSizer(3, 0, 0);
-    TechTrees_MainList_Researches_Add = new wxButton(Tab_TechTreeResearches, wxID_ANY, "Add", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Researches_Insert = new wxButton(Tab_TechTreeResearches, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Researches_Delete = new wxButton(Tab_TechTreeResearches, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Researches_Copy = new wxButton(Tab_TechTreeResearches, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Researches_Paste = new wxButton(Tab_TechTreeResearches, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    TechTrees_MainList_Researches_PasteInsert = new wxButton(Tab_TechTreeResearches, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Researches_Add =
+        new wxButton(Tab_TechTreeResearches, wxID_ANY, "Add", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Researches_Insert =
+        new wxButton(Tab_TechTreeResearches, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Researches_Delete =
+        new wxButton(Tab_TechTreeResearches, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Researches_Copy =
+        new wxButton(Tab_TechTreeResearches, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Researches_Paste =
+        new wxButton(Tab_TechTreeResearches, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
+    TechTrees_MainList_Researches_PasteInsert =
+        new wxButton(Tab_TechTreeResearches, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
 
     TechTrees_Data_Researches = new wxBoxSizer(wxVERTICAL);
     TechTrees_Data_Researches2 = new wxBoxSizer(wxHORIZONTAL);
@@ -2770,17 +3211,21 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Data_Researches3 = new wxBoxSizer(wxHORIZONTAL);
     TechTrees_Data_Researches4 = new wxBoxSizer(wxHORIZONTAL);
     TechTrees_ConnectedHolder_Researches = new wxBoxSizer(wxHORIZONTAL);
-    TechTrees_Researches_Buildings.CreateControls(this, &popUp, TechTrees_ScrollerResearches, "techs", "Connected Buildings", &unit_names);
+    TechTrees_Researches_Buildings.CreateControls(
+        this, &popUp, TechTrees_ScrollerResearches, "techs", "Connected Buildings", &unit_names);
     UnitComboBoxList.push_back(TechTrees_Researches_Buildings.ItemCombo);
-    TechTrees_Researches_Units.CreateControls(this, &popUp, TechTrees_ScrollerResearches, "techs", "Connected Units", &unit_names);
+    TechTrees_Researches_Units.CreateControls(
+        this, &popUp, TechTrees_ScrollerResearches, "techs", "Connected Units", &unit_names);
     UnitComboBoxList.push_back(TechTrees_Researches_Units.ItemCombo);
-    TechTrees_Researches_Researches.CreateControls(this, &popUp, TechTrees_ScrollerResearches, "techs", "Connected Techs", &research_names);
+    TechTrees_Researches_Researches.CreateControls(
+        this, &popUp, TechTrees_ScrollerResearches, "techs", "Connected Techs", &research_names);
     ResearchComboBoxList.push_back(TechTrees_Researches_Researches.ItemCombo);
 
     TechTrees_Researches_ID_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Researches_ID_Text = new SolidText(TechTrees_ScrollerResearches, " Tech Number");
     TechTrees_Researches_ID = new NumberControl(CLong, TechTrees_ScrollerResearches, this, &uiGroupTTResearch, false);
-    TechTrees_Researches_ID_ComboBox = new LinkedComboBox(TechTrees_ScrollerResearches, TechTrees_Researches_ID, &research_names, false);
+    TechTrees_Researches_ID_ComboBox =
+        new LinkedComboBox(TechTrees_ScrollerResearches, TechTrees_Researches_ID, &research_names, false);
     ResearchComboBoxList.push_back(TechTrees_Researches_ID_ComboBox);
     TechTrees_Researches_Status_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Researches_Status_Text = new SolidText(TechTrees_ScrollerResearches, " Status *");
@@ -2788,15 +3233,19 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Researches_Status->SetToolTip(StatusHelp);
     TechTrees_Researches_UpperBuilding_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Researches_UpperBuilding_Text = new SolidText(TechTrees_ScrollerResearches, " Upper Building");
-    TechTrees_Researches_UpperBuilding = new NumberControl(CLong, TechTrees_ScrollerResearches, this, &uiGroupTTResearch);
-    TechTrees_Researches_UpperBuilding_ComboBox = new LinkedComboBox(TechTrees_ScrollerResearches, TechTrees_Researches_UpperBuilding, &unit_names);
+    TechTrees_Researches_UpperBuilding =
+        new NumberControl(CLong, TechTrees_ScrollerResearches, this, &uiGroupTTResearch);
+    TechTrees_Researches_UpperBuilding_ComboBox =
+        new LinkedComboBox(TechTrees_ScrollerResearches, TechTrees_Researches_UpperBuilding, &unit_names);
     UnitComboBoxList.push_back(TechTrees_Researches_UpperBuilding_ComboBox);
     TechTrees_Researches_VerticalLine_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Researches_VerticalLine_Text = new SolidText(TechTrees_ScrollerResearches, " Vertical Line #");
-    TechTrees_Researches_VerticalLine = new NumberControl(CLong, TechTrees_ScrollerResearches, this, &uiGroupTTResearch);
+    TechTrees_Researches_VerticalLine =
+        new NumberControl(CLong, TechTrees_ScrollerResearches, this, &uiGroupTTResearch);
     TechTrees_Researches_LocationInAge_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Researches_LocationInAge_Text = new SolidText(TechTrees_ScrollerResearches, " Location in Age *");
-    TechTrees_Researches_LocationInAge = new NumberControl(CLong, TechTrees_ScrollerResearches, this, &uiGroupTTResearch);
+    TechTrees_Researches_LocationInAge =
+        new NumberControl(CLong, TechTrees_ScrollerResearches, this, &uiGroupTTResearch);
     TechTrees_Researches_LocationInAge->SetToolTip(LocationInAgeHelp);
     TechTrees_Researches_LineMode_Holder = new wxBoxSizer(wxVERTICAL);
     TechTrees_Researches_LineMode_Text = new SolidText(TechTrees_ScrollerResearches, " Line Mode *");
@@ -2844,7 +3293,7 @@ void AGE_Frame::CreateTechTreeControls()
     tt_research_filters.Add("Location in Age");
     tt_research_filters.Add("Line Mode");
     tt_research_filters.Sort();
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         TechTrees_MainList_Units_SearchFilters[loop]->Flash();
         TechTrees_MainList_Buildings_SearchFilters[loop]->Flash();
@@ -2852,7 +3301,7 @@ void AGE_Frame::CreateTechTreeControls()
     }
 
     wxBoxSizer *TTSizer = new wxBoxSizer(wxHORIZONTAL);
-    for(size_t loop = 0; loop < 7; ++loop)
+    for (size_t loop = 0; loop < 7; ++loop)
     {
         General_TTKnown_Holder[loop]->Add(General_TTKnown_Text[loop]);
         General_TTKnown_Holder[loop]->Add(General_TTKnown[loop]);
@@ -2901,13 +3350,13 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_MainList_Researches_Searches[0]->Add(TechTrees_MainList_Researches_UseAnd[0], 0, wxLEFT, 2);
     TechTrees_MainList_Researches_Searches[1]->Add(TechTrees_MainList_Researches_Search_R, 1, wxEXPAND);
     TechTrees_MainList_Researches_Searches[1]->Add(TechTrees_MainList_Researches_UseAnd[1], 0, wxLEFT, 2);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         TechTrees_MainList_Buildings->Add(TechTrees_MainList_Buildings_Searches[loop], 0, wxEXPAND);
         TechTrees_MainList_Units->Add(TechTrees_MainList_Units_Searches[loop], 0, wxEXPAND);
         TechTrees_MainList_Researches->Add(TechTrees_MainList_Researches_Searches[loop], 0, wxEXPAND);
     }
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         TechTrees_MainList_Buildings->Add(TechTrees_MainList_Buildings_SearchFilters[loop], 0, wxEXPAND);
         TechTrees_MainList_Units->Add(TechTrees_MainList_Units_SearchFilters[loop], 0, wxEXPAND);
@@ -2968,10 +3417,14 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Data_Buildings1->Add(TechTrees_Buildings_LineMode_Holder, 0, wxLEFT, 5);
     TechTrees_Data_Buildings1->Add(TechTrees_Buildings_EnablingResearch_Holder, 0, wxLEFT, 5);
 
-    for(size_t loop = 0; loop < 5; ++loop)
-    TechTrees_Buildings_TotalUnitsTechs_Holder[0]->Add(TechTrees_Buildings_TotalUnitsTechs[loop], 0, wxRIGHT, 5);
-    for(size_t loop = 5; loop < 10; ++loop)
-    TechTrees_Buildings_TotalUnitsTechs_Holder[1]->Add(TechTrees_Buildings_TotalUnitsTechs[loop], 0, wxRIGHT, 5);
+    for (size_t loop = 0; loop < 5; ++loop)
+    {
+        TechTrees_Buildings_TotalUnitsTechs_Holder[0]->Add(TechTrees_Buildings_TotalUnitsTechs[loop], 0, wxRIGHT, 5);
+    }
+    for (size_t loop = 5; loop < 10; ++loop)
+    {
+        TechTrees_Buildings_TotalUnitsTechs_Holder[1]->Add(TechTrees_Buildings_TotalUnitsTechs[loop], 0, wxRIGHT, 5);
+    }
     TechTrees_Data_Buildings3->Add(TechTrees_Buildings_TotalUnitsTechs_Holder[0]);
     TechTrees_Data_Buildings3->Add(TechTrees_Buildings_TotalUnitsTechs_Holder[1], 0, wxTOP, 5);
     TechTrees_Data_Buildings2->Add(TechTrees_Buildings_Items.Area, 1, wxEXPAND);
@@ -3099,14 +3552,16 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_MainList_Buildings_PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTBuildingPasteInsert, this);
     TechTrees_MainList_Units_Search->Bind(wxEVT_TEXT, &AGE_Frame::OnTTUnitSearch, this);
     TechTrees_MainList_Units_Search_R->Bind(wxEVT_TEXT, &AGE_Frame::OnTTUnitSearch, this);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         TechTrees_MainList_Buildings_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnTTBuildingSearch, this);
         TechTrees_MainList_Units_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnTTUnitSearch, this);
         TechTrees_MainList_Researches_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnTTResearchSearch, this);
-        TechTrees_MainList_Buildings_SearchFilters[loop]->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnSelection_SearchFilters, this);
+        TechTrees_MainList_Buildings_SearchFilters[loop]->Bind(
+            wxEVT_COMBOBOX, &AGE_Frame::OnSelection_SearchFilters, this);
         TechTrees_MainList_Units_SearchFilters[loop]->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnSelection_SearchFilters, this);
-        TechTrees_MainList_Researches_SearchFilters[loop]->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnSelection_SearchFilters, this);
+        TechTrees_MainList_Researches_SearchFilters[loop]->Bind(
+            wxEVT_COMBOBOX, &AGE_Frame::OnSelection_SearchFilters, this);
     }
     TechTrees_MainList_Units_ListV->Bind(wxEVT_LISTBOX, &AGE_Frame::OnTTUnitSelect, this);
     TechTrees_MainList_Units_Add->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTUnitAdd, this);
@@ -3199,9 +3654,11 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Buildings_Buildings.PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTBuildingBuildingPasteInsert, this);
     TechTrees_Buildings_Units.PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTBuildingUnitPasteInsert, this);
     TechTrees_Buildings_Researches.PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTBuildingResearchPasteInsert, this);
-    TechTrees_Buildings_Buildings.CopyAllToSelected->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTBuildingBuildingCopyToBuildings, this);
+    TechTrees_Buildings_Buildings.CopyAllToSelected->Bind(
+        wxEVT_BUTTON, &AGE_Frame::OnTTBuildingBuildingCopyToBuildings, this);
     TechTrees_Buildings_Units.CopyAllToSelected->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTBuildingUnitCopyToBuildings, this);
-    TechTrees_Buildings_Researches.CopyAllToSelected->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTBuildingResearchCopyToBuildings, this);
+    TechTrees_Buildings_Researches.CopyAllToSelected->Bind(
+        wxEVT_BUTTON, &AGE_Frame::OnTTBuildingResearchCopyToBuildings, this);
     TechTrees_Buildings_Items.CopyAllToSelected->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTBuildingItemCopyToBuildings, this);
     TechTrees_Units_Units.Search->Bind(wxEVT_TEXT, &AGE_Frame::OnTTUnitUnitSearch, this);
     TechTrees_Units_Items.Search->Bind(wxEVT_TEXT, &AGE_Frame::OnTTUnitItemSearch, this);
@@ -3251,384 +3708,390 @@ void AGE_Frame::CreateTechTreeControls()
     TechTrees_Researches_Buildings.PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTResearchBuildingPasteInsert, this);
     TechTrees_Researches_Units.PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTResearchUnitPasteInsert, this);
     TechTrees_Researches_Researches.PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTResearchResearchPasteInsert, this);
-    TechTrees_Researches_Buildings.CopyAllToSelected->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTResearchBuildingCopyToResearches, this);
-    TechTrees_Researches_Units.CopyAllToSelected->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTResearchUnitCopyToResearches, this);
-    TechTrees_Researches_Researches.CopyAllToSelected->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTResearchResearchCopyToResearches, this);
-    TechTrees_Researches_Items.CopyAllToSelected->Bind(wxEVT_BUTTON, &AGE_Frame::OnTTResearchItemCopyToResearches, this);
+    TechTrees_Researches_Buildings.CopyAllToSelected->Bind(
+        wxEVT_BUTTON, &AGE_Frame::OnTTResearchBuildingCopyToResearches, this);
+    TechTrees_Researches_Units.CopyAllToSelected->Bind(
+        wxEVT_BUTTON, &AGE_Frame::OnTTResearchUnitCopyToResearches, this);
+    TechTrees_Researches_Researches.CopyAllToSelected->Bind(
+        wxEVT_BUTTON, &AGE_Frame::OnTTResearchResearchCopyToResearches, this);
+    TechTrees_Researches_Items.CopyAllToSelected->Bind(
+        wxEVT_BUTTON, &AGE_Frame::OnTTResearchItemCopyToResearches, this);
 
-    TechTrees_Ages_ID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Ages_ID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTAges();
         }
     });
-    TechTrees_Ages_Buildings.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Ages_Buildings.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTAgeBuildings();
         }
     });
-    TechTrees_Ages_Units.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Ages_Units.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTAgeUnits();
         }
     });
-    TechTrees_Ages_Researches.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Ages_Researches.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTAgeResearches();
         }
     });
-    auto TrySaveThenListTTAgeItems = [this](wxFocusEvent& event)
+    auto TrySaveThenListTTAgeItems = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTAgeItems();
         }
     };
-    auto SaveThenListTTAgeItems = [this](wxCommandEvent& event)
+    auto SaveThenListTTAgeItems = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTAgeItems();
     };
     TechTrees_Ages_Items.Item->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTAgeItems);
     TechTrees_Ages_Items.Mode->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTAgeItems);
-    auto TrySaveThenListTTAgeUnknownItems = [this](wxFocusEvent& event)
+    auto TrySaveThenListTTAgeUnknownItems = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTAgeUnknownItems();
         }
     };
-    auto SaveThenListTTAgeUnknownItems = [this](wxCommandEvent& event)
+    auto SaveThenListTTAgeUnknownItems = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTAgeUnknownItems();
     };
     TechTrees_Ages_ZoneData.Unknown1->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTAgeUnknownItems);
     TechTrees_Ages_ZoneData.Unknown2->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTAgeUnknownItems);
-    TechTrees_Ages_ID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Ages_ID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTAges();
     });
-    TechTrees_Ages_Buildings.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Ages_Buildings.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTAgeBuildings();
     });
-    TechTrees_Ages_Units.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Ages_Units.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTAgeUnits();
     });
-    TechTrees_Ages_Researches.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Ages_Researches.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTAgeResearches();
     });
     TechTrees_Ages_Items.Item->Bind(wxEVT_TEXT_ENTER, SaveThenListTTAgeItems);
     TechTrees_Ages_Items.Mode->Bind(wxEVT_TEXT_ENTER, SaveThenListTTAgeItems);
     TechTrees_Ages_ZoneData.Unknown1->Bind(wxEVT_TEXT_ENTER, SaveThenListTTAgeUnknownItems);
     TechTrees_Ages_ZoneData.Unknown2->Bind(wxEVT_TEXT_ENTER, SaveThenListTTAgeUnknownItems);
-    TechTrees_Ages_Buildings.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Ages_Buildings.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTAgeBuildings();
     });
-    TechTrees_Ages_Units.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Ages_Units.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTAgeUnits();
     });
-    TechTrees_Ages_Researches.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Ages_Researches.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTAgeResearches();
     });
-    TechTrees_Ages_Items.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Ages_Items.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTAgeItems();
     });
-    TechTrees_Ages_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Ages_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
         TechTrees_Ages_Items.Mode->ChangeValue(std::to_string(TechTrees_Ages_Items.ModeCombo->GetSelection()));
         TechTrees_Ages_Items.Mode->SaveEdits(true);
         ListTTAgeItems();
     });
-    TechTrees_Buildings_ID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Buildings_ID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTBuildings();
         }
     });
-    TechTrees_Buildings_Buildings.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Buildings_Buildings.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTBuildingBuildings();
         }
     });
-    TechTrees_Buildings_Units.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Buildings_Units.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTBuildingUnits();
         }
     });
-    TechTrees_Buildings_Researches.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Buildings_Researches.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTBuildingResearches();
         }
     });
-    auto TrySaveThenListTTBuildingItems = [this](wxFocusEvent& event)
+    auto TrySaveThenListTTBuildingItems = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTBuildingItems();
         }
     };
-    auto SaveThenListTTBuildingItems = [this](wxCommandEvent& event)
+    auto SaveThenListTTBuildingItems = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTBuildingItems();
     };
     TechTrees_Buildings_Items.Item->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTBuildingItems);
     TechTrees_Buildings_Items.Mode->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTBuildingItems);
-    TechTrees_Units_ID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Units_ID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTUnits();
         }
     });
-    TechTrees_Units_Units.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Units_Units.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTUnitUnits();
         }
     });
-    auto TrySaveThenListTTUnitItems = [this](wxFocusEvent& event)
+    auto TrySaveThenListTTUnitItems = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTUnitItems();
         }
     };
-    auto SaveThenListTTUnitItems = [this](wxCommandEvent& event)
+    auto SaveThenListTTUnitItems = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTUnitItems();
     };
     TechTrees_Units_Items.Item->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTUnitItems);
     TechTrees_Units_Items.Mode->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTUnitItems);
-    TechTrees_Researches_ID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Researches_ID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTResearches();
         }
     });
-    TechTrees_Researches_Buildings.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Researches_Buildings.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTResearchBuildings();
         }
     });
-    TechTrees_Researches_Units.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Researches_Units.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTResearchUnits();
         }
     });
-    TechTrees_Researches_Researches.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    TechTrees_Researches_Researches.Item->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTResearchResearches();
         }
     });
-    auto TrySaveThenListTTResearchItems = [this](wxFocusEvent& event)
+    auto TrySaveThenListTTResearchItems = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTTResearchItems();
         }
     };
-    auto SaveThenListTTResearchItems = [this](wxCommandEvent& event)
+    auto SaveThenListTTResearchItems = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTResearchItems();
     };
     TechTrees_Researches_Items.Item->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTResearchItems);
     TechTrees_Researches_Items.Mode->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTTResearchItems);
-    TechTrees_Buildings_ID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Buildings_ID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTBuildings();
     });
-    TechTrees_Buildings_Buildings.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Buildings_Buildings.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTBuildingBuildings();
     });
-    TechTrees_Buildings_Units.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Buildings_Units.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTBuildingUnits();
     });
-    TechTrees_Buildings_Researches.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Buildings_Researches.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTBuildingResearches();
     });
     TechTrees_Buildings_Items.Item->Bind(wxEVT_TEXT_ENTER, SaveThenListTTBuildingItems);
     TechTrees_Buildings_Items.Mode->Bind(wxEVT_TEXT_ENTER, SaveThenListTTBuildingItems);
-    TechTrees_Units_ID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Units_ID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTUnits();
     });
-    TechTrees_Units_Units.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Units_Units.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTUnitUnits();
     });
     TechTrees_Units_Items.Item->Bind(wxEVT_TEXT_ENTER, SaveThenListTTUnitItems);
     TechTrees_Units_Items.Mode->Bind(wxEVT_TEXT_ENTER, SaveThenListTTUnitItems);
-    TechTrees_Researches_ID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Researches_ID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTResearches();
     });
-    TechTrees_Researches_Buildings.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Researches_Buildings.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTResearchBuildings();
     });
-    TechTrees_Researches_Units.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Researches_Units.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTResearchUnits();
     });
-    TechTrees_Researches_Researches.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    TechTrees_Researches_Researches.Item->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTTResearchResearches();
     });
     TechTrees_Researches_Items.Item->Bind(wxEVT_TEXT_ENTER, SaveThenListTTResearchItems);
     TechTrees_Researches_Items.Mode->Bind(wxEVT_TEXT_ENTER, SaveThenListTTResearchItems);
-    TechTrees_Buildings_ID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Buildings_ID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTBuildings();
     });
-    TechTrees_Buildings_Buildings.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Buildings_Buildings.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTBuildingBuildings();
     });
-    TechTrees_Buildings_Units.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Buildings_Units.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTBuildingUnits();
     });
-    TechTrees_Buildings_Researches.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Buildings_Researches.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTBuildingResearches();
     });
-    TechTrees_Buildings_Items.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Buildings_Items.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTBuildingItems();
     });
-    TechTrees_Buildings_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Buildings_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        TechTrees_Buildings_Items.Mode->ChangeValue(std::to_string(TechTrees_Buildings_Items.ModeCombo->GetSelection()));
+        TechTrees_Buildings_Items.Mode->ChangeValue(
+            std::to_string(TechTrees_Buildings_Items.ModeCombo->GetSelection()));
         TechTrees_Buildings_Items.Mode->SaveEdits(true);
         ListTTBuildingItems();
     });
-    TechTrees_Units_ID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Units_ID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTUnits();
     });
-    TechTrees_Units_Units.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Units_Units.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTUnitUnits();
     });
-    TechTrees_Units_Items.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Units_Items.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTUnitItems();
     });
-    TechTrees_Units_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Units_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
         TechTrees_Units_Items.Mode->ChangeValue(std::to_string(TechTrees_Units_Items.ModeCombo->GetSelection()));
         TechTrees_Units_Items.Mode->SaveEdits(true);
         ListTTUnitItems();
     });
-    TechTrees_Researches_ID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Researches_ID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTResearches();
     });
-    TechTrees_Researches_Buildings.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Researches_Buildings.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTResearchBuildings();
     });
-    TechTrees_Researches_Units.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Researches_Units.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTResearchUnits();
     });
-    TechTrees_Researches_Researches.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Researches_Researches.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTResearchResearches();
     });
-    TechTrees_Researches_Items.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Researches_Items.ItemCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListTTResearchItems();
     });
-    TechTrees_Researches_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    TechTrees_Researches_Items.ModeCombo->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        TechTrees_Researches_Items.Mode->ChangeValue(std::to_string(TechTrees_Researches_Items.ModeCombo->GetSelection()));
+        TechTrees_Researches_Items.Mode->ChangeValue(
+            std::to_string(TechTrees_Researches_Items.ModeCombo->GetSelection()));
         TechTrees_Researches_Items.Mode->SaveEdits(true);
         ListTTResearchItems();
     });

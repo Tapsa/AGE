@@ -9,10 +9,7 @@ public:
     OwnedSound();
     OwnedSound(const OwnedSound &) = delete;
     OwnedSound(OwnedSound &&) noexcept;
-    ~OwnedSound()
-    {
-        reset();
-    }
+    ~OwnedSound() { reset(); }
 
     OwnedSound &operator=(const OwnedSound &) = delete;
     OwnedSound &operator=(OwnedSound &&) noexcept;

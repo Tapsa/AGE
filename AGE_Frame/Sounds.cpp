@@ -75,37 +75,46 @@ void AGE_Frame::OnSoundSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, Sounds_Sounds_ListV, SoundIDs);
 
-    for (AGETextCtrl *box : uiGroupSound) box->clear();
+    for (AGETextCtrl *box : uiGroupSound)
+    {
+        box->clear();
+    }
     Sounds_ID->clear();
 
-    genie::Sound * SoundPointer = 0;
-    for(size_t loop = selections; loop--> 0;)
+    genie::Sound *SoundPointer = 0;
+    for (size_t loop = selections; loop-- > 0;)
     {
         SoundPointer = &dataset->Sounds[SoundIDs[loop]];
 
         Sounds_ID->prepend(&SoundPointer->ID);
         Sounds_PlayDelay->prepend(&SoundPointer->PlayDelay);
-        if(GenieVersion >= genie::GV_TEST)
+        if (GenieVersion >= genie::GV_TEST)
         {
             Sounds_CacheTime->prepend(&SoundPointer->CacheTime);
-            if(GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap ||
+            if (GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap ||
                 GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
             {
                 Sounds_TotalProbability->prepend(&SoundPointer->TotalProbability);
             }
         }
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected sound: &d",
-        selections, selections > 0 ? SoundIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected sound: &d", selections, selections > 0 ? SoundIDs.front() : -1), 0);
 
-    for (AGETextCtrl *box : uiGroupSound) box->update();
+    for (AGETextCtrl *box : uiGroupSound)
+    {
+        box->update();
+    }
     Sounds_ID->refill();
     ListSoundItems();
 }
 
 void AGE_Frame::OnSoundsAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->Sounds);
@@ -115,7 +124,10 @@ void AGE_Frame::OnSoundsAdd(wxCommandEvent &event)
 void AGE_Frame::OnSoundsInsert(wxCommandEvent &event)
 {
     size_t selections = Sounds_Sounds_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->Sounds, SoundIDs.front());
@@ -125,7 +137,10 @@ void AGE_Frame::OnSoundsInsert(wxCommandEvent &event)
 void AGE_Frame::OnSoundsDelete(wxCommandEvent &event)
 {
     size_t selections = Sounds_Sounds_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->Sounds, SoundIDs);
@@ -135,7 +150,10 @@ void AGE_Frame::OnSoundsDelete(wxCommandEvent &event)
 void AGE_Frame::OnSoundsCopy(wxCommandEvent &event)
 {
     size_t selections = Sounds_Sounds_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->Sounds, SoundIDs, copies.Sound);
@@ -145,7 +163,10 @@ void AGE_Frame::OnSoundsCopy(wxCommandEvent &event)
 void AGE_Frame::OnSoundsPaste(wxCommandEvent &event)
 {
     size_t selections = Sounds_Sounds_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->Sounds, SoundIDs, copies.Sound);
@@ -155,7 +176,10 @@ void AGE_Frame::OnSoundsPaste(wxCommandEvent &event)
 void AGE_Frame::OnSoundsPasteInsert(wxCommandEvent &event)
 {
     size_t selections = Sounds_Sounds_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->Sounds, SoundIDs.front(), copies.Sound);
@@ -186,29 +210,40 @@ void AGE_Frame::PrepSoundItemSearch()
     for (size_t loop = 0; loop < 2; ++loop)
     {
         int selection = Sounds_Items_SearchFilters[loop]->GetSelection();
-        if (selection < 1) continue;
+        if (selection < 1)
+        {
+            continue;
+        }
         wxString label = soundfile_filters[selection];
 
         if (label.compare("DRS") == 0)
-            SoundItemFilterFunctions.push_back([this](genie::SoundItem *item_ptr)
         {
-            return "DRS " + FormatInt(item_ptr->ResourceID);
-        });
+            SoundItemFilterFunctions.push_back([this](genie::SoundItem *item_ptr)
+            {
+                return "DRS " + FormatInt(item_ptr->ResourceID);
+            });
+        }
         else if (label.compare("Probability") == 0)
-            SoundItemFilterFunctions.push_back([this](genie::SoundItem *item_ptr)
         {
-            return "P " + FormatInt(item_ptr->Probability);
-        });
+            SoundItemFilterFunctions.push_back([this](genie::SoundItem *item_ptr)
+            {
+                return "P " + FormatInt(item_ptr->Probability);
+            });
+        }
         else if (label.compare("Civilization") == 0)
-            SoundItemFilterFunctions.push_back([this](genie::SoundItem *item_ptr)
         {
-            return "C " + FormatInt(item_ptr->Civilization);
-        });
+            SoundItemFilterFunctions.push_back([this](genie::SoundItem *item_ptr)
+            {
+                return "C " + FormatInt(item_ptr->Civilization);
+            });
+        }
         else if (label.compare("Icon Set") == 0)
-            SoundItemFilterFunctions.push_back([this](genie::SoundItem *item_ptr)
         {
-            return "IS " + FormatInt(item_ptr->IconSet);
-        });
+            SoundItemFilterFunctions.push_back([this](genie::SoundItem *item_ptr)
+            {
+                return "IS " + FormatInt(item_ptr->IconSet);
+            });
+        }
     }
 }
 
@@ -249,44 +284,54 @@ void AGE_Frame::ListSoundItems()
 
 void AGE_Frame::OnSoundItemSelect(wxCommandEvent &event)
 {
-    if(!SoundIDs.empty())
+    if (!SoundIDs.empty())
     {
         size_t sum = 0;
         for (genie::SoundItem &file : dataset->Sounds[SoundIDs.front()].Items)
         {
             sum += file.Probability;
         }
-        Sounds_TotalProbability_Info->SetLabel(std::format("Used {}/{}", sum, dataset->Sounds[SoundIDs.front()].TotalProbability));
+        Sounds_TotalProbability_Info->SetLabel(
+            std::format("Used {}/{}", sum, dataset->Sounds[SoundIDs.front()].TotalProbability));
     }
     size_t selections = Sounds_Items_ListV->GetSelectedCount();
     wxBusyCursor WaitCursor;
-    for (AGETextCtrl *box : uiGroupSoundFile) box->clear();
-    if(selections > 0)
+    for (AGETextCtrl *box : uiGroupSoundFile)
+    {
+        box->clear();
+    }
+    if (selections > 0)
     {
         getSelectedItems(selections, Sounds_Items_ListV, SoundItemIDs);
 
-        genie::SoundItem * SoundItemPointer;
-        for(size_t loop = selections; loop--> 0;)
+        genie::SoundItem *SoundItemPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             SoundItemPointer = &dataset->Sounds[SoundIDs.front()].Items[SoundItemIDs[loop]];
 
             SoundItems_Name->prepend(&SoundItemPointer->FileName);
             SoundItems_Resource->prepend(&SoundItemPointer->ResourceID);
             SoundItems_Probability->prepend(&SoundItemPointer->Probability);
-            if(GenieVersion >= genie::GV_AoKE3)
+            if (GenieVersion >= genie::GV_AoKE3)
             {
                 SoundItems_Civ->prepend(&SoundItemPointer->Civilization);
                 SoundItems_IconSet->prepend(&SoundItemPointer->IconSet);
             }
         }
     }
-    for (AGETextCtrl *box : uiGroupSoundFile) box->update();
+    for (AGETextCtrl *box : uiGroupSoundFile)
+    {
+        box->update();
+    }
 }
 
 void AGE_Frame::OnSoundItemsAdd(wxCommandEvent &event)
 {
     size_t selections = Sounds_Sounds_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->Sounds[SoundIDs.front()].Items);
@@ -296,7 +341,10 @@ void AGE_Frame::OnSoundItemsAdd(wxCommandEvent &event)
 void AGE_Frame::OnSoundItemsInsert(wxCommandEvent &event)
 {
     size_t selections = Sounds_Items_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->Sounds[SoundIDs.front()].Items, SoundItemIDs.front());
@@ -306,7 +354,10 @@ void AGE_Frame::OnSoundItemsInsert(wxCommandEvent &event)
 void AGE_Frame::OnSoundItemsDelete(wxCommandEvent &event)
 {
     size_t selections = Sounds_Items_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->Sounds[SoundIDs.front()].Items, SoundItemIDs);
@@ -316,7 +367,10 @@ void AGE_Frame::OnSoundItemsDelete(wxCommandEvent &event)
 void AGE_Frame::OnSoundItemsCopy(wxCommandEvent &event)
 {
     size_t selections = Sounds_Items_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->Sounds[SoundIDs.front()].Items, SoundItemIDs, copies.SoundItem);
@@ -326,7 +380,10 @@ void AGE_Frame::OnSoundItemsCopy(wxCommandEvent &event)
 void AGE_Frame::OnSoundItemsPaste(wxCommandEvent &event)
 {
     size_t selections = Sounds_Items_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->Sounds[SoundIDs.front()].Items, SoundItemIDs, copies.SoundItem);
@@ -336,7 +393,10 @@ void AGE_Frame::OnSoundItemsPaste(wxCommandEvent &event)
 void AGE_Frame::OnSoundItemsPasteInsert(wxCommandEvent &event)
 {
     size_t selections = Sounds_Items_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->Sounds[SoundIDs.front()].Items, SoundItemIDs.front(), copies.SoundItem);
@@ -345,7 +405,7 @@ void AGE_Frame::OnSoundItemsPasteInsert(wxCommandEvent &event)
 
 void AGE_Frame::OnSoundItemsCopyToSounds(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < SoundIDs.size(); ++loop)
+    for (size_t loop = 1; loop < SoundIDs.size(); ++loop)
     {
         dataset->Sounds[SoundIDs[loop]].Items = dataset->Sounds[SoundIDs.front()].Items;
     }
@@ -363,7 +423,8 @@ void AGE_Frame::LoadAllSoundFiles(wxCommandEvent &event)
     {
         for (short file = 0; file < dataset->Sounds[sound].Items.size(); ++file)
         {
-            std::string Name = std::format(" S{} F{} - {}", FormatInt(sound), FormatInt(file), GetSoundItemName(file, sound));
+            std::string Name =
+                std::format(" S{} F{} - {}", FormatInt(sound), FormatInt(file), GetSoundItemName(file, sound));
             if (SearchMatches(Name))
             {
                 Sounds_AllItems_ListV->names.Add(Name);
@@ -411,7 +472,7 @@ void AGE_Frame::CreateSoundControls()
     Sounds_PasteInsert = new wxButton(Tab_Sounds, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
 
     Sounds_Items = new wxStaticBoxSizer(wxVERTICAL, Tab_Sounds, "Sound Files");
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Sounds_Items_Searches[loop] = new wxBoxSizer(wxHORIZONTAL);
         Sounds_Items_SearchFilters[loop] = new AGEComboBox(Tab_Sounds, &soundfile_filters);
@@ -427,7 +488,8 @@ void AGE_Frame::CreateSoundControls()
     SoundItems_Copy = new wxButton(Tab_Sounds, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     SoundItems_Paste = new wxButton(Tab_Sounds, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     SoundItems_PasteInsert = new wxButton(Tab_Sounds, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    SoundItems_CopyToSounds = new wxButton(Tab_Sounds, wxID_ANY, "Copy all to selected sounds", wxDefaultPosition, wxSize(10, -1));
+    SoundItems_CopyToSounds =
+        new wxButton(Tab_Sounds, wxID_ANY, "Copy all to selected sounds", wxDefaultPosition, wxSize(10, -1));
 
     Sounds_ID_Holder = new wxBoxSizer(wxVERTICAL);
     Sounds_ID_Text = new SolidText(Tab_Sounds, " Sound ID");
@@ -467,7 +529,8 @@ void AGE_Frame::CreateSoundControls()
     SoundFile_Play = new wxButton(Tab_Sounds, wxID_ANY, "Play WAV", wxDefaultPosition, wxSize(10, -1));
     SoundFile_Stop = new wxButton(Tab_Sounds, wxID_ANY, "Stop WAV", wxDefaultPosition, wxSize(10, -1));
     SoundFile_Loop->SetValue(true);
-    SoundFile_CopyCivToCiv = new wxButton(Tab_Sounds, wxID_ANY, "Copy sounds from civ to civ *", wxDefaultPosition, wxSize(10, -1));
+    SoundFile_CopyCivToCiv =
+        new wxButton(Tab_Sounds, wxID_ANY, "Copy sounds from civ to civ *", wxDefaultPosition, wxSize(10, -1));
     SoundFile_CopyCivToCiv->SetToolTip("Applies to all sounds");
     SourceCiv_Holder = new wxBoxSizer(wxHORIZONTAL);
     TargetCiv_Holder = new wxBoxSizer(wxHORIZONTAL);
@@ -587,7 +650,7 @@ void AGE_Frame::CreateSoundControls()
 
     Tab_Sounds->SetSizer(Sounds_Main);
 
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Sounds_Items_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnSoundItemsSearch, this);
         Sounds_Items_SearchFilters[loop]->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnSelection_SearchFilters, this);
@@ -632,33 +695,41 @@ void AGE_Frame::CreateSoundControls()
 
 void AGE_Frame::OnEnter_Sounds(wxCommandEvent &event)
 {
-    static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+    static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
     ListSoundItems();
 }
 
 void AGE_Frame::OnKillFocus_Sounds(wxFocusEvent &event)
 {
     event.Skip();
-    if(static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() != 0) return;
+    if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() != 0)
+    {
+        return;
+    }
     ListSoundItems();
 }
 
 void AGE_Frame::playWAV(wxCommandEvent &event)
 {
-    if(Sounds_Items_ListV->GetItemCount() > 1)
-    Sounds_Items_ListV->SetFocus();
-    else Sounds_Sounds_ListV->SetFocus();
+    if (Sounds_Items_ListV->GetItemCount() > 1)
+    {
+        Sounds_Items_ListV->SetFocus();
+    }
+    else
+    {
+        Sounds_Sounds_ListV->SetFocus();
+    }
 
-    if(event.GetId() == SoundFile_Stop->GetId())
+    if (event.GetId() == SoundFile_Stop->GetId())
     {
         speaker.reset();
         return;
     }
-    if(SoundItemIDs.size() && dataset && SoundItemIDs.front() < dataset->Sounds[SoundIDs.front()].Items.size())
+    if (SoundItemIDs.size() && dataset && SoundItemIDs.front() < dataset->Sounds[SoundIDs.front()].Items.size())
     {
         bool loop = SoundFile_Loop->GetValue();
         genie::SoundItem &sound_item = dataset->Sounds[SoundIDs.front()].Items[SoundItemIDs.front()];
-        if(LooseHD)
+        if (LooseHD)
         {
             std::string soundname = GG::LoadSound(soundfolders, sound_item.FileName, sound_item.ResourceID);
             if (!soundname.empty() && speaker.loadFromFile(&AGE::SoundEngine, soundname.c_str()))
@@ -694,52 +765,66 @@ void AGE_Frame::playWAV(wxCommandEvent &event)
 
 void AGE_Frame::autoOdds(wxCommandEvent &event)
 {
-    if(SoundIDs.empty() || dataset->Sounds[SoundIDs.front()].Items.empty()) return;
+    if (SoundIDs.empty() || dataset->Sounds[SoundIDs.front()].Items.empty())
+    {
+        return;
+    }
     wxBusyCursor WaitCursor;
     size_t fileCount = dataset->Sounds[SoundIDs.front()].Items.size();
     short odds = 100 / fileCount, extra = 100 - fileCount * odds;
-    for(size_t file = 0; file < fileCount; ++file)
-    dataset->Sounds[SoundIDs.front()].Items[file].Probability = odds;
-    for(size_t file = 0; file < extra; ++file)
-    ++dataset->Sounds[SoundIDs.front()].Items[file].Probability;
+    for (size_t file = 0; file < fileCount; ++file)
+    {
+        dataset->Sounds[SoundIDs.front()].Items[file].Probability = odds;
+    }
+    for (size_t file = 0; file < extra; ++file)
+    {
+        ++dataset->Sounds[SoundIDs.front()].Items[file].Probability;
+    }
     ListSoundItems();
 }
 
 void AGE_Frame::autoDrsIncrement(wxCommandEvent &event)
 {
-    if(SoundIDs.empty() || dataset->Sounds[SoundIDs.front()].Items.empty()) return;
+    if (SoundIDs.empty() || dataset->Sounds[SoundIDs.front()].Items.empty())
+    {
+        return;
+    }
     wxBusyCursor WaitCursor;
     int32_t resourceID = dataset->Sounds[SoundIDs.front()].Items.front().ResourceID;
-    for(size_t file = 1; file < dataset->Sounds[SoundIDs.front()].Items.size(); ++file)
-    dataset->Sounds[SoundIDs.front()].Items[file].ResourceID = ++resourceID;
+    for (size_t file = 1; file < dataset->Sounds[SoundIDs.front()].Items.size(); ++file)
+    {
+        dataset->Sounds[SoundIDs.front()].Items[file].ResourceID = ++resourceID;
+    }
     ListSoundItems();
 }
 
 void AGE_Frame::copySoundsFromCivToCiv(wxCommandEvent &event)
 {
-    int16_t sourceCiv = SoundFile_Source_Civ->GetSelection(),
-        targetCiv = SoundFile_Target_Civ->GetSelection();
-    if(sourceCiv == targetCiv) return;
+    int16_t sourceCiv = SoundFile_Source_Civ->GetSelection(), targetCiv = SoundFile_Target_Civ->GetSelection();
+    if (sourceCiv == targetCiv)
+    {
+        return;
+    }
     wxBusyCursor WaitCursor;
     for (genie::Sound &sound : dataset->Sounds)
     {
         std::vector<size_t> targets;
         std::vector<genie::SoundItem> soundCopies;
-        for(size_t file = 0; file < sound.Items.size(); ++file)
+        for (size_t file = 0; file < sound.Items.size(); ++file)
         {
-            if(sound.Items[file].Civilization == sourceCiv)
+            if (sound.Items[file].Civilization == sourceCiv)
             {
                 soundCopies.emplace_back(sound.Items[file]);
                 soundCopies.back().Civilization = targetCiv;
             }
-            else if(sound.Items[file].Civilization == targetCiv)
+            else if (sound.Items[file].Civilization == targetCiv)
             {
                 targets.emplace_back(file);
             }
         }
-        if(soundCopies.size() == targets.size())
+        if (soundCopies.size() == targets.size())
         {
-            for(size_t file = 0; file < targets.size(); ++file)
+            for (size_t file = 0; file < targets.size(); ++file)
             {
                 sound.Items[targets[file]] = soundCopies[file];
             }

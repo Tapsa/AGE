@@ -24,17 +24,19 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
             {
                 wxPoint parentPos = GetPosition();
                 parentPos.x += minWindowWidth;
-                slp_window = new wxFrame(this, wxID_ANY, "Sprites", parentPos, ASize(512, 600), KeepViewOnTop ? (wxSTAY_ON_TOP | wxDEFAULT_FRAME_STYLE) : wxDEFAULT_FRAME_STYLE);
+                slp_window = new wxFrame(this, wxID_ANY, "Sprites", parentPos, ASize(512, 600),
+                    KeepViewOnTop ? (wxSTAY_ON_TOP | wxDEFAULT_FRAME_STYLE) : wxDEFAULT_FRAME_STYLE);
                 //slp_window->SetBackgroundStyle(wxBG_STYLE_SYSTEM);
                 slp_window->SetBackgroundColour(wxColour(240, 240, 240));
                 slp_window->SetIcon(wxIcon(Villager32_xpm));
                 slp_window->SetFont(font);
                 APanel *panel = new APanel(slp_window);
-                slp_view = new APanel(panel);//, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE);
+                slp_view = new APanel(panel); //, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE);
                 slp_next = new wxButton(panel, eNextFrame, "Show -> frame");
                 slp_prev = new wxButton(panel, ePrevFrame, "Show <- frame");
                 slp_first = new wxButton(panel, eFirstFrame, "Show first frame");
-                slp_background = new wxColourPickerCtrl(panel, ePickBgColor, ViewBackgroundColor, wxDefaultPosition, wxDefaultSize, wxCLRP_SHOW_LABEL);
+                slp_background = new wxColourPickerCtrl(
+                    panel, ePickBgColor, ViewBackgroundColor, wxDefaultPosition, wxDefaultSize, wxCLRP_SHOW_LABEL);
                 slp_frame_export = new wxButton(panel, eExportFrame, "Export frame to PNGs");
                 slp_frame_import = new wxButton(panel, eImportFrame, "Import PNGs to frame");
                 slp_save = new wxButton(panel, eSaveSLP, "Save SLP");
@@ -45,9 +47,12 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
                 SolidText *text_source1 = new SolidText(panel, " Source SLP 1");
                 SolidText *text_source2 = new SolidText(panel, " Source SLP 2");
                 SolidText *text_target1 = new SolidText(panel, " Target SLP");
-                slp_source1 = new wxFilePickerCtrl(panel, wxID_ANY, "", "Select a file", "SLP|*.slp", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
-                slp_source2 = new wxFilePickerCtrl(panel, wxID_ANY, "", "Select a file", "SLP|*.slp", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
-                slp_target1 = new wxFilePickerCtrl(panel, wxID_ANY, "", "Select a file", "SLP|*.slp", wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_USE_TEXTCTRL | wxFLP_OVERWRITE_PROMPT);
+                slp_source1 = new wxFilePickerCtrl(panel, wxID_ANY, "", "Select a file", "SLP|*.slp", wxDefaultPosition,
+                    wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+                slp_source2 = new wxFilePickerCtrl(panel, wxID_ANY, "", "Select a file", "SLP|*.slp", wxDefaultPosition,
+                    wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+                slp_target1 = new wxFilePickerCtrl(panel, wxID_ANY, "", "Select a file", "SLP|*.slp", wxDefaultPosition,
+                    wxDefaultSize, wxFLP_SAVE | wxFLP_USE_TEXTCTRL | wxFLP_OVERWRITE_PROMPT);
                 slp_hotspot = new wxCheckBox(panel, eShowHotspot, "Hotspot");
                 slp_show_angles = new wxCheckBox(panel, eShowAngles, "Show angles");
                 slp_show_angles->SetValue(DrawAngles);
@@ -124,7 +129,9 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
                 panel->SetSizer(slp_sizer);
 
                 slp_view->Bind(wxEVT_PAINT, &AGE_Frame::OnDrawGraphicSLP, this);
-                slp_view->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent &) {});
+                slp_view->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent &)
+                {
+                });
                 slp_view->Bind(wxEVT_RIGHT_DOWN, &AGE_Frame::OnFrameMouse, this);
                 slp_view->Bind(wxEVT_KEY_DOWN, &AGE_Frame::OnFrameKey, this);
                 slp_window->Bind(wxEVT_CLOSE_WINDOW, &AGE_Frame::OnExitSLP, this);
@@ -185,8 +192,8 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
         }
         case eSlpPCPal:
         {
-            wxFileDialog pd(this, "Open palette file", "", "playercolor_blue.pal",
-                "Palette files (*.pal)|*.pal", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+            wxFileDialog pd(this, "Open palette file", "", "playercolor_blue.pal", "Palette files (*.pal)|*.pal",
+                wxFD_OPEN | wxFD_FILE_MUST_EXIST);
             if (pd.ShowModal() == wxID_OK)
             {
                 PathPlayerColorPalette = pd.GetPath();
@@ -196,14 +203,17 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
         }
         case eStayOnTopSLP:
         {
-            if (slp_window) slp_window->ToggleWindowStyle(wxSTAY_ON_TOP);
+            if (slp_window)
+            {
+                slp_window->ToggleWindowStyle(wxSTAY_ON_TOP);
+            }
             KeepViewOnTop = event.IsChecked();
             break;
         }
         case eCacheDepth:
         {
-            wxTextEntryDialog ted(this, "Enter new cache size in megabytes",
-                "Set Cache Size", std::to_string(GG::cache_size / 1000000u));
+            wxTextEntryDialog ted(
+                this, "Enter new cache size in megabytes", "Set Cache Size", std::to_string(GG::cache_size / 1000000u));
             ted.SetTextValidator(wxFILTER_DIGITS);
             if (ted.ShowModal() == wxID_OK)
             {
@@ -232,7 +242,10 @@ void AGE_Frame::OnAnimationMenuOption(wxCommandEvent &event)
 
 bool AGE_Frame::loadPalette(const wxString &folder)
 {
-    if (!wxDir::Exists(folder)) return false;
+    if (!wxDir::Exists(folder))
+    {
+        return false;
+    }
     genie::PalFile pal;
     wxString name = folder + "\\interface\\50500.bina";
     try
@@ -241,31 +254,57 @@ bool AGE_Frame::loadPalette(const wxString &folder)
         palettes.push_back(pal.getColors());
         return true;
     }
-    catch (const std::ios_base::failure &) {}
+    catch (const std::ios_base::failure &)
+    {
+    }
     return false;
 }
 
 void AGE_Frame::addSLPFolders4SLPs(wxArrayString &folders, wxString folder)
 {
-    if (folder.empty()) return;
+    if (folder.empty())
+    {
+        return;
+    }
     folder.Replace("drs", "slp", false);
-    if (!wxDir::Exists(folder)) return;
+    if (!wxDir::Exists(folder))
+    {
+        return;
+    }
     folders.Add(folder + "\\");
 }
 
 void AGE_Frame::addDRSFolders4SLPs(wxArrayString &folders, const wxString &folder)
 {
-    if (folder.empty()) return;
+    if (folder.empty())
+    {
+        return;
+    }
+
     if (wxDir::Exists(folder + "\\gamedata_x2"))
+    {
         folders.Add(folder + "\\gamedata_x2\\");
+    }
+
     if (wxDir::Exists(folder + "\\gamedata_x1"))
+    {
         folders.Add(folder + "\\gamedata_x1\\");
+    }
+
     if (wxDir::Exists(folder + "\\interface"))
+    {
         folders.Add(folder + "\\interface\\");
+    }
+
     if (wxDir::Exists(folder + "\\graphics"))
+    {
         folders.Add(folder + "\\graphics\\");
+    }
+
     if (wxDir::Exists(folder + "\\terrain"))
+    {
         folders.Add(folder + "\\terrain\\");
+    }
 }
 
 void Replace(std::string &s, std::string_view what, std::string_view with)
@@ -296,8 +335,7 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
             if (GameVersion == EV_DE2)
             {
                 size_t nameLength = graphic->filename.length();
-                if (nameLength >= 3 &&
-                    graphic->filename[nameLength - 2] == 'x' &&
+                if (nameLength >= 3 && graphic->filename[nameLength - 2] == 'x' &&
                     graphic->filename[nameLength - 1] == '1')
                 {
                     graphic->filename[nameLength - 1] = AlexZoom[1];
@@ -308,22 +346,34 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
                 if (wxFileName(name + ".sld").FileExists())
                 {
                     sprite = GG::LoadSprite<genie::SldFile>(name + ".sld");
-                    if (sprite) return true;
+                    if (sprite)
+                    {
+                        return true;
+                    }
                 }
                 if (wxFileName(name + ".smx").FileExists())
                 {
                     sprite = GG::LoadSprite<genie::SmxFile>(name + ".smx");
-                    if (sprite) return true;
+                    if (sprite)
+                    {
+                        return true;
+                    }
                 }
                 if (wxFileName(name + ".smp").FileExists())
                 {
                     sprite = GG::LoadSprite<genie::SmpFile>(name + ".smp");
-                    if (sprite) return true;
+                    if (sprite)
+                    {
+                        return true;
+                    }
                 }
                 if (wxFileName(name + ".slp").FileExists())
                 {
                     sprite = GG::LoadSprite<genie::SlpFile>(name + ".slp");
-                    if (sprite) return true;
+                    if (sprite)
+                    {
+                        return true;
+                    }
                 }
                 return false;
             };
@@ -344,22 +394,35 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
         wxArrayString folders;
         if (!graphic->filename.empty())
         {
-            if (UseMod) addSLPFolders4SLPs(folders, FolderDRS2);
+            if (UseMod)
+            {
+                addSLPFolders4SLPs(folders, FolderDRS2);
+            }
             addSLPFolders4SLPs(folders, FolderDRS);
             for (int i = 0; i < folders.size(); ++i)
             {
                 graphic->slp = GG::LoadSprite<genie::SlpFile>((folders[i] + graphic->filename + ".slp").ToStdString());
-                if (graphic->slp) return true;
+                if (graphic->slp)
+                {
+                    return true;
+                }
             }
             folders.clear();
         }
-        if (UseMod) addDRSFolders4SLPs(folders, FolderDRS2);
+        if (UseMod)
+        {
+            addDRSFolders4SLPs(folders, FolderDRS2);
+        }
         addDRSFolders4SLPs(folders, FolderDRS);
         for (int i = 0; i < folders.size(); ++i)
         {
             // HD uses slp ID instead
-            graphic->slp = GG::LoadSprite<genie::SlpFile>((folders[i] + std::format("{}.slp", graphic->slpID)).ToStdString());
-            if (graphic->slp) return true;
+            graphic->slp =
+                GG::LoadSprite<genie::SlpFile>((folders[i] + std::format("{}.slp", graphic->slpID)).ToStdString());
+            if (graphic->slp)
+            {
+                return true;
+            }
         }
     }
     else
@@ -367,7 +430,10 @@ bool AGE_Frame::LoadSLP(AGE_SLP *graphic)
         for (genie::DrsFile *file : datafiles)
         {
             graphic->slp = GG::LoadSLP(*file, graphic->slpID);
-            if (graphic->slp) return true;
+            if (graphic->slp)
+            {
+                return true;
+            }
         }
     }
     graphic->slp.reset();
@@ -379,20 +445,24 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
 {
     if (graphic->slp == nullptr)
     {
-        graphic->bitmap = wxNullBitmap; SetStatusText("No sprite to load", 1); return;
+        graphic->bitmap = wxNullBitmap;
+        SetStatusText("No sprite to load", 1);
+        return;
     }
     uint32_t numFrames = graphic->slp->getFrameCount();
     if (graphic->frameID < 0 || graphic->frameID >= numFrames)
     {
         graphic->bitmap = wxNullBitmap;
-        SetStatusText(wxString::Format("No frame %d within %u frames to load", graphic->frameID, numFrames), 1);
+        SetStatusText(std::format("No frame {} within {} frames to load", graphic->frameID, numFrames), 1);
         return;
     }
     if (palettes.empty())
     {
-        graphic->bitmap = wxNullBitmap; SetStatusText("No palettes loaded", 1); return;
+        graphic->bitmap = wxNullBitmap;
+        SetStatusText("No palettes loaded", 1);
+        return;
     }
-    SetStatusText(wxString::Format("Looking for frame %d", graphic->frameID), 1);
+    SetStatusText(std::format("Looking for frame {}", graphic->frameID), 1);
 
     if (graphic->slp->isSLD())
     {
@@ -512,7 +582,9 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
             genie::SmxFile *smx = static_cast<genie::SmxFile *>(graphic->slp.get());
             frame = smx->getFrame(graphic->frameID);
         }
-        catch (const std::out_of_range &) {}
+        catch (const std::out_of_range &)
+        {
+        }
 
         const int width = frame->getWidth();
         const int height = frame->getHeight();
@@ -569,7 +641,8 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
             // Apply player color
             for (size_t i = 0; i < imgdata->player_color_mask.size(); ++i)
             {
-                int flat = (imgdata->player_color_mask[i].y + mainOffY) * width + imgdata->player_color_mask[i].x + mainOffX;
+                int flat =
+                    (imgdata->player_color_mask[i].y + mainOffY) * width + imgdata->player_color_mask[i].x + mainOffX;
                 int loc = 3 * flat;
                 int locA = 3 * area + flat;
                 uint16_t colorId = 0x3FF & imgdata->player_color_mask[i].index;
@@ -603,11 +676,11 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
         wxImage img(width, height, pic, trans, true);
         if (centralize)
         {
-            int left = frame->getHotspotX(), right = width - left,
-                top = frame->getHotspotY(), bottom = height - top;
+            int left = frame->getHotspotX(), right = width - left, top = frame->getHotspotY(), bottom = height - top;
             int half_width = left > right ? left : right;
             int half_height = top > bottom ? top : bottom;
-            img.Resize(wxSize(half_width * 2, half_height * 2), wxPoint(std::min(half_width, half_width - left), std::min(half_height, half_height - top)));
+            img.Resize(wxSize(half_width * 2, half_height * 2),
+                wxPoint(std::min(half_width, half_width - left), std::min(half_height, half_height - top)));
         }
         graphic->bitmap = wxBitmap(img, 32);
         return;
@@ -620,7 +693,9 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
             genie::SmpFile *smp = static_cast<genie::SmpFile *>(graphic->slp.get());
             frame = smp->getFrame(graphic->frameID);
         }
-        catch (const std::out_of_range &) {}
+        catch (const std::out_of_range &)
+        {
+        }
 
         const int width = frame->getWidth();
         const int height = frame->getHeight();
@@ -671,11 +746,11 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
         wxImage img(width, height, pic, trans, true);
         if (centralize)
         {
-            int left = frame->getHotspotX(), right = width - left,
-                top = frame->getHotspotY(), bottom = height - top;
+            int left = frame->getHotspotX(), right = width - left, top = frame->getHotspotY(), bottom = height - top;
             int half_width = left > right ? left : right;
             int half_height = top > bottom ? top : bottom;
-            img.Resize(wxSize(half_width * 2, half_height * 2), wxPoint(std::min(half_width, half_width - left), std::min(half_height, half_height - top)));
+            img.Resize(wxSize(half_width * 2, half_height * 2),
+                wxPoint(std::min(half_width, half_width - left), std::min(half_height, half_height - top)));
         }
         graphic->bitmap = wxBitmap(img, 32);
         return;
@@ -692,7 +767,9 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
         genie::SlpFile *slp = static_cast<genie::SlpFile *>(graphic->slp.get());
         frame = slp->getFrame(graphic->frameID);
     }
-    catch (const std::out_of_range &) {}
+    catch (const std::out_of_range &)
+    {
+    }
 
     const int width = frame->getWidth();
     const int height = frame->getHeight();
@@ -771,7 +848,8 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
                 {
                     for (int i = 0; i < imgdata->shadow_mask.size(); ++i)
                     {
-                        int flat = (imgdata->shadow_mask[i].y + mainOffY) * width + imgdata->shadow_mask[i].x + mainOffX;
+                        int flat =
+                            (imgdata->shadow_mask[i].y + mainOffY) * width + imgdata->shadow_mask[i].x + mainOffX;
                         int loc = 3 * flat;
                         int locA = 3 * area + flat;
                         rgbdata[loc] = 0;
@@ -786,7 +864,8 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
                     int32_t offY = frame->getShadowLayerOffsetY();
                     for (size_t i = 0; i < imgdata->special_shadow_mask.size(); ++i)
                     {
-                        int flat = (imgdata->special_shadow_mask[i].y + offY) * width + imgdata->special_shadow_mask[i].x + offX;
+                        int flat = (imgdata->special_shadow_mask[i].y + offY) * width +
+                            imgdata->special_shadow_mask[i].x + offX;
                         int loc = 3 * flat;
                         int locA = 3 * area + flat;
                         rgbdata[loc] = 0;
@@ -799,7 +878,8 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
             // Apply player color
             for (int i = 0; i < imgdata->player_color_mask.size(); ++i)
             {
-                int flat = (imgdata->player_color_mask[i].y + mainOffY) * width + imgdata->player_color_mask[i].x + mainOffX;
+                int flat =
+                    (imgdata->player_color_mask[i].y + mainOffY) * width + imgdata->player_color_mask[i].x + mainOffX;
                 int loc = 3 * flat;
                 int locA = 3 * area + flat;
                 genie::Color rgba = (*pal)[imgdata->player_color_mask[i].index + (sep_pcp ? 0 : playerColorStart)];
@@ -832,7 +912,8 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
                 // Player color
                 for (int i = 0; i < imgdata->outline_pc_mask.size(); ++i)
                 {
-                    int flat = (imgdata->outline_pc_mask[i].y + mainOffY) * width + imgdata->outline_pc_mask[i].x + mainOffX;
+                    int flat =
+                        (imgdata->outline_pc_mask[i].y + mainOffY) * width + imgdata->outline_pc_mask[i].x + mainOffX;
                     int loc = 3 * flat;
                     int locA = 3 * area + flat;
                     genie::Color rgba = sep_pcp ? pal->front() : (*pal)[playerColorID];
@@ -847,14 +928,17 @@ void AGE_Frame::FrameToBitmap(AGE_SLP *graphic, bool centralize)
     unsigned char *pic = (unsigned char *)rgbdata.data();
     unsigned char *trans = pic + area * 3;
     wxImage img(width, height, pic, trans, true);
-    if (graphic->flip) img = img.Mirror();
+    if (graphic->flip)
+    {
+        img = img.Mirror();
+    }
     if (centralize)
     {
-        int left = frame->getHotspotX(), right = width - left,
-            top = frame->getHotspotY(), bottom = height - top;
+        int left = frame->getHotspotX(), right = width - left, top = frame->getHotspotY(), bottom = height - top;
         int half_width = left > right ? left : right;
         int half_height = top > bottom ? top : bottom;
-        img.Resize(wxSize(half_width * 2, half_height * 2), wxPoint(std::min(half_width, half_width - left), std::min(half_height, half_height - top)));
+        img.Resize(wxSize(half_width * 2, half_height * 2),
+            wxPoint(std::min(half_width, half_width - left), std::min(half_height, half_height - top)));
     }
     graphic->bitmap = wxBitmap(img, 32);
 }
@@ -863,7 +947,10 @@ void AGE_Frame::BitmapToSLP(AGE_SLP *graphic)
 {
     wxImage img("Testi.png", wxBITMAP_TYPE_PNG);
     unsigned char *pic = img.GetData();
-    if (!img.HasAlpha()) img.InitAlpha();
+    if (!img.HasAlpha())
+    {
+        img.InitAlpha();
+    }
     if (!img.HasAlpha())
     {
         wxMessageBox("Alpha channel missing", "Aborting...");
@@ -881,7 +968,9 @@ void AGE_Frame::BitmapToSLP(AGE_SLP *graphic)
         genie::SlpFile *slp = static_cast<genie::SlpFile *>(graphic->slp.get());
         frame = slp->getFrame(graphic->frameID);
     }
-    catch (const std::out_of_range &) {}
+    catch (const std::out_of_range &)
+    {
+    }
     if (!frame)
     {
         wxMessageBox("Congrats seeing this message", std::format("No SLP frame {}", graphic->frameID));
@@ -938,7 +1027,10 @@ void AGE_Frame::OnFrameButton(wxCommandEvent &event)
                 }
                 for (auto &delta : graphic->deltas)
                 {
-                    if (!delta.second.slp) continue;
+                    if (!delta.second.slp)
+                    {
+                        continue;
+                    }
                     ChooseNextFrame(delta.second, framesleft);
                 }
                 HandleLastFrame(graphic->angles, framesleft, 1u);
@@ -957,7 +1049,10 @@ void AGE_Frame::OnFrameButton(wxCommandEvent &event)
                 }
                 for (auto &delta : graphic->deltas)
                 {
-                    if (!delta.second.slp) continue;
+                    if (!delta.second.slp)
+                    {
+                        continue;
+                    }
                     ChoosePreviousFrame(delta.second, framesleft);
                 }
                 HandleLastFrame(graphic->angles, framesleft, 2u);
@@ -982,10 +1077,15 @@ void AGE_Frame::OnFrameButton(wxCommandEvent &event)
                 if (gallery.bitmap.IsOk())
                 {
                     if (!gallery.bitmap.SaveFile(gallery.filename + ".png", wxBITMAP_TYPE_PNG))
+                    {
                         wxMessageBox("Saving frame as PNG failed", "SLP");
+                    }
                 }
             }
-            else wxMessageBox("Choose a graphic from graphics tab", "SLP");
+            else
+            {
+                wxMessageBox("Choose a graphic from graphics tab", "SLP");
+            }
             exportFrame = false;
             return;
         }
@@ -1024,7 +1124,10 @@ void AGE_Frame::OnFrameButton(wxCommandEvent &event)
                     wxMessageBox("Saving SLP failed", "SLP");
                 }
             }
-            else wxMessageBox("Look at some graphic", "SLP");
+            else
+            {
+                wxMessageBox("Look at some graphic", "SLP");
+            }
             return;
         }
         case eSLPTool:
@@ -1037,7 +1140,8 @@ void AGE_Frame::OnFrameButton(wxCommandEvent &event)
         }
         case eZoom:
         {
-            wxTextEntryDialog ted(this, "Enter new zooming %", "Set Scale Factor", std::format("{:.0f}", slp_zoom * 100));
+            wxTextEntryDialog ted(
+                this, "Enter new zooming %", "Set Scale Factor", std::format("{:.0f}", slp_zoom * 100));
             ted.SetTextValidator(wxFILTER_DIGITS);
             if (ted.ShowModal() == wxID_OK)
             {
@@ -1086,9 +1190,7 @@ void AGE_Frame::OnFrameButton(wxCommandEvent &event)
                 imgdata->shadow_mask.clear();
                 for (genie::XY16 const &shadow_pixel : frame2->img_data.shadow_mask)
                 {
-                    const uint32_t x = shadow_pixel.x + offset_x,
-                        y = shadow_pixel.y + offset_y,
-                        slot = y * width + x;
+                    const uint32_t x = shadow_pixel.x + offset_x, y = shadow_pixel.y + offset_y, slot = y * width + x;
                     if (x < width && y < height)
                     {
                         if (imgdata->alpha_channel[slot] == 0)
@@ -1216,7 +1318,10 @@ void AGE_Frame::OnFrameMouse(wxMouseEvent &event)
 
 void AGE_Frame::OnFrameKey(wxKeyEvent &event)
 {
-    if (!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
     std::vector<int16_t *> dx(DeltaIDs.size()), dy(DeltaIDs.size());
     if (GraphicIDs.size())
     {
@@ -1231,25 +1336,37 @@ void AGE_Frame::OnFrameKey(wxKeyEvent &event)
         case 'A':
         {
             slp_extra_info = "X - 1";
-            for (size_t i = 0; i < dx.size(); ++i)-- *dx[i];
+            for (size_t i = 0; i < dx.size(); ++i)
+            {
+                --*dx[i];
+            }
             break;
         }
         case 'D':
         {
             slp_extra_info = "X + 1";
-            for (size_t i = 0; i < dx.size(); ++i)++ *dx[i];
+            for (size_t i = 0; i < dx.size(); ++i)
+            {
+                ++*dx[i];
+            }
             break;
         }
         case 'S':
         {
             slp_extra_info = "Y + 1";
-            for (size_t i = 0; i < dy.size(); ++i)++ *dy[i];
+            for (size_t i = 0; i < dy.size(); ++i)
+            {
+                ++*dy[i];
+            }
             break;
         }
         case 'W':
         {
             slp_extra_info = "Y - 1";
-            for (size_t i = 0; i < dy.size(); ++i)-- *dy[i];
+            for (size_t i = 0; i < dy.size(); ++i)
+            {
+                --*dy[i];
+            }
             break;
         }
         default: return;

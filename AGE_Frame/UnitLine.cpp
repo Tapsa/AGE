@@ -56,16 +56,17 @@ void AGE_Frame::OnUnitLineSelect(wxCommandEvent &event)
     UnitLines_ID->clear();
     UnitLines_Name->clear();
 
-    genie::UnitLine * LinePointer;
-    for(size_t loop = selections; loop--> 0;)
+    genie::UnitLine *LinePointer;
+    for (size_t loop = selections; loop-- > 0;)
     {
         LinePointer = &dataset->UnitLines[UnitLineIDs[loop]];
 
         UnitLines_ID->prepend(&LinePointer->ID);
         UnitLines_Name->prepend(&LinePointer->Name);
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected unit line: %d",
-        selections, selections > 0 ? UnitLineIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected unit line: {}", selections, selections > 0 ? UnitLineIDs.front() : -1),
+        0);
 
     UnitLines_ID->refill();
     UnitLines_Name->update();
@@ -74,7 +75,10 @@ void AGE_Frame::OnUnitLineSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitLinesAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->UnitLines);
@@ -84,7 +88,10 @@ void AGE_Frame::OnUnitLinesAdd(wxCommandEvent &event)
 void AGE_Frame::OnUnitLinesInsert(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLines_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->UnitLines, UnitLineIDs.front());
@@ -94,7 +101,10 @@ void AGE_Frame::OnUnitLinesInsert(wxCommandEvent &event)
 void AGE_Frame::OnUnitLinesDelete(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLines_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->UnitLines, UnitLineIDs);
@@ -104,7 +114,10 @@ void AGE_Frame::OnUnitLinesDelete(wxCommandEvent &event)
 void AGE_Frame::OnUnitLinesCopy(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLines_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->UnitLines, UnitLineIDs, copies.UnitLine);
@@ -114,7 +127,10 @@ void AGE_Frame::OnUnitLinesCopy(wxCommandEvent &event)
 void AGE_Frame::OnUnitLinesPaste(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLines_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->UnitLines, UnitLineIDs, copies.UnitLine);
@@ -124,7 +140,10 @@ void AGE_Frame::OnUnitLinesPaste(wxCommandEvent &event)
 void AGE_Frame::OnUnitLinesPasteInsert(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLines_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->UnitLines, UnitLineIDs.front(), copies.UnitLine);
@@ -168,7 +187,8 @@ void AGE_Frame::ListUnitLineUnits()
     {
         for (size_t loop = 0; loop < dataset->UnitLines[UnitLineIDs.front()].UnitIDs.size(); ++loop)
         {
-            std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->UnitLines[UnitLineIDs.front()].UnitIDs[loop]));
+            std::string Name = std::format(
+                "{} - {}", FormatInt(loop), GetUnitLineUnitName(dataset->UnitLines[UnitLineIDs.front()].UnitIDs[loop]));
             if (SearchMatches(Name))
             {
                 UnitLines_UnitLineUnits_ListV->names.Add(Name);
@@ -187,12 +207,12 @@ void AGE_Frame::OnUnitLineUnitSelect(wxCommandEvent &event)
     size_t selections = UnitLines_UnitLineUnits_ListV->GetSelectedCount();
     wxBusyCursor WaitCursor;
     UnitLineUnits_Units->clear();
-    if(selections > 0)
+    if (selections > 0)
     {
         getSelectedItems(selections, UnitLines_UnitLineUnits_ListV, UnitLineUnitIDs);
 
-        int16_t * UnitPointer;
-        for(size_t loop = selections; loop--> 0;)
+        int16_t *UnitPointer;
+        for (size_t loop = selections; loop-- > 0;)
         {
             UnitPointer = &dataset->UnitLines[UnitLineIDs.front()].UnitIDs[UnitLineUnitIDs[loop]];
             UnitLineUnits_Units->prepend(UnitPointer);
@@ -204,7 +224,10 @@ void AGE_Frame::OnUnitLineUnitSelect(wxCommandEvent &event)
 void AGE_Frame::OnUnitLineUnitsAdd(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLines_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->UnitLines[UnitLineIDs.front()].UnitIDs);
@@ -214,7 +237,10 @@ void AGE_Frame::OnUnitLineUnitsAdd(wxCommandEvent &event)
 void AGE_Frame::OnUnitLineUnitsInsert(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLineUnits_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->UnitLines[UnitLineIDs.front()].UnitIDs, UnitLineUnitIDs.front());
@@ -224,7 +250,10 @@ void AGE_Frame::OnUnitLineUnitsInsert(wxCommandEvent &event)
 void AGE_Frame::OnUnitLineUnitsDelete(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLineUnits_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->UnitLines[UnitLineIDs.front()].UnitIDs, UnitLineUnitIDs);
@@ -234,7 +263,10 @@ void AGE_Frame::OnUnitLineUnitsDelete(wxCommandEvent &event)
 void AGE_Frame::OnUnitLineUnitsCopy(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLineUnits_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->UnitLines[UnitLineIDs.front()].UnitIDs, UnitLineUnitIDs, copies.UnitLineUnit);
@@ -244,7 +276,10 @@ void AGE_Frame::OnUnitLineUnitsCopy(wxCommandEvent &event)
 void AGE_Frame::OnUnitLineUnitsPaste(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLineUnits_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->UnitLines[UnitLineIDs.front()].UnitIDs, UnitLineUnitIDs, copies.UnitLineUnit);
@@ -254,7 +289,10 @@ void AGE_Frame::OnUnitLineUnitsPaste(wxCommandEvent &event)
 void AGE_Frame::OnUnitLineUnitsPasteInsert(wxCommandEvent &event)
 {
     size_t selections = UnitLines_UnitLineUnits_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->UnitLines[UnitLineIDs.front()].UnitIDs, UnitLineUnitIDs.front(), copies.UnitLineUnit);
@@ -263,7 +301,7 @@ void AGE_Frame::OnUnitLineUnitsPasteInsert(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitLineUnitsCopyToUnitLines(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < UnitLineIDs.size(); ++loop)
+    for (size_t loop = 1; loop < UnitLineIDs.size(); ++loop)
     {
         dataset->UnitLines[UnitLineIDs[loop]].UnitIDs = dataset->UnitLines[UnitLineIDs.front()].UnitIDs;
     }
@@ -298,7 +336,8 @@ void AGE_Frame::CreateUnitLineControls()
     UnitLineUnits_Copy = new wxButton(Tab_UnitLine, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     UnitLineUnits_Paste = new wxButton(Tab_UnitLine, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     UnitLineUnits_PasteInsert = new wxButton(Tab_UnitLine, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    UnitLineUnits_CopyToUnitLines = new wxButton(Tab_UnitLine, wxID_ANY, "Copy all to selected unitlines", wxDefaultPosition, wxSize(10, -1));
+    UnitLineUnits_CopyToUnitLines =
+        new wxButton(Tab_UnitLine, wxID_ANY, "Copy all to selected unitlines", wxDefaultPosition, wxSize(10, -1));
 
     UnitLines_ID_Holder = new wxBoxSizer(wxVERTICAL);
     UnitLines_ID_Text = new SolidText(Tab_UnitLine, " Unitline ID");
@@ -379,30 +418,30 @@ void AGE_Frame::CreateUnitLineControls()
     UnitLineUnits_PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnUnitLineUnitsPasteInsert, this);
     UnitLineUnits_CopyToUnitLines->Bind(wxEVT_BUTTON, &AGE_Frame::OnUnitLineUnitsCopyToUnitLines, this);
 
-    UnitLines_Name->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    UnitLines_Name->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitLines();
         }
     });
-    UnitLines_Name->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    UnitLines_Name->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitLines();
     });
-    UnitLineUnits_Units->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    UnitLineUnits_Units->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitLineUnits();
         }
     });
-    UnitLineUnits_Units->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    UnitLineUnits_Units->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitLineUnits();
     });
     UnitLineUnits_ComboBox->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnUpdateCombo_UnitLines, this);
@@ -410,6 +449,6 @@ void AGE_Frame::CreateUnitLineControls()
 
 void AGE_Frame::OnUpdateCombo_UnitLines(wxCommandEvent &event)
 {
-    static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+    static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
     ListUnitLineUnits();
 }

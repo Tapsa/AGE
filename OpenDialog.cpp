@@ -3,23 +3,33 @@
 #include "OpenDialog.h"
 #include "genie/dat/DatFile.h"
 
-OpenDialog::OpenDialog(wxWindow *parent, const wxFont &font)
-    : OpenSaveDialog(parent, "Open", this, font)
+OpenDialog::OpenDialog(wxWindow *parent, const wxFont &font) : OpenSaveDialog(parent, "Open", this, font)
 {
     SolidText *TerrainsText = new SolidText(this, "      Terrains: ");
     TerrainsBox = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(50, -1));
-    Path_DatFileLocation = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Compressed data set (*.dat)|*.dat", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Path_DatFileLocation =
+        new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Compressed data set (*.dat)|*.dat",
+            wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
     Button_RawDecompress = new wxButton(this, wxID_ANY, "Decompress only", wxDefaultPosition, wxSize(5, -1));
-    Path_RawDecompress = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Compressed genie file|*", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Path_RawDecompress = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Compressed genie file|*",
+        wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
 
-    Path_LangFileLocation = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "DLL or text (*.dll, *.txt)|*.dll;*.txt", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
-    Path_LangX1FileLocation = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "DLL or text (*.dll, *.txt)|*.dll;*.txt", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
-    Path_LangX1P1FileLocation = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "DLL or text (*.dll, *.txt)|*.dll;*.txt", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Path_LangFileLocation =
+        new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "DLL or text (*.dll, *.txt)|*.dll;*.txt",
+            wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Path_LangX1FileLocation =
+        new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "DLL or text (*.dll, *.txt)|*.dll;*.txt",
+            wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Path_LangX1P1FileLocation =
+        new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "DLL or text (*.dll, *.txt)|*.dll;*.txt",
+            wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
     CheckBox_LangWrite = new wxCheckBox(this, wxID_ANY, "Write language files *");
     CheckBox_LangWrite->SetToolTip("WARNING! This feature is still experimental\nand affects reading too");
     CheckBox_LangWrite->SetBackgroundColour(wxColour(240, 200, 200));
-    CheckBox_LangWriteToLatest = new wxCheckBox(this, wxID_ANY, "Write to the latest file instead of the base file *      Google Resource Hacker or Resource Tuner");
-    CheckBox_LangWriteToLatest->SetToolTip("If you write to the latest file (x1/p1),\nyou only need to distribute that file,\nbut your edits will not affect the vanilla game");
+    CheckBox_LangWriteToLatest = new wxCheckBox(this, wxID_ANY,
+        "Write to the latest file instead of the base file *      Google Resource Hacker or Resource Tuner");
+    CheckBox_LangWriteToLatest->SetToolTip("If you write to the latest file (x1/p1),\nyou only need to distribute that "
+                                           "file,\nbut your edits will not affect the vanilla game");
     CheckBox_DRSPath = new PairedCheckBox(this, "Path for DRS files *", (wxWindow **)&Path_DRS);
     CheckBox_DRSPath->SetToolTip("Path to the folder containing all drs files/folders");
     CheckBox_DRSPath2 = new PairedCheckBox(this, "Path for mod DRS files", (wxWindow **)&Path_DRS2);
@@ -31,15 +41,24 @@ OpenDialog::OpenDialog(wxWindow *parent, const wxFont &font)
     SolidText *Text_PlayerColorPalettePath = new SolidText(this, "Path for player color palette *");
     Text_PlayerColorPalettePath->SetToolTip("Used by Age of Empires DE and II DE");
     SolidText *Text_CustomNamesPath = new SolidText(this, "Path for custom names *");
-    Text_CustomNamesPath->SetToolTip("Used to populate lists for attacks, armors, civilization resources, and terrain tables");
-    Path_DRS = new wxDirPickerCtrl(this, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
-    Path_DRS2 = new wxDirPickerCtrl(this, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
-    Path_DRS3 = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "DRS (*.drs)|*.drs", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
-    Path_SLP = new wxDirPickerCtrl(this, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
-    Path_ModSLP = new wxDirPickerCtrl(this, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
-    Path_Palettes = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Configuration (*.conf)|*.conf", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
-    Path_PlayerColorPalette = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Palette (*.pal)|*.pal", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
-    Path_CustomNames = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Names (*.ini)|*.ini", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Text_CustomNamesPath->SetToolTip(
+        "Used to populate lists for attacks, armors, civilization resources, and terrain tables");
+    Path_DRS = new wxDirPickerCtrl(this, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize,
+        wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
+    Path_DRS2 = new wxDirPickerCtrl(this, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize,
+        wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
+    Path_DRS3 = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "DRS (*.drs)|*.drs", wxDefaultPosition,
+        wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Path_SLP = new wxDirPickerCtrl(this, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize,
+        wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
+    Path_ModSLP = new wxDirPickerCtrl(this, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize,
+        wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
+    Path_Palettes = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Configuration (*.conf)|*.conf",
+        wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Path_PlayerColorPalette = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Palette (*.pal)|*.pal",
+        wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
+    Path_CustomNames = new wxFilePickerCtrl(this, wxID_ANY, "", "Select a file", "Names (*.ini)|*.ini",
+        wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST);
 
     Extras->Add(TerrainsText);
     Extras->Add(TerrainsBox);
@@ -208,7 +227,10 @@ void OpenDialog::OnDefaultCC(wxCommandEvent &event)
 
 void OpenDialog::OnRecent(wxCommandEvent &event)
 {
-    if (RecentValues.empty()) return;
+    if (RecentValues.empty())
+    {
+        return;
+    }
     int sel = CheckBox_Recent->GetSelection();
     ComboBox_GenieVer->SetSelection(wxAtoi(RecentValues[sel][0]));
     Path_DatFileLocation->SetPath(RecentValues[sel][1]);

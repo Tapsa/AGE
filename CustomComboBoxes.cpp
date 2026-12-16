@@ -11,7 +11,10 @@ AGEComboBox::AGEComboBox(wxWindow *parent, wxArrayString *choices, int width, bo
     if (pass)
     {
         // Stop accidental selection changes
-        Bind(wxEVT_MOUSEWHEEL, [this](wxMouseEvent &event) {GetParent()->GetEventHandler()->ProcessEvent(event); });
+        Bind(wxEVT_MOUSEWHEEL, [this](wxMouseEvent &event)
+        {
+            GetParent()->GetEventHandler()->ProcessEvent(event);
+        });
     }
 }
 
@@ -31,9 +34,13 @@ void AGEComboBox::SetSelection(int n)
 
     // Refresh text portion in control
     if (m_text)
+    {
         m_text->ChangeValue(str);
+    }
     else
+    {
         m_valueString = str;
+    }
 
     Refresh();
 }
@@ -45,8 +52,7 @@ void AGEComboBox::Flash()
     SetSelection(sel >= 0 && sel < GetCount() ? sel : 0);
 }
 
-LinkedComboBox::LinkedComboBox(wxWindow *parent, AGETextCtrl *link, wxArrayString *choices,
-    bool connect, int width) :
+LinkedComboBox::LinkedComboBox(wxWindow *parent, AGETextCtrl *link, wxArrayString *choices, bool connect, int width) :
     AGEComboBox(parent, choices, width), LinkedControl(link)
 {
     if (connect)
@@ -63,7 +69,11 @@ void LinkedComboBox::OnChoose(wxCommandEvent &)
 
 void LinkedComboBox::SetChoice(int value)
 {
-    if (GetCount() == 0) return;
+    if (GetCount() == 0)
+    {
+        return;
+    }
+
     if (value >= 0 && ++value < GetCount())
     {
         SetSelection(value);

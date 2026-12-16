@@ -3,8 +3,9 @@
 #include "EditableVersion.h"
 #include "OpenSaveDialog.h"
 
-OpenSaveDialog::OpenSaveDialog(wxWindow *parent, const wxString &title, wxDialog *slave, const wxFont &font)
-    : wxDialog(parent, -1, title + " files...", wxDefaultPosition, wxSize(500, 250), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxNO_DEFAULT)
+OpenSaveDialog::OpenSaveDialog(wxWindow *parent, const wxString &title, wxDialog *slave, const wxFont &font) :
+    wxDialog(parent, -1, title + " files...", wxDefaultPosition, wxSize(500, 250),
+        wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxNO_DEFAULT)
 {
     SetFont(font);
     Layout = new wxFlexGridSizer(2, 2, 2);
@@ -14,7 +15,8 @@ OpenSaveDialog::OpenSaveDialog(wxWindow *parent, const wxString &title, wxDialog
     Defaults = new wxBoxSizer(wxHORIZONTAL);
     Defaults_StarWars = new wxBoxSizer(wxHORIZONTAL);
     Buttons = new wxBoxSizer(wxHORIZONTAL);
-    Radio_DatFileLocation = new PairedCheckBox(slave, "Compressed data set (*.dat):", (wxWindow **)&Path_DatFileLocation);
+    Radio_DatFileLocation =
+        new PairedCheckBox(slave, "Compressed data set (*.dat):", (wxWindow **)&Path_DatFileLocation);
 
     ButtonOK = new wxButton(slave, wxID_OK, title);
     ButtonCancel = new wxButton(slave, wxID_CANCEL, "Cancel");
@@ -48,7 +50,8 @@ OpenSaveDialog::OpenSaveDialog(wxWindow *parent, const wxString &title, wxDialog
     Defaults_StarWars->Add(Button_DefaultDE2, 0, wxEXPAND);
 
     SolidText *Text_GenieVer = new SolidText(slave, "      Genie version:");
-    ComboBox_GenieVer = new wxOwnerDrawnComboBox(slave, wxID_ANY, "", wxDefaultPosition, wxSize(350, -1), 0, 0, wxCB_READONLY);
+    ComboBox_GenieVer =
+        new wxOwnerDrawnComboBox(slave, wxID_ANY, "", wxDefaultPosition, wxSize(350, -1), 0, 0, wxCB_READONLY);
     ComboBox_GenieVer->Append("TEST");
     ComboBox_GenieVer->Append("TEST.DAT");
     ComboBox_GenieVer->Append("MICKEY.DAT");
@@ -73,7 +76,8 @@ OpenSaveDialog::OpenSaveDialog(wxWindow *parent, const wxString &title, wxDialog
     ComboBox_GenieVer->Append("Age of Empires II: Definitive Edition");
     ComboBox_GenieVer->SetSelection(EV_TC);
     SolidText *RecentText = new SolidText(slave, "      Recent paths:");
-    CheckBox_Recent = new wxOwnerDrawnComboBox(slave, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, 0, 0, wxCB_READONLY);
+    CheckBox_Recent =
+        new wxOwnerDrawnComboBox(slave, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, 0, 0, wxCB_READONLY);
 
     SolidText *DriveText = new SolidText(slave, "      Drive letter:");
     DriveLetterBox = new wxTextCtrl(slave, wxID_ANY, "C", wxDefaultPosition, wxSize(50, -1));
@@ -82,13 +86,17 @@ OpenSaveDialog::OpenSaveDialog(wxWindow *parent, const wxString &title, wxDialog
     LanguageBox->SetToolTip("For AoK HD paths");
     Extras = new wxBoxSizer(wxHORIZONTAL);
     CheckBox_CustomDefault = new PairedCheckBox(slave, "Custom path override:", (wxWindow **)&Path_CustomDefault);
-    Path_CustomDefault = new wxDirPickerCtrl(slave, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
+    Path_CustomDefault = new wxDirPickerCtrl(slave, wxID_ANY, "", "Select a folder", wxDefaultPosition, wxDefaultSize,
+        wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
     wxSizer *sizer1 = new wxBoxSizer(wxHORIZONTAL);
     wxSizer *sizer2 = new wxBoxSizer(wxHORIZONTAL);
 
-    CheckBox_LangFileLocation = new PairedCheckBox(slave, "Language file location:", (wxWindow **)&Path_LangFileLocation);
-    CheckBox_LangX1FileLocation = new PairedCheckBox(slave, "Language x1 file location:", (wxWindow **)&Path_LangX1FileLocation);
-    CheckBox_LangX1P1FileLocation = new PairedCheckBox(slave, "Language p1 file location:", (wxWindow **)&Path_LangX1P1FileLocation);
+    CheckBox_LangFileLocation =
+        new PairedCheckBox(slave, "Language file location:", (wxWindow **)&Path_LangFileLocation);
+    CheckBox_LangX1FileLocation =
+        new PairedCheckBox(slave, "Language x1 file location:", (wxWindow **)&Path_LangX1FileLocation);
+    CheckBox_LangX1P1FileLocation =
+        new PairedCheckBox(slave, "Language p1 file location:", (wxWindow **)&Path_LangX1P1FileLocation);
 
     Layout->Add(RecentText, 1, wxEXPAND);
     Layout->Add(CheckBox_Recent, 1, wxEXPAND);
@@ -139,7 +147,10 @@ OpenSaveDialog::OpenSaveDialog(wxWindow *parent, const wxString &title, wxDialog
 
 void OpenSaveDialog::OnRecent(wxCommandEvent &event)
 {
-    if (RecentValues.empty()) return;
+    if (RecentValues.empty())
+    {
+        return;
+    }
     int sel = CheckBox_Recent->GetSelection();
     ComboBox_GenieVer->SetSelection(wxAtoi(RecentValues[sel][0]));
     Path_DatFileLocation->SetPath(RecentValues[sel][1]);
@@ -161,7 +172,8 @@ void OpenSaveDialog::OnDefault(const wxString &part)
     }
     else
     {
-        game_path = DriveLetterBox->GetValue() + (wxIsPlatform64Bit() ? ":\\Program Files (x86)" : ":\\Program Files") + part;
+        game_path =
+            DriveLetterBox->GetValue() + (wxIsPlatform64Bit() ? ":\\Program Files (x86)" : ":\\Program Files") + part;
     }
 }
 
@@ -170,7 +182,10 @@ void OpenSaveDialog::OnDefaultAoE(wxCommandEvent &event)
     OnDefault("\\Microsoft Games\\Age of Empires");
 
     ComboBox_GenieVer->SetSelection(EV_AoE);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\data\\empires.dat");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\data\\empires.dat");
+    }
     Path_LangFileLocation->SetPath(game_path + "\\language.dll");
     Path_LangX1FileLocation->SetPath(wxEmptyString);
     Path_LangX1P1FileLocation->SetPath(wxEmptyString);
@@ -186,7 +201,10 @@ void OpenSaveDialog::OnDefaultRoR(wxCommandEvent &event)
     OnDefault("\\Microsoft Games\\Age of Empires");
 
     ComboBox_GenieVer->SetSelection(EV_RoR);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\data2\\empires.dat");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\data2\\empires.dat");
+    }
     Path_LangFileLocation->SetPath(game_path + "\\language.dll");
     Path_LangX1FileLocation->SetPath(game_path + "\\languagex.dll");
     Path_LangX1P1FileLocation->SetPath(wxEmptyString);
@@ -204,7 +222,10 @@ void OpenSaveDialog::OnDefaultDE1(wxCommandEvent &event)
 
     ComboBox_GenieVer->SetSelection(EV_Tapsa);
     CheckBox_LangWrite->Enable(false);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\Data\\empires.dat");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\Data\\empires.dat");
+    }
     Path_LangFileLocation->SetPath(game_path + "\\Data\\Localization\\" + locale + "\\strings.txt");
     Path_LangX1FileLocation->SetPath(wxEmptyString);
     Path_LangX1P1FileLocation->SetPath(wxEmptyString);
@@ -218,7 +239,10 @@ void OpenSaveDialog::OnDefaultAoK(wxCommandEvent &event)
     OnDefault("\\Microsoft Games\\Age of Empires II");
 
     ComboBox_GenieVer->SetSelection(EV_AoK);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\data\\empires2.dat");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\data\\empires2.dat");
+    }
     Path_LangFileLocation->SetPath(game_path + "\\language.dll");
     Path_LangX1FileLocation->SetPath(wxEmptyString);
     Path_LangX1P1FileLocation->SetPath(wxEmptyString);
@@ -234,7 +258,10 @@ void OpenSaveDialog::OnDefaultTC(wxCommandEvent &event)
     OnDefault("\\Microsoft Games\\Age of Empires II");
 
     ComboBox_GenieVer->SetSelection(EV_TC);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\data\\empires2_x1_p1.dat");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\data\\empires2_x1_p1.dat");
+    }
     Path_LangFileLocation->SetPath(game_path + "\\language.dll");
     Path_LangX1FileLocation->SetPath(game_path + "\\language_x1.dll");
     Path_LangX1P1FileLocation->SetPath(game_path + "\\language_x1_p1.dll");
@@ -252,9 +279,14 @@ void OpenSaveDialog::OnDefaultAoKHD(wxCommandEvent &event)
 
     ComboBox_GenieVer->SetSelection(EV_TC);
     CheckBox_LangWrite->Enable(false);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\resources\\_common\\dat\\empires2_x1_p1.dat");
-    Path_LangFileLocation->SetPath(game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-strings-utf8.txt");
-    Path_LangX1FileLocation->SetPath(game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-modded-strings-utf8.txt");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\resources\\_common\\dat\\empires2_x1_p1.dat");
+    }
+    Path_LangFileLocation->SetPath(
+        game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-strings-utf8.txt");
+    Path_LangX1FileLocation->SetPath(
+        game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-modded-strings-utf8.txt");
     Path_LangX1P1FileLocation->SetPath(wxEmptyString);
     Radio_DatFileLocation->SetValue(true);
     CheckBox_LangX1P1FileLocation->SetValue(false);
@@ -267,9 +299,14 @@ void OpenSaveDialog::OnDefaultAoP(wxCommandEvent &event)
 
     ComboBox_GenieVer->SetSelection(EV_Cysion);
     CheckBox_LangWrite->Enable(false);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\resources\\_common\\dat\\empires2_x2_p1.dat");
-    Path_LangFileLocation->SetPath(game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-strings-utf8.txt");
-    Path_LangX1FileLocation->SetPath(game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-modded-strings-utf8.txt");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\resources\\_common\\dat\\empires2_x2_p1.dat");
+    }
+    Path_LangFileLocation->SetPath(
+        game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-strings-utf8.txt");
+    Path_LangX1FileLocation->SetPath(
+        game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-modded-strings-utf8.txt");
     Path_LangX1P1FileLocation->SetPath(wxEmptyString);
     Radio_DatFileLocation->SetValue(true);
     CheckBox_LangX1P1FileLocation->SetValue(false);
@@ -282,9 +319,14 @@ void OpenSaveDialog::OnDefaultDE2(wxCommandEvent &event)
 
     ComboBox_GenieVer->SetSelection(EV_DE2);
     CheckBox_LangWrite->Enable(false);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\resources\\_common\\dat\\empires2_x2_p1.dat");
-    Path_LangFileLocation->SetPath(game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-strings-utf8.txt");
-    Path_LangX1FileLocation->SetPath(game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-modded-strings-utf8.txt");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\resources\\_common\\dat\\empires2_x2_p1.dat");
+    }
+    Path_LangFileLocation->SetPath(
+        game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-strings-utf8.txt");
+    Path_LangX1FileLocation->SetPath(
+        game_path + "\\resources\\" + locale + "\\strings\\key-value\\key-value-modded-strings-utf8.txt");
     Path_LangX1P1FileLocation->SetPath(wxEmptyString);
     Radio_DatFileLocation->SetValue(true);
     CheckBox_LangX1P1FileLocation->SetValue(false);
@@ -295,7 +337,10 @@ void OpenSaveDialog::OnDefaultSWGB(wxCommandEvent &event)
     OnDefault("\\GOG Games\\Star Wars - Galactic Battlegrounds");
 
     ComboBox_GenieVer->SetSelection(EV_SWGB);
-    if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\Data\\genie.dat");
+    if (!ForceDat)
+    {
+        Path_DatFileLocation->SetPath(game_path + "\\Data\\genie.dat");
+    }
     Path_LangFileLocation->SetPath(game_path + "\\language.dll");
     Path_LangX1FileLocation->SetPath(wxEmptyString);
     Path_LangX1P1FileLocation->SetPath(wxEmptyString);
@@ -313,14 +358,20 @@ void OpenSaveDialog::OnDefaultCC(wxCommandEvent &event)
     if (path_src == 2)
     {
         ComboBox_GenieVer->SetSelection(EV_EF2);
-        if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\Data\\genie_x2.dat");
+        if (!ForceDat)
+        {
+            Path_DatFileLocation->SetPath(game_path + "\\Data\\genie_x2.dat");
+        }
         Path_LangX1P1FileLocation->SetPath(game_path + "\\language_x2.dll");
         CheckBox_LangX1P1FileLocation->SetValue(true);
     }
     else
     {
         ComboBox_GenieVer->SetSelection(EV_CC);
-        if (!ForceDat) Path_DatFileLocation->SetPath(game_path + "\\Data\\genie_x1.dat");
+        if (!ForceDat)
+        {
+            Path_DatFileLocation->SetPath(game_path + "\\Data\\genie_x1.dat");
+        }
         Path_LangX1P1FileLocation->SetPath(wxEmptyString);
         CheckBox_LangX1P1FileLocation->SetValue(false);
     }
@@ -343,7 +394,8 @@ void OpenSaveDialog::OnPathFromRegistry(wxCommandEvent &event)
     {
         case EV_AoE:
         {
-            wxRegKey key(wxRegKey::HKLM, "Software\\Microsoft\\Microsoft Games\\Age of Empires\\1.0", wxRegKey::WOW64ViewMode_32);
+            wxRegKey key(wxRegKey::HKLM, "Software\\Microsoft\\Microsoft Games\\Age of Empires\\1.0",
+                wxRegKey::WOW64ViewMode_32);
             if (key.Exists())
             {
                 if (key.QueryValue("EXE Path", path))
@@ -357,7 +409,8 @@ void OpenSaveDialog::OnPathFromRegistry(wxCommandEvent &event)
         }
         case EV_RoR:
         {
-            wxRegKey key(wxRegKey::HKLM, "Software\\Microsoft\\Microsoft Games\\Age of Empires Expansion\\1.0", wxRegKey::WOW64ViewMode_32);
+            wxRegKey key(wxRegKey::HKLM, "Software\\Microsoft\\Microsoft Games\\Age of Empires Expansion\\1.0",
+                wxRegKey::WOW64ViewMode_32);
             if (key.Exists())
             {
                 if (key.QueryValue("EXE Path", path))
@@ -371,7 +424,8 @@ void OpenSaveDialog::OnPathFromRegistry(wxCommandEvent &event)
         }
         case EV_AoK:
         {
-            wxRegKey key(wxRegKey::HKLM, "Software\\Microsoft\\Microsoft Games\\Age of Empires\\2.0", wxRegKey::WOW64ViewMode_32);
+            wxRegKey key(wxRegKey::HKLM, "Software\\Microsoft\\Microsoft Games\\Age of Empires\\2.0",
+                wxRegKey::WOW64ViewMode_32);
             if (key.Exists())
             {
                 if (key.QueryValue("EXE Path", path))
@@ -387,7 +441,9 @@ void OpenSaveDialog::OnPathFromRegistry(wxCommandEvent &event)
         case EV_UP:
         case EV_TCV:
         {
-            wxRegKey key(wxRegKey::HKLM, "Software\\Microsoft\\Microsoft Games\\Age of Empires II: The Conquerors Expansion\\1.0", wxRegKey::WOW64ViewMode_32);
+            wxRegKey key(wxRegKey::HKLM,
+                "Software\\Microsoft\\Microsoft Games\\Age of Empires II: The Conquerors Expansion\\1.0",
+                wxRegKey::WOW64ViewMode_32);
             if (key.Exists())
             {
                 if (key.QueryValue("EXE Path", path))
@@ -401,7 +457,9 @@ void OpenSaveDialog::OnPathFromRegistry(wxCommandEvent &event)
         }
         case EV_SWGB:
         {
-            wxRegKey key(wxRegKey::HKLM, "Software\\LucasArts Entertainment Company LLC\\Star Wars Galactic Battlegrounds\\1.0", wxRegKey::WOW64ViewMode_32);
+            wxRegKey key(wxRegKey::HKLM,
+                "Software\\LucasArts Entertainment Company LLC\\Star Wars Galactic Battlegrounds\\1.0",
+                wxRegKey::WOW64ViewMode_32);
             if (key.Exists())
             {
                 if (key.QueryValue("Game Path", path))
@@ -416,7 +474,9 @@ void OpenSaveDialog::OnPathFromRegistry(wxCommandEvent &event)
         }
         case EV_CC:
         {
-            wxRegKey key(wxRegKey::HKLM, "Software\\LucasArts Entertainment Company LLC\\Star Wars Galactic Battlegrounds: Clone Campaigns\\1.0", wxRegKey::WOW64ViewMode_32);
+            wxRegKey key(wxRegKey::HKLM,
+                "Software\\LucasArts Entertainment Company LLC\\Star Wars Galactic Battlegrounds: Clone Campaigns\\1.0",
+                wxRegKey::WOW64ViewMode_32);
             if (key.Exists())
             {
                 if (key.QueryValue("Game Path", path))
@@ -432,7 +492,9 @@ void OpenSaveDialog::OnPathFromRegistry(wxCommandEvent &event)
         case EV_EF:
         case EV_EF2:
         {
-            wxRegKey key(wxRegKey::HKLM, "Software\\LucasArts Entertainment Company LLC\\Star Wars Galactic Battlegrounds: Clone Campaigns\\1.0", wxRegKey::WOW64ViewMode_32);
+            wxRegKey key(wxRegKey::HKLM,
+                "Software\\LucasArts Entertainment Company LLC\\Star Wars Galactic Battlegrounds: Clone Campaigns\\1.0",
+                wxRegKey::WOW64ViewMode_32);
             if (key.Exists())
             {
                 path_src = 2;
@@ -450,12 +512,15 @@ void OpenSaveDialog::OnPathFromRegistry(wxCommandEvent &event)
     }
     CheckBox_CustomDefault->SetValue(customx);
     Path_CustomDefault->SetPath(custom);
-    if (path.empty()) wxMessageBox("No registry entry found.", "Advanced Genie Editor");
+    if (path.empty())
+    {
+        wxMessageBox("No registry entry found.", "Advanced Genie Editor");
+    }
 }
 #endif
 
-PairedCheckBox::PairedCheckBox(wxWindow *parent, const wxString &label, wxWindow **pair)
-    : wxCheckBox(parent, wxID_ANY, label)
+PairedCheckBox::PairedCheckBox(wxWindow *parent, const wxString &label, wxWindow **pair) :
+    wxCheckBox(parent, wxID_ANY, label)
 {
     window_pair = pair;
 }

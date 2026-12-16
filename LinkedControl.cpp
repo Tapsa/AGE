@@ -2,8 +2,7 @@
 #include "CustomTextControls.h"
 #include "LinkedControl.h"
 
-LinkedControl::LinkedControl(AGETextCtrl* link) :
-    TextControl(link)
+LinkedControl::LinkedControl(AGETextCtrl *link) : TextControl(link)
 {
     TakeControl();
 }

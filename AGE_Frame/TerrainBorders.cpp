@@ -4,11 +4,13 @@
 
 std::string AGE_Frame::GetTerrainBorderName(int index) const
 {
-    if (dataset->TerrainBlock.TerrainBorders[index].Name.empty() && dataset->TerrainBlock.TerrainBorders[index].Name2.empty())
+    if (dataset->TerrainBlock.TerrainBorders[index].Name.empty() &&
+        dataset->TerrainBlock.TerrainBorders[index].Name2.empty())
     {
         return "Border " + FormatInt(index);
     }
-    return std::format("{} - {}", dataset->TerrainBlock.TerrainBorders[index].Name, dataset->TerrainBlock.TerrainBorders[index].Name2);
+    return std::format(
+        "{} - {}", dataset->TerrainBlock.TerrainBorders[index].Name, dataset->TerrainBlock.TerrainBorders[index].Name2);
 }
 
 void AGE_Frame::OnTerrainBordersSearch(wxCommandEvent &event)
@@ -19,9 +21,9 @@ void AGE_Frame::OnTerrainBordersSearch(wxCommandEvent &event)
 
 void AGE_Frame::ListTerrainBorders(bool all)
 {
-    if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+    if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
     {
-       InitTerrainBlends();
+        InitTerrainBlends();
     }
     else
     {
@@ -39,7 +41,7 @@ void AGE_Frame::InitTerrainBlends()
 
     // Just do dirty work here.
     std::multimap<unsigned, unsigned> blendMap;
-    for(size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
     {
         blendMap.emplace(dataset->TerrainBlock.Terrains[loop].BlendPriority, loop);
     }
@@ -63,45 +65,45 @@ void AGE_Frame::InitTerrainBlends()
     size_t name_count = Borders_ListV->names.size();
 
     Borders_ListV->SetItemCount(name_count);
-    if(name_count)
+    if (name_count)
     {
         // Set selections and first visible item.
-        if(first_selected == wxNOT_FOUND)
+        if (first_selected == wxNOT_FOUND)
         {
             first_selected = 0;
         }
         Borders_ListV->DeselectAll();
-        if(first_selected >= name_count)
+        if (first_selected >= name_count)
         {
             first_selected = name_count - 1;
         }
         Borders_ListV->ScrollToRow(first_visible);
-        if(Reselection && BorderIDs.size())
+        if (Reselection && BorderIDs.size())
         {
             // Select old indexes again.
             // As the items are not sorted by
             std::map<unsigned, unsigned> listMap;
-            for(size_t loop = 0; loop < name_count; ++loop)
+            for (size_t loop = 0; loop < name_count; ++loop)
             {
                 listMap.emplace(Borders_ListV->indexes[loop], loop);
             }
             first_selected = 0;
-            for(size_t loop = BorderIDs.size(); loop--> 0;)
+            for (size_t loop = BorderIDs.size(); loop-- > 0;)
             {
                 auto it = listMap.find(BorderIDs[loop]);
-                if(it != listMap.end())
+                if (it != listMap.end())
                 {
                     Borders_ListV->Select(it->second, true);
                     first_selected = it->second;
                 }
             }
         }
-        if(!Borders_ListV->GetSelectedCount())
+        if (!Borders_ListV->GetSelectedCount())
         {
             Borders_ListV->Select(first_selected, true);
         }
         Borders_ListV->EnsureVisible(first_selected);
-        if(How2List != ListMode::SEARCH)
+        if (How2List != ListMode::SEARCH)
         {
             Borders_ListV->SetFocus();
         }
@@ -154,13 +156,18 @@ void AGE_Frame::OnTerrainBorderSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, Borders_ListV, BorderIDs);
 
-    if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+    if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+    {
         return;
+    }
 
-    for (AGETextCtrl *box : uiGroupBorder) box->clear();
+    for (AGETextCtrl *box : uiGroupBorder)
+    {
+        box->clear();
+    }
 
-    genie::TerrainBorder * BorderPointer = 0;
-    for(size_t sel = selections; sel--> 0;)
+    genie::TerrainBorder *BorderPointer = 0;
+    for (size_t sel = selections; sel-- > 0;)
     {
         BorderPointer = &dataset->TerrainBlock.TerrainBorders[BorderIDs[sel]];
 
@@ -168,11 +175,13 @@ void AGE_Frame::OnTerrainBorderSelect(wxCommandEvent &event)
         Borders_Random->prepend(&BorderPointer->Random);
         Borders_Name[0]->prepend(&BorderPointer->Name);
         Borders_Name[1]->prepend(&BorderPointer->Name2);
-        if(GenieVersion >= genie::GV_AoEB)
-        Borders_SLP->prepend(&BorderPointer->SLP);
+        if (GenieVersion >= genie::GV_AoEB)
+        {
+            Borders_SLP->prepend(&BorderPointer->SLP);
+        }
         Borders_ShapePtr->prepend(&BorderPointer->ShapePtr);
         Borders_Sound->prepend(&BorderPointer->SoundID);
-        for(size_t loop = 0; loop < 3; ++loop)
+        for (size_t loop = 0; loop < 3; ++loop)
         {
             Borders_Colors[loop]->prepend(&BorderPointer->Colors[loop]);
         }
@@ -190,11 +199,14 @@ void AGE_Frame::OnTerrainBorderSelect(wxCommandEvent &event)
         Borders_Terrain->prepend(&BorderPointer->UnderlayTerrain);
         Borders_BorderStyle->prepend(&BorderPointer->BorderStyle);
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected border: %d",
-        selections, selections > 0 ? BorderIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected border: {}", selections, selections > 0 ? BorderIDs.front() : -1), 0);
 
-    for (AGETextCtrl *box : uiGroupBorder) box->update();
-    if(BorderPointer && !palettes.empty() && !palettes.front().empty())
+    for (AGETextCtrl *box : uiGroupBorder)
+    {
+        box->update();
+    }
+    if (BorderPointer && !palettes.empty() && !palettes.front().empty())
     {
         genie::Color high = palettes.front()[(uint8_t)BorderPointer->Colors[0]];
         genie::Color med = palettes.front()[(uint8_t)BorderPointer->Colors[1]];
@@ -204,13 +216,19 @@ void AGE_Frame::OnTerrainBorderSelect(wxCommandEvent &event)
         setForeAndBackColors(Borders_Colors[2], wxColour(low.r, low.g, low.b));
         borderSLP.slpID = BorderPointer->SLP;
     }
-    else borderSLP.slpID = -1;
+    else
+    {
+        borderSLP.slpID = -1;
+    }
     ListTerrainBorderTileTypes();
 }
 
 void AGE_Frame::OnTerrainBordersCopy(wxCommandEvent &event)
 {
-    if(!Borders_ListV->GetSelectedCount()) return;
+    if (!Borders_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TerrainBlock.TerrainBorders, BorderIDs, copies.TerrainBorder);
@@ -219,7 +237,10 @@ void AGE_Frame::OnTerrainBordersCopy(wxCommandEvent &event)
 
 void AGE_Frame::OnTerrainBordersPaste(wxCommandEvent &event)
 {
-    if(!Borders_ListV->GetSelectedCount()) return;
+    if (!Borders_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TerrainBlock.TerrainBorders, BorderIDs, copies.TerrainBorder, false);
@@ -229,26 +250,29 @@ void AGE_Frame::OnTerrainBordersPaste(wxCommandEvent &event)
 void AGE_Frame::OnTerrainBordersMoveUp(wxCommandEvent &event)
 {
     size_t selections = Borders_ListV->GetSelectedCount();
-    if(!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, Borders_ListV, BorderIDs);
     int32_t lowest = 70000;
-    for(size_t sel = 0; sel < selections; ++sel)
+    for (size_t sel = 0; sel < selections; ++sel)
     {
         lowest = std::min(lowest, dataset->TerrainBlock.Terrains[BorderIDs[sel]].BlendPriority);
     }
     int32_t newLow = lowest - 1;
     // Patch any terrain found to have same blend level.
-    for(size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
     {
-        if(dataset->TerrainBlock.Terrains[loop].BlendPriority == newLow)
+        if (dataset->TerrainBlock.Terrains[loop].BlendPriority == newLow)
         {
             dataset->TerrainBlock.Terrains[loop].BlendPriority = lowest;
         }
     }
     // Loop through terrains and patch their blend level.
-    for(size_t sel = 0; sel < selections; ++sel)
+    for (size_t sel = 0; sel < selections; ++sel)
     {
         dataset->TerrainBlock.Terrains[BorderIDs[sel]].BlendPriority = newLow;
     }
@@ -258,26 +282,29 @@ void AGE_Frame::OnTerrainBordersMoveUp(wxCommandEvent &event)
 void AGE_Frame::OnTerrainBordersMoveDown(wxCommandEvent &event)
 {
     size_t selections = Borders_ListV->GetSelectedCount();
-    if(!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, Borders_ListV, BorderIDs);
     int32_t highest = 0;
-    for(size_t sel = 0; sel < selections; ++sel)
+    for (size_t sel = 0; sel < selections; ++sel)
     {
         highest = std::max(highest, dataset->TerrainBlock.Terrains[BorderIDs[sel]].BlendPriority);
     }
     int32_t newHigh = highest + 1;
     // Patch any terrain found to have same blend level.
-    for(size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
     {
-        if(dataset->TerrainBlock.Terrains[loop].BlendPriority == newHigh)
+        if (dataset->TerrainBlock.Terrains[loop].BlendPriority == newHigh)
         {
             dataset->TerrainBlock.Terrains[loop].BlendPriority = highest;
         }
     }
     // Loop through terrains and patch their blend level.
-    for(size_t sel = 0; sel < selections; ++sel)
+    for (size_t sel = 0; sel < selections; ++sel)
     {
         dataset->TerrainBlock.Terrains[BorderIDs[sel]].BlendPriority = newHigh;
     }
@@ -288,16 +315,16 @@ std::string AGE_Frame::GetTerrainBorderTileTypeName(int index) const
 {
     switch (index)
     {
-        case 0: return "Flat Tile";
-        case 1: return "Hillside Tile N";
-        case 2: return "Hillside Tile S";
-        case 3: return "Hillside Tile E";
-        case 4: return "Hillside Tile W";
-        case 5: return "Hillside Tile NE";
-        case 6: return "Hillside Tile SE";
-        case 7: return "Hillside Tile NW";
-        case 8: return "Hillside Tile SW";
-        case 9: return "Pit Pair Tile N";
+        case 0:  return "Flat Tile";
+        case 1:  return "Hillside Tile N";
+        case 2:  return "Hillside Tile S";
+        case 3:  return "Hillside Tile E";
+        case 4:  return "Hillside Tile W";
+        case 5:  return "Hillside Tile NE";
+        case 6:  return "Hillside Tile SE";
+        case 7:  return "Hillside Tile NW";
+        case 8:  return "Hillside Tile SW";
+        case 9:  return "Pit Pair Tile N";
         case 10: return "Pit Pair Tile S";
         case 11: return "Pit Pair Tile E";
         case 12: return "Pit Pair Tile W";
@@ -353,27 +380,36 @@ void AGE_Frame::OnTerrainBorderTileTypeSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnTerrainBorderTileTypeCopy(wxCommandEvent &event)
 {
-    if(!Borders_TileTypes_ListV->GetSelectedCount()) return;
+    if (!Borders_TileTypes_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    CopyFromList(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders, BorderTileTypeIDs, copies.BorderBorder);
+    CopyFromList(
+        dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders, BorderTileTypeIDs, copies.BorderBorder);
     Borders_TileTypes_ListV->SetFocus();
 }
 
 void AGE_Frame::OnTerrainBorderTileTypePaste(wxCommandEvent &event)
 {
-    if(!Borders_TileTypes_ListV->GetSelectedCount()) return;
+    if (!Borders_TileTypes_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteToList(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders, BorderTileTypeIDs, copies.BorderBorder, false);
+    PasteToList(
+        dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders, BorderTileTypeIDs, copies.BorderBorder, false);
     ListTerrainBorderTileTypes();
 }
 
 void AGE_Frame::OnTerrainBorderTileTypeCopyToBorders(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < BorderIDs.size(); ++loop)
+    for (size_t loop = 1; loop < BorderIDs.size(); ++loop)
     {
-        dataset->TerrainBlock.TerrainBorders[BorderIDs[loop]].Borders = dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders;
+        dataset->TerrainBlock.TerrainBorders[BorderIDs[loop]].Borders =
+            dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders;
     }
 }
 
@@ -399,7 +435,9 @@ void AGE_Frame::ListTerrainBorderBorderShapes()
 
     if (!BorderTileTypeIDs.empty())
     {
-        for (size_t loop = 0; loop < dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()].size(); ++loop)
+        for (size_t loop = 0;
+            loop < dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()].size();
+            ++loop)
         {
             std::string Name = std::format("{} - {}", FormatInt(loop), GetTerrainBorderBorderShapeName(loop));
             if (SearchMatches(Name))
@@ -422,66 +460,89 @@ void AGE_Frame::OnTerrainBorderBorderShapeSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, Borders_BorderShapes_ListV, BorderShapeIDs);
 
-    for (AGETextCtrl *box : uiGroupBorderFrame) box->clear();
-
-    genie::FrameData * FramePointer = 0;
-    for(size_t loop = selections; loop--> 0;)
+    for (AGETextCtrl *box : uiGroupBorderFrame)
     {
-        FramePointer = &dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()][BorderShapeIDs[loop]];
+        box->clear();
+    }
+
+    genie::FrameData *FramePointer = 0;
+    for (size_t loop = selections; loop-- > 0;)
+    {
+        FramePointer = &dataset->TerrainBlock.TerrainBorders[BorderIDs.front()]
+                            .Borders[BorderTileTypeIDs.front()][BorderShapeIDs[loop]];
 
         Borders_FrameID->prepend(&FramePointer->FrameCount);
         Borders_Flag1->prepend(&FramePointer->AngleCount);
         Borders_Flag2->prepend(&FramePointer->ShapeID);
     }
-    if(FramePointer)
+    if (FramePointer)
+    {
         borderSLP.frameID = FramePointer->ShapeID;
+    }
     Border_Shape_SLP->Refresh();
 
-    for (AGETextCtrl *box : uiGroupBorderFrame) box->update();
+    for (AGETextCtrl *box : uiGroupBorderFrame)
+    {
+        box->update();
+    }
 }
 
 void AGE_Frame::OnDrawBorderSLP(wxPaintEvent &event)
 {
     wxBufferedPaintDC dc(Border_Shape_SLP);
     dc.Clear();
-    if(borderSLP.slpID == -1)
+    if (borderSLP.slpID == -1)
     {
         dc.DrawLabel("No SLP", wxNullBitmap, wxRect(0, 0, 100, 40));
         return;
     }
-    if(borderSLP.frameID == -1)
+    if (borderSLP.frameID == -1)
     {
         dc.DrawLabel("U w0t m8", wxNullBitmap, wxRect(0, 0, 100, 40));
         return;
     }
-    if(UseDRS && LoadSLP(&borderSLP)) FrameToBitmap(&borderSLP);
-    if(borderSLP.bitmap.IsOk())
-    dc.DrawBitmap(borderSLP.bitmap, 0, 0, true);
+    if (UseDRS && LoadSLP(&borderSLP))
+    {
+        FrameToBitmap(&borderSLP);
+    }
+    if (borderSLP.bitmap.IsOk())
+    {
+        dc.DrawBitmap(borderSLP.bitmap, 0, 0, true);
+    }
 }
 
 void AGE_Frame::OnTerrainBorderBorderShapeCopy(wxCommandEvent &event)
 {
-    if(!Borders_BorderShapes_ListV->GetSelectedCount()) return;
+    if (!Borders_BorderShapes_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    CopyFromList(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()], BorderShapeIDs, copies.FrameData);
+    CopyFromList(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()],
+        BorderShapeIDs, copies.FrameData);
     Borders_BorderShapes_ListV->SetFocus();
 }
 
 void AGE_Frame::OnTerrainBorderBorderShapePaste(wxCommandEvent &event)
 {
-    if(!Borders_BorderShapes_ListV->GetSelectedCount()) return;
+    if (!Borders_BorderShapes_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    PasteToList(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()], BorderShapeIDs, copies.FrameData, false);
+    PasteToList(dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()],
+        BorderShapeIDs, copies.FrameData, false);
     ListTerrainBorderBorderShapes();
 }
 
 void AGE_Frame::OnTerrainBorderBorderShapeCopyToBorders(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < BorderTileTypeIDs.size(); ++loop)
+    for (size_t loop = 1; loop < BorderTileTypeIDs.size(); ++loop)
     {
-        dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs[loop]] = dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()];
+        dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs[loop]] =
+            dataset->TerrainBlock.TerrainBorders[BorderIDs.front()].Borders[BorderTileTypeIDs.front()];
     }
 }
 
@@ -516,7 +577,7 @@ void AGE_Frame::CreateTerrainBorderControls()
     Borders_Random_Holder = new wxBoxSizer(wxVERTICAL);
     Borders_Random_Text = new SolidText(Tab_TerrainBorders, " Random");
     Borders_Random = new NumberControl(CUByte, Tab_TerrainBorders, this, &uiGroupBorder, true, AGETextCtrl::SMALL);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Borders_Name_Holder[loop] = new wxBoxSizer(wxVERTICAL);
         Borders_Name[loop] = new StringControl(Tab_TerrainBorders, this, &uiGroupBorder, 13, false);
@@ -536,8 +597,11 @@ void AGE_Frame::CreateTerrainBorderControls()
     Borders_Colors_Holder = new wxBoxSizer(wxVERTICAL);
     Borders_Colors_Grid = new wxGridSizer(3, 0, 0);
     Borders_Colors_Text = new SolidText(Tab_TerrainBorders, " Minimap Colors");
-    for(size_t loop = 0; loop < 3; ++loop)
-    Borders_Colors[loop] = new NumberControl(CUByte, Tab_TerrainBorders, this, &uiGroupBorder, true, AGETextCtrl::SMALL);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Borders_Colors[loop] =
+            new NumberControl(CUByte, Tab_TerrainBorders, this, &uiGroupBorder, true, AGETextCtrl::SMALL);
+    }
     Borders_DrawTerrain_Holder = new wxBoxSizer(wxVERTICAL);
     Borders_DrawTerrain_Text = new SolidText(Tab_TerrainBorders, " Draw Terrain");
     Borders_DrawTerrain = new NumberControl(CShort, Tab_TerrainBorders, this, &uiGroupBorder);
@@ -550,7 +614,8 @@ void AGE_Frame::CreateTerrainBorderControls()
     Borders_BorderStyle_Holder = new wxBoxSizer(wxVERTICAL);
     Borders_BorderStyle_Text = new SolidText(Tab_TerrainBorders, " Border Style *");
     Borders_BorderStyle = new NumberControl(CShort, Tab_TerrainBorders, this, &uiGroupBorder);
-    Borders_BorderStyle->SetToolTip("This has something to do with all 19 tile types\nMickey's DAT had this removed and\ninstead added one border shape to each 19 tile types");
+    Borders_BorderStyle->SetToolTip("This has something to do with all 19 tile types\nMickey's DAT had this removed "
+                                    "and\ninstead added one border shape to each 19 tile types");
 
     Borders_FrameData = new wxBoxSizer(wxHORIZONTAL);
     Borders_Borders_Holder = new wxStaticBoxSizer(wxHORIZONTAL, Tab_TerrainBorders, "Borders");
@@ -561,7 +626,8 @@ void AGE_Frame::CreateTerrainBorderControls()
     Borders_TileTypes_ListV = new ProperList(Tab_TerrainBorders, ASize(200, 220));
     TileTypes_Copy = new wxButton(Tab_TerrainBorders, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     TileTypes_Paste = new wxButton(Tab_TerrainBorders, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    TileTypes_CopyToBorders = new wxButton(Tab_TerrainBorders, wxID_ANY, "Copy all to selected terrain borders", wxDefaultPosition, wxSize(10, -1));
+    TileTypes_CopyToBorders = new wxButton(
+        Tab_TerrainBorders, wxID_ANY, "Copy all to selected terrain borders", wxDefaultPosition, wxSize(10, -1));
     Borders_BorderShapes = new wxStaticBoxSizer(wxVERTICAL, Tab_TerrainBorders, "Border Shapes");
     Borders_BorderShapes_Buttons = new wxGridSizer(2, 0, 0);
     Borders_BorderShapes_Search = new wxTextCtrl(Tab_TerrainBorders, wxID_ANY);
@@ -569,7 +635,8 @@ void AGE_Frame::CreateTerrainBorderControls()
     Borders_BorderShapes_ListV = new ProperList(Tab_TerrainBorders, ASize(200, 220));
     BorderShapes_Copy = new wxButton(Tab_TerrainBorders, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     BorderShapes_Paste = new wxButton(Tab_TerrainBorders, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    BorderShapes_CopyToBorders = new wxButton(Tab_TerrainBorders, wxID_ANY, "Copy all to selected tile types", wxDefaultPosition, wxSize(10, -1));
+    BorderShapes_CopyToBorders = new wxButton(
+        Tab_TerrainBorders, wxID_ANY, "Copy all to selected tile types", wxDefaultPosition, wxSize(10, -1));
 
     Borders_FrameArea_Holder = new wxBoxSizer(wxVERTICAL);
     Borders_FrameID_Holder = new wxBoxSizer(wxVERTICAL);
@@ -624,7 +691,7 @@ void AGE_Frame::CreateTerrainBorderControls()
     Borders_Drawn_Text = new SolidText(Tab_TerrainBorders, " Drawn");
     Borders_Drawn = new NumberControl(CUByte, Tab_TerrainBorders, this, &uiGroupBorder);
 
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Borders_Name_Holder[loop]->Add(Borders_Name_Text[loop]);
         Borders_Name_Holder[loop]->Add(Borders_Name[loop]);
@@ -661,8 +728,10 @@ void AGE_Frame::CreateTerrainBorderControls()
     Borders_ShapePtr_Holder->Add(Borders_ShapePtr);
     Borders_Sound_Holder->Add(Borders_Sound_Text);
     Borders_Sound_Holder->Add(Borders_Sound, 0, wxEXPAND);
-    for(size_t loop = 0; loop < 3; ++loop)
-    Borders_Colors_Grid->Add(Borders_Colors[loop]);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Borders_Colors_Grid->Add(Borders_Colors[loop]);
+    }
     Borders_Colors_Holder->Add(Borders_Colors_Text);
     Borders_Colors_Holder->Add(Borders_Colors_Grid);
     Borders_DrawTerrain_Holder->Add(Borders_DrawTerrain_Text);
@@ -781,19 +850,19 @@ void AGE_Frame::CreateTerrainBorderControls()
     BorderShapes_Paste->Bind(wxEVT_BUTTON, &AGE_Frame::OnTerrainBorderBorderShapePaste, this);
     BorderShapes_CopyToBorders->Bind(wxEVT_BUTTON, &AGE_Frame::OnTerrainBorderBorderShapeCopyToBorders, this);
 
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
-        Borders_Name[loop]->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+        Borders_Name[loop]->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
         {
             event.Skip();
-            if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+            if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
             {
                 ListTerrainBorders();
             }
         });
-        Borders_Name[loop]->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+        Borders_Name[loop]->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
         {
-            static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+            static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
             ListTerrainBorders();
         });
     }
@@ -804,19 +873,21 @@ void AGE_Frame::CreateTerrainBorderControls()
     Borders_Flag2->Bind(wxEVT_KILL_FOCUS, &AGE_Frame::OnKillFocus_Borders, this);
     Borders_Flag2->Bind(wxEVT_TEXT_ENTER, &AGE_Frame::OnEnter_Borders, this);
     Border_Shape_SLP->Bind(wxEVT_PAINT, &AGE_Frame::OnDrawBorderSLP, this);
-    Border_Shape_SLP->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent&){});
+    Border_Shape_SLP->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent &)
+    {
+    });
 }
 
 void AGE_Frame::OnEnter_Borders(wxCommandEvent &event)
 {
-    static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+    static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
     ListTerrainBorderTileTypes();
 }
 
 void AGE_Frame::OnKillFocus_Borders(wxFocusEvent &event)
 {
     event.Skip();
-    if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+    if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
     {
         ListTerrainBorderTileTypes();
     }

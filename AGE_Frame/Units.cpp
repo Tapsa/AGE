@@ -22,45 +22,48 @@ std::string AGE_Frame::GetUnitName(int index, short civ, bool filter) const
     if (UseDynamicUnitName)
     {
         auto ConvertStringID = [&](int32_t id)
+        {
+            if (GenieVersion >= genie::GV_SWGB)
             {
-                if (GenieVersion >= genie::GV_SWGB)
+                int civ_index = civ > 0 ? civ - 1 : 0;
+                if (dataset->Civs[civ].Units[index].Class == 58) //Workers
                 {
-                    int civ_index = civ > 0 ? civ - 1 : 0;
-                    if (dataset->Civs[civ].Units[index].Class == 58) //Workers
+                    int offset = 100000;
+                    int items = 6;
+
+                    if (civ_index >= 6)
                     {
-                        int offset = 100000;
-                        int items = 6;
-                        
-                        if (civ_index >= 6)
-                        {
-                            offset = swgbOffsets.worker;
-                            items = dataset->Civs.size() - 1 - 6;
-                            civ_index -= 6;
-                        }
-                        return (offset + civ_index + items * (id - 5001)) & 0xFFFF;
+                        offset = swgbOffsets.worker;
+                        items = dataset->Civs.size() - 1 - 6;
+                        civ_index -= 6;
                     }
-                    else if (index == 931) //Cargo Trader
-                    {
-                        return (swgbOffsets.cargo_trader + civ_index) & 0xFFFF;
-                    }
-                    else if (index == 434) //Commander
-                    {
-                        return (swgbOffsets.commander + civ_index) & 0xFFFF;
-                    }
-                    else if (index == 104) //Temple
-                    {
-                        return (swgbOffsets.temple + civ_index) & 0xFFFF;
-                    }
-                    else
-                        return id;
+                    return (offset + civ_index + items * (id - 5001)) & 0xFFFF;
+                }
+                else if (index == 931) //Cargo Trader
+                {
+                    return (swgbOffsets.cargo_trader + civ_index) & 0xFFFF;
+                }
+                else if (index == 434) //Commander
+                {
+                    return (swgbOffsets.commander + civ_index) & 0xFFFF;
+                }
+                else if (index == 104) //Temple
+                {
+                    return (swgbOffsets.temple + civ_index) & 0xFFFF;
                 }
                 else
                 {
                     return id;
                 }
-            };
+            }
+            else
+            {
+                return id;
+            }
+        };
 
-        std::string DynamicName = GetLocalizedString(ConvertStringID(dataset->Civs[civ].Units[index].LanguageDLLName), 64);
+        std::string DynamicName =
+            GetLocalizedString(ConvertStringID(dataset->Civs[civ].Units[index].LanguageDLLName), 64);
         if (!DynamicName.empty())
         {
             return name + DynamicName;
@@ -73,1115 +76,1484 @@ std::string AGE_Frame::GetUnitName(int index, short civ, bool filter) const
     return name + "New Unit";
 }
 
-#define UF30 unit_ptr->Type < 30 || unit_ptr->Type > 80 ? "NA" :
-#define UF40 unit_ptr->Type < 40 || unit_ptr->Type > 80 ? "NA" :
-#define UF50 unit_ptr->Type < 50 || unit_ptr->Type > 80 ? "NA" :
-#define UF60 unit_ptr->Type != 60 ? "NA" :
-#define UF70 unit_ptr->Type != 70 && unit_ptr->Type != 80 ? "NA" :
-#define UF80 unit_ptr->Type != 80 ? "NA" :
+#define UF30 unit_ptr->Type < 30 || unit_ptr->Type > 80 ? "NA":
+#define UF40 unit_ptr->Type < 40 || unit_ptr->Type > 80 ? "NA":
+#define UF50 unit_ptr->Type < 50 || unit_ptr->Type > 80 ? "NA":
+#define UF60 unit_ptr->Type != 60 ? "NA":
+#define UF70 unit_ptr->Type != 70 && unit_ptr->Type != 80 ? "NA":
+#define UF80 unit_ptr->Type != 80 ? "NA":
 
 void AGE_Frame::PrepUnitSearch()
 {
     UseDynamicUnitName = true;
     UnitFilterFunctions.clear();
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         int selection = Units_SearchFilters[loop]->GetSelection();
-        if(selection < 1) continue;
+        if (selection < 1)
+        {
+            continue;
+        }
         wxString label = unit_filters[selection];
 
         if (label.compare("Type") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "T " + FormatInt(unit_ptr->Type);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "T " + FormatInt(unit_ptr->Type);
+            });
+        }
         else if (label.compare("ID") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "I1 " + FormatInt(unit_ptr->ID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "I1 " + FormatInt(unit_ptr->ID);
+            });
+        }
         else if (label.compare("Language File Name") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "LN " + FormatInt(unit_ptr->LanguageDLLName);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "LN " + FormatInt(unit_ptr->LanguageDLLName);
+            });
+        }
         else if (label.compare("Language File Creation") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "LC " + FormatInt(unit_ptr->LanguageDLLCreation);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "LC " + FormatInt(unit_ptr->LanguageDLLCreation);
+            });
+        }
         else if (label.compare("Class") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "C " + FormatInt(unit_ptr->Class);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "C " + FormatInt(unit_ptr->Class);
+            });
+        }
         else if (label.compare("Standing Graphics") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return std::format("SG {} {}",
-                FormatInt(unit_ptr->StandingGraphic.first),
-                FormatInt(unit_ptr->StandingGraphic.second));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return std::format("SG {} {}", FormatInt(unit_ptr->StandingGraphic.first),
+                    FormatInt(unit_ptr->StandingGraphic.second));
+            });
+        }
         else if (label.compare("Dying Graphics") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return std::format("DG {} {}",
-                FormatInt(unit_ptr->DyingGraphic),
-                FormatInt(unit_ptr->UndeadGraphic));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return std::format("DG {} {}", FormatInt(unit_ptr->DyingGraphic), FormatInt(unit_ptr->UndeadGraphic));
+            });
+        }
         else if (label.compare("Undead Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "DM " + FormatInt(unit_ptr->UndeadMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "DM " + FormatInt(unit_ptr->UndeadMode);
+            });
+        }
         else if (label.compare("Hit Points") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "HP " + FormatInt(unit_ptr->HitPoints);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "HP " + FormatInt(unit_ptr->HitPoints);
+            });
+        }
         else if (label.compare("Line of Sight") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "LS " + FormatFloat(unit_ptr->LineOfSight);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "LS " + FormatFloat(unit_ptr->LineOfSight);
+            });
+        }
         else if (label.compare("Garrison Capacity") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "GC " + FormatInt(unit_ptr->GarrisonCapacity);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "GC " + FormatInt(unit_ptr->GarrisonCapacity);
+            });
+        }
         else if (label.compare("Collision Size XY") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return std::format("SR {} {}",
-                FormatFloat(unit_ptr->CollisionSize.x),
-                FormatFloat(unit_ptr->CollisionSize.y));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return std::format(
+                    "SR {} {}", FormatFloat(unit_ptr->CollisionSize.x), FormatFloat(unit_ptr->CollisionSize.y));
+            });
+        }
         else if (label.compare("Collision Size Z") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "B1 " + FormatFloat(unit_ptr->CollisionSize.z);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "B1 " + FormatFloat(unit_ptr->CollisionSize.z);
+            });
+        }
         else if (label.compare("Train Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "TS " + FormatInt(unit_ptr->TrainSound);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "TS " + FormatInt(unit_ptr->TrainSound);
+            });
+        }
         else if (label.compare("Damage Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "VS " + FormatInt(unit_ptr->DamageSound);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "VS " + FormatInt(unit_ptr->DamageSound);
+            });
+        }
         else if (label.compare("Dead Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "DU " + FormatInt(unit_ptr->DeadUnitID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "DU " + FormatInt(unit_ptr->DeadUnitID);
+            });
+        }
         else if (label.compare("Blood Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "BU " + FormatInt(unit_ptr->BloodUnitID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "BU " + FormatInt(unit_ptr->BloodUnitID);
+            });
+        }
         else if (label.compare("Sort Number") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "PM " + FormatInt(unit_ptr->SortNumber);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "PM " + FormatInt(unit_ptr->SortNumber);
+            });
+        }
         else if (label.compare("Can be Built on") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "AM " + FormatInt(unit_ptr->CanBeBuiltOn);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "AM " + FormatInt(unit_ptr->CanBeBuiltOn);
+            });
+        }
         else if (label.compare("Icon") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "I " + FormatInt(unit_ptr->IconID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "I " + FormatInt(unit_ptr->IconID);
+            });
+        }
         else if (label.compare("Hide in Editor") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "HE " + FormatInt(unit_ptr->HideInEditor);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "HE " + FormatInt(unit_ptr->HideInEditor);
+            });
+        }
         else if (label.compare("Portrait Picture") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "U1 " + FormatInt(unit_ptr->OldPortraitPict);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "U1 " + FormatInt(unit_ptr->OldPortraitPict);
+            });
+        }
         else if (label.compare("Available") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "E " + FormatInt(unit_ptr->Enabled);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "E " + FormatInt(unit_ptr->Enabled);
+            });
+        }
         else if (label.compare("Disabled") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "D " + FormatInt(unit_ptr->Disabled);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "D " + FormatInt(unit_ptr->Disabled);
+            });
+        }
         else if (label.compare("Placement Side Terrain x2") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return std::format("PBT {} PBT {}",
-                FormatInt(unit_ptr->PlacementSideTerrain.first),
-                FormatInt(unit_ptr->PlacementSideTerrain.second));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return std::format("PBT {} PBT {}", FormatInt(unit_ptr->PlacementSideTerrain.first),
+                    FormatInt(unit_ptr->PlacementSideTerrain.second));
+            });
+        }
         else if (label.compare("Placement Terrain x2") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return std::format("PT {} PT {}",
-                FormatInt(unit_ptr->PlacementTerrain.first),
-                FormatInt(unit_ptr->PlacementTerrain.second));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return std::format("PT {} PT {}", FormatInt(unit_ptr->PlacementTerrain.first),
+                    FormatInt(unit_ptr->PlacementTerrain.second));
+            });
+        }
         else if (label.compare("Clearance Size XY") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return std::format("ER {} {}",
-                FormatFloat(unit_ptr->ClearanceSize.first),
-                FormatFloat(unit_ptr->ClearanceSize.second));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return std::format("ER {} {}", FormatFloat(unit_ptr->ClearanceSize.first),
+                    FormatFloat(unit_ptr->ClearanceSize.second));
+            });
+        }
         else if (label.compare("Hill Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "HM " + FormatInt(unit_ptr->HillMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "HM " + FormatInt(unit_ptr->HillMode);
+            });
+        }
         else if (label.compare("Fog Visibility") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "VF " + FormatInt(unit_ptr->FogVisibility);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "VF " + FormatInt(unit_ptr->FogVisibility);
+            });
+        }
         else if (label.compare("Terrain Table") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "TR " + FormatInt(unit_ptr->TerrainRestriction);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "TR " + FormatInt(unit_ptr->TerrainRestriction);
+            });
+        }
         else if (label.compare("Fly Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "FM " + FormatInt(unit_ptr->FlyMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "FM " + FormatInt(unit_ptr->FlyMode);
+            });
+        }
         else if (label.compare("Resource Capacity") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "RC " + FormatInt(unit_ptr->ResourceCapacity);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "RC " + FormatInt(unit_ptr->ResourceCapacity);
+            });
+        }
         else if (label.compare("Resource Decay") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "RD " + FormatFloat(unit_ptr->ResourceDecay);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "RD " + FormatFloat(unit_ptr->ResourceDecay);
+            });
+        }
         else if (label.compare("Blast Defense Level") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "BA " + FormatInt(unit_ptr->BlastDefenseLevel);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "BA " + FormatInt(unit_ptr->BlastDefenseLevel);
+            });
+        }
         else if (label.compare("Combat Level") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "U2 " + FormatInt(unit_ptr->CombatLevel);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "U2 " + FormatInt(unit_ptr->CombatLevel);
+            });
+        }
         else if (label.compare("Interaction Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "IM " + FormatInt(unit_ptr->InteractionMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "IM " + FormatInt(unit_ptr->InteractionMode);
+            });
+        }
         else if (label.compare("Minimap Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "MM " + FormatInt(unit_ptr->MinimapMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "MM " + FormatInt(unit_ptr->MinimapMode);
+            });
+        }
         else if (label.compare("Interface Kind") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "CA " + FormatInt(unit_ptr->InterfaceKind);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "CA " + FormatInt(unit_ptr->InterfaceKind);
+            });
+        }
         else if (label.compare("Multiple Attribute Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "U3A " + FormatFloat(unit_ptr->MultipleAttributeMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "U3A " + FormatFloat(unit_ptr->MultipleAttributeMode);
+            });
+        }
         else if (label.compare("Minimap Color") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "MC " + FormatInt(unit_ptr->MinimapColor);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "MC " + FormatInt(unit_ptr->MinimapColor);
+            });
+        }
         else if (label.compare("Language File Help") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "LH " + FormatInt(unit_ptr->LanguageDLLHelp);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "LH " + FormatInt(unit_ptr->LanguageDLLHelp);
+            });
+        }
         else if (label.compare("Language File Hot Key Text") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "LT " + FormatInt(unit_ptr->LanguageDLLHotKeyText);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "LT " + FormatInt(unit_ptr->LanguageDLLHotKeyText);
+            });
+        }
         else if (label.compare("Hot Key") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("HK{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].HotKeyID));
-            }
-            return UF70 name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
+                {
+                    name += std::format("HK{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].HotKeyID));
+                }
+                return UF70 name;
+            });
+        }
         else if (label.compare("Recyclable") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "US " + FormatInt(unit_ptr->Recyclable);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "US " + FormatInt(unit_ptr->Recyclable);
+            });
+        }
         else if (label.compare("Gatherable") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "IG " + FormatInt(unit_ptr->EnableAutoGather);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "IG " + FormatInt(unit_ptr->EnableAutoGather);
+            });
+        }
         else if (label.compare("Doppelganger on Death") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "DD " + FormatInt(unit_ptr->CreateDoppelgangerOnDeath);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "DD " + FormatInt(unit_ptr->CreateDoppelgangerOnDeath);
+            });
+        }
         else if (label.compare("Gather Group") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "GG " + FormatInt(unit_ptr->ResourceGatherGroup);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "GG " + FormatInt(unit_ptr->ResourceGatherGroup);
+            });
+        }
         else if (label.compare("Occlusion Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "OM " + FormatInt(unit_ptr->OcclusionMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "OM " + FormatInt(unit_ptr->OcclusionMode);
+            });
+        }
         else if (label.compare("Obstruction Type") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "OT " + FormatInt(unit_ptr->ObstructionType);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "OT " + FormatInt(unit_ptr->ObstructionType);
+            });
+        }
         else if (label.compare("Obstruction Class") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "OC " + FormatInt(unit_ptr->ObstructionClass);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "OC " + FormatInt(unit_ptr->ObstructionClass);
+            });
+        }
         else if (label.compare("Trait") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "A " + FormatInt(unit_ptr->Trait);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "A " + FormatInt(unit_ptr->Trait);
+            });
+        }
         else if (label.compare("Civilization") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "Civ " + FormatInt(unit_ptr->Civilization);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "Civ " + FormatInt(unit_ptr->Civilization);
+            });
+        }
         else if (label.compare("Nothing") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "No " + FormatInt(unit_ptr->Nothing);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "No " + FormatInt(unit_ptr->Nothing);
+            });
+        }
         else if (label.compare("Selection Effect") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "SE " + FormatInt(unit_ptr->SelectionEffect);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "SE " + FormatInt(unit_ptr->SelectionEffect);
+            });
+        }
         else if (label.compare("Editor Selection Color") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "EC " + FormatInt(unit_ptr->EditorSelectionColour);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "EC " + FormatInt(unit_ptr->EditorSelectionColour);
+            });
+        }
         else if (label.compare("Selection Size XY") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return std::format("OS {} {}",
-                FormatFloat(unit_ptr->OutlineSize.x),
-                FormatFloat(unit_ptr->OutlineSize.y));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return std::format(
+                    "OS {} {}", FormatFloat(unit_ptr->OutlineSize.x), FormatFloat(unit_ptr->OutlineSize.y));
+            });
+        }
         else if (label.compare("Selection Size Z") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "B2 " + FormatFloat(unit_ptr->OutlineSize.z);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "B2 " + FormatFloat(unit_ptr->OutlineSize.z);
+            });
+        }
         else if (label.compare("Resource Storages") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->ResourceStorages.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("RSD {} {} {} ",
-                    FormatInt(unit_ptr->ResourceStorages[i].Type),
-                    FormatFloat(unit_ptr->ResourceStorages[i].Amount),
-                    FormatInt(unit_ptr->ResourceStorages[i].Flag));
-            }
-            return name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->ResourceStorages.size(); ++i)
+                {
+                    name += std::format("RSD {} {} {} ", FormatInt(unit_ptr->ResourceStorages[i].Type),
+                        FormatFloat(unit_ptr->ResourceStorages[i].Amount),
+                        FormatInt(unit_ptr->ResourceStorages[i].Flag));
+                }
+                return name;
+            });
+        }
         else if (label.compare("Damage Graphic Count") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "DC " + FormatInt(unit_ptr->DamageGraphics.size());
-        });
-        else if (label.compare("Damage Graphics") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->DamageGraphics.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("DGD {} {} {} ",
-                    FormatInt(unit_ptr->DamageGraphics[i].GraphicID),
-                    FormatInt(unit_ptr->DamageGraphics[i].DamagePercent),
-                    FormatInt(unit_ptr->DamageGraphics[i].ApplyMode));
-            }
-            return name.empty() ? "No DGD" : name;
-        });
+                return "DC " + FormatInt(unit_ptr->DamageGraphics.size());
+            });
+        }
+        else if (label.compare("Damage Graphics") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->DamageGraphics.size(); ++i)
+                {
+                    name += std::format("DGD {} {} {} ", FormatInt(unit_ptr->DamageGraphics[i].GraphicID),
+                        FormatInt(unit_ptr->DamageGraphics[i].DamagePercent),
+                        FormatInt(unit_ptr->DamageGraphics[i].ApplyMode));
+                }
+                return name.empty() ? "No DGD" : name;
+            });
+        }
         else if (label.compare("Selection Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "SS " + FormatInt(unit_ptr->SelectionSound);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "SS " + FormatInt(unit_ptr->SelectionSound);
+            });
+        }
         else if (label.compare("Dying Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "DS " + FormatInt(unit_ptr->DyingSound);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "DS " + FormatInt(unit_ptr->DyingSound);
+            });
+        }
         else if (label.compare("Attack Reaction") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "AtM " + FormatInt(unit_ptr->OldAttackReaction);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "AtM " + FormatInt(unit_ptr->OldAttackReaction);
+            });
+        }
         else if (label.compare("Convert Terrain") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "EM " + FormatInt(unit_ptr->ConvertTerrain);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "EM " + FormatInt(unit_ptr->ConvertTerrain);
+            });
+        }
         else if (label.compare("Internal Name") == 0)
         {
             UseDynamicUnitName = false;
             continue;
         }
         else if (label.compare("Internal Name 2") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return unit_ptr->Name2;
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return unit_ptr->Name2;
+            });
+        }
         else if (label.compare("Unitline") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "UL " + FormatInt(unit_ptr->Unitline);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "UL " + FormatInt(unit_ptr->Unitline);
+            });
+        }
         else if (label.compare("Min Tech Level") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "MT " + FormatInt(unit_ptr->MinTechLevel);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "MT " + FormatInt(unit_ptr->MinTechLevel);
+            });
+        }
         else if (label.compare("Copy ID") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "I2 " + FormatInt(unit_ptr->CopyID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "I2 " + FormatInt(unit_ptr->CopyID);
+            });
+        }
         else if (label.compare("Base ID") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "I3 " + FormatInt(unit_ptr->BaseID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "I3 " + FormatInt(unit_ptr->BaseID);
+            });
+        }
         else if (label.compare("Speed") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "S " + FormatFloat(unit_ptr->Speed);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "S " + FormatFloat(unit_ptr->Speed);
+            });
+        }
         else if (label.compare("Tracking ID") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "TI " + FormatInt(unit_ptr->TelemetryID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "TI " + FormatInt(unit_ptr->TelemetryID);
+            });
+        }
         else if (label.compare("Train Wwise Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "TW " + FormatInt(unit_ptr->WwiseTrainSoundID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "TW " + FormatInt(unit_ptr->WwiseTrainSoundID);
+            });
+        }
         else if (label.compare("Damage Wwise Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "VW " + FormatInt(unit_ptr->WwiseDamageSoundID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "VW " + FormatInt(unit_ptr->WwiseDamageSoundID);
+            });
+        }
         else if (label.compare("Selection Wwise Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "SW " + FormatInt(unit_ptr->WwiseSelectionSoundID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "SW " + FormatInt(unit_ptr->WwiseSelectionSoundID);
+            });
+        }
         else if (label.compare("Dying Wwise Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return "DW " + FormatInt(unit_ptr->WwiseDyingSoundID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return "DW " + FormatInt(unit_ptr->WwiseDyingSoundID);
+            });
+        }
 
         else if (label.compare("Walking Graphics") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 std::format("WG {} {}",
-                FormatInt(unit_ptr->DeadFish.WalkingGraphic),
-                FormatInt(unit_ptr->DeadFish.RunningGraphic));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 std::format("WG {} {}", FormatInt(unit_ptr->DeadFish.WalkingGraphic),
+                    FormatInt(unit_ptr->DeadFish.RunningGraphic));
+            });
+        }
         else if (label.compare("Rotation Speed") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "RS " + FormatFloat(unit_ptr->DeadFish.RotationSpeed);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 "RS " + FormatFloat(unit_ptr->DeadFish.RotationSpeed);
+            });
+        }
         else if (label.compare("Size Class") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "U11 " + FormatInt(unit_ptr->DeadFish.OldSizeClass);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 "U11 " + FormatInt(unit_ptr->DeadFish.OldSizeClass);
+            });
+        }
         else if (label.compare("Trailing Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "TU " + FormatInt(unit_ptr->DeadFish.TrackingUnit);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 "TU " + FormatInt(unit_ptr->DeadFish.TrackingUnit);
+            });
+        }
         else if (label.compare("Trailing Unit Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "UU " + FormatInt(unit_ptr->DeadFish.TrackingUnitMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 "UU " + FormatInt(unit_ptr->DeadFish.TrackingUnitMode);
+            });
+        }
         else if (label.compare("Trailing Unit Density") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "UD " + FormatFloat(unit_ptr->DeadFish.TrackingUnitDensity);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 "UD " + FormatFloat(unit_ptr->DeadFish.TrackingUnitDensity);
+            });
+        }
         else if (label.compare("Move Algorithm") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "U16 " + FormatInt(unit_ptr->DeadFish.OldMoveAlgorithm);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 "U16 " + FormatInt(unit_ptr->DeadFish.OldMoveAlgorithm);
+            });
+        }
         else if (label.compare("Rotation Angles") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 std::format("r{} s{} m{} t{} y{}",
-                FormatFloat(unit_ptr->DeadFish.TurnRadius),
-                FormatFloat(unit_ptr->DeadFish.TurnRadiusSpeed),
-                FormatFloat(unit_ptr->DeadFish.MaxYawPerSecondMoving),
-                FormatFloat(unit_ptr->DeadFish.StationaryYawRevolutionTime),
-                FormatFloat(unit_ptr->DeadFish.MaxYawPerSecondStationary));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 std::format("r{} s{} m{} t{} y{}", FormatFloat(unit_ptr->DeadFish.TurnRadius),
+                    FormatFloat(unit_ptr->DeadFish.TurnRadiusSpeed),
+                    FormatFloat(unit_ptr->DeadFish.MaxYawPerSecondMoving),
+                    FormatFloat(unit_ptr->DeadFish.StationaryYawRevolutionTime),
+                    FormatFloat(unit_ptr->DeadFish.MaxYawPerSecondStationary));
+            });
+        }
         else if (label.compare("Min Collision Size Multiplier") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF30 "MK " + FormatFloat(unit_ptr->DeadFish.MinCollisionSizeMultiplier);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF30 "MK " + FormatFloat(unit_ptr->DeadFish.MinCollisionSizeMultiplier);
+            });
+        }
 
         else if (label.compare("Default Task") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "SC " + FormatInt(unit_ptr->Bird.DefaultTaskID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "SC " + FormatInt(unit_ptr->Bird.DefaultTaskID);
+            });
+        }
         else if (label.compare("Search Radius") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "SR " + FormatFloat(unit_ptr->Bird.SearchRadius);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "SR " + FormatFloat(unit_ptr->Bird.SearchRadius);
+            });
+        }
         else if (label.compare("Work Rate") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "WR " + FormatFloat(unit_ptr->Bird.WorkRate);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "WR " + FormatFloat(unit_ptr->Bird.WorkRate);
+            });
+        }
         else if (label.compare("Drop Site Count") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "DSC " + FormatInt(unit_ptr->Bird.DropSites.size());
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "DSC " + FormatInt(unit_ptr->Bird.DropSites.size());
+            });
+        }
         else if (label.compare("Drop Sites") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Bird.DropSites.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("DS{} ", FormatInt(unit_ptr->Bird.DropSites[i]));
-            }
-            return UF40 name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Bird.DropSites.size(); ++i)
+                {
+                    name += std::format("DS{} ", FormatInt(unit_ptr->Bird.DropSites[i]));
+                }
+                return UF40 name;
+            });
+        }
         else if (label.compare("Task Swap Group") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "VM " + FormatInt(unit_ptr->Bird.TaskSwapGroup);
-        });
-        else if (label.compare("Attack Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF40 "AS " + FormatInt(unit_ptr->Bird.AttackSound);
-        });
-        else if (label.compare("Move Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF40 "MS " + FormatInt(unit_ptr->Bird.MoveSound);
-        });
-        else if (label.compare("Run Pattern") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF40 "AM " + FormatInt(unit_ptr->Bird.RunPattern);
-        });
-        else if (label.compare("Task Count") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF40 "CC " + FormatInt(unit_ptr->Bird.TaskList.size());
-        });
-        else if (label.compare("Tasks") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Bird.TaskList.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("TD {} ", FormatInt(unit_ptr->Bird.TaskList[i].ActionType));
-            }
-            return UF40 name.empty() ? "No TD" : name;
-        });
+                return UF40 "VM " + FormatInt(unit_ptr->Bird.TaskSwapGroup);
+            });
+        }
+        else if (label.compare("Attack Sound") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "AS " + FormatInt(unit_ptr->Bird.AttackSound);
+            });
+        }
+        else if (label.compare("Move Sound") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "MS " + FormatInt(unit_ptr->Bird.MoveSound);
+            });
+        }
+        else if (label.compare("Run Pattern") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "AM " + FormatInt(unit_ptr->Bird.RunPattern);
+            });
+        }
+        else if (label.compare("Task Count") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "CC " + FormatInt(unit_ptr->Bird.TaskList.size());
+            });
+        }
+        else if (label.compare("Tasks") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Bird.TaskList.size(); ++i)
+                {
+                    name += std::format("TD {} ", FormatInt(unit_ptr->Bird.TaskList[i].ActionType));
+                }
+                return UF40 name.empty() ? "No TD" : name;
+            });
+        }
         else if (label.compare("Attack Wave Works Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "AW " + FormatInt(unit_ptr->Bird.WwiseAttackSoundID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "AW " + FormatInt(unit_ptr->Bird.WwiseAttackSoundID);
+            });
+        }
         else if (label.compare("Move Wave Works Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF40 "MW " + FormatInt(unit_ptr->Bird.WwiseMoveSoundID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF40 "MW " + FormatInt(unit_ptr->Bird.WwiseMoveSoundID);
+            });
+        }
 
         if (label.compare("Base Armor") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "DA " + FormatInt(unit_ptr->Type50.BaseArmor);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "DA " + FormatInt(unit_ptr->Type50.BaseArmor);
+            });
+        }
         else if (label.compare("Attack Count") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "AtC " + FormatInt(unit_ptr->Type50.Attacks.size());
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "AtC " + FormatInt(unit_ptr->Type50.Attacks.size());
+            });
+        }
         else if (label.compare("Attacks") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Type50.Attacks.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("C{} ", FormatInt(unit_ptr->Type50.Attacks[i].Class));
-            }
-            return UF50 name.empty() ? "No AtC" : name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Type50.Attacks.size(); ++i)
+                {
+                    name += std::format("C{} ", FormatInt(unit_ptr->Type50.Attacks[i].Class));
+                }
+                return UF50 name.empty() ? "No AtC" : name;
+            });
+        }
         else if (label.compare("Armor Count") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "ArC " + FormatInt(unit_ptr->Type50.Armours.size());
-        });
-        else if (label.compare("Armors") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Type50.Armours.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("C{} ", FormatInt(unit_ptr->Type50.Armours[i].Class));
-            }
-            return UF50 name.empty() ? "No ArC" : name;
-        });
+                return UF50 "ArC " + FormatInt(unit_ptr->Type50.Armours.size());
+            });
+        }
+        else if (label.compare("Armors") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Type50.Armours.size(); ++i)
+                {
+                    name += std::format("C{} ", FormatInt(unit_ptr->Type50.Armours[i].Class));
+                }
+                return UF50 name.empty() ? "No ArC" : name;
+            });
+        }
         else if (label.compare("Terrain Defense Bonus") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "TR " + FormatInt(unit_ptr->Type50.DefenseTerrainBonus);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "TR " + FormatInt(unit_ptr->Type50.DefenseTerrainBonus);
+            });
+        }
         else if (label.compare("Max Range") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "MaxR " + FormatFloat(unit_ptr->Type50.MaxRange);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "MaxR " + FormatFloat(unit_ptr->Type50.MaxRange);
+            });
+        }
         else if (label.compare("Blast Width") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "BW " + FormatFloat(unit_ptr->Type50.BlastWidth);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "BW " + FormatFloat(unit_ptr->Type50.BlastWidth);
+            });
+        }
         else if (label.compare("Reload Time") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "RT " + FormatFloat(unit_ptr->Type50.ReloadTime);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "RT " + FormatFloat(unit_ptr->Type50.ReloadTime);
+            });
+        }
         else if (label.compare("Projectile Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "PU " + FormatInt(unit_ptr->Type50.ProjectileUnitID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "PU " + FormatInt(unit_ptr->Type50.ProjectileUnitID);
+            });
+        }
         else if (label.compare("Accuracy Percent") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "AP " + FormatInt(unit_ptr->Type50.AccuracyPercent);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "AP " + FormatInt(unit_ptr->Type50.AccuracyPercent);
+            });
+        }
         else if (label.compare("Break off Combat") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "TM " + FormatInt(unit_ptr->Type50.BreakOffCombat);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "TM " + FormatInt(unit_ptr->Type50.BreakOffCombat);
+            });
+        }
         else if (label.compare("Frame Delay") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "D " + FormatInt(unit_ptr->Type50.FrameDelay);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "D " + FormatInt(unit_ptr->Type50.FrameDelay);
+            });
+        }
         else if (label.compare("Graphic Displacement") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 std::format("x{} y{} z{}",
-                FormatFloat(unit_ptr->Type50.GraphicDisplacement[0]),
-                FormatFloat(unit_ptr->Type50.GraphicDisplacement[1]),
-                FormatFloat(unit_ptr->Type50.GraphicDisplacement[2]));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 std::format("x{} y{} z{}", FormatFloat(unit_ptr->Type50.GraphicDisplacement[0]),
+                    FormatFloat(unit_ptr->Type50.GraphicDisplacement[1]),
+                    FormatFloat(unit_ptr->Type50.GraphicDisplacement[2]));
+            });
+        }
         else if (label.compare("Blast Attack Level") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "BL " + FormatInt(unit_ptr->Type50.BlastAttackLevel);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "BL " + FormatInt(unit_ptr->Type50.BlastAttackLevel);
+            });
+        }
         else if (label.compare("Blast Damage") == 0)
         {
-            UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
                 return UF50 "BLD " + FormatFloat(unit_ptr->Type50.BlastDamage);
             });
         }
         else if (label.compare("Friendly Fire") == 0)
         {
-            UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
                 return UF50 "FF " + FormatFloat(unit_ptr->Type50.FriendlyFireDamage);
             });
         }
         else if (label.compare("Dmg Reflection") == 0)
         {
-            UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
                 return UF50 "DR " + FormatFloat(unit_ptr->Type50.DamageReflection);
             });
         }
         else if (label.compare("Interrupt Frame") == 0)
         {
-            UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
                 return UF50 "IFr " + FormatInt(unit_ptr->Type50.InterruptFrame);
             });
         }
         else if (label.compare("Min Range") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "MinR " + FormatFloat(unit_ptr->Type50.MinRange);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "MinR " + FormatFloat(unit_ptr->Type50.MinRange);
+            });
+        }
         else if (label.compare("Attack Dispersion") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "AE " + FormatFloat(unit_ptr->Type50.AccuracyDispersion);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "AE " + FormatFloat(unit_ptr->Type50.AccuracyDispersion);
+            });
+        }
         else if (label.compare("Attack Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "AG " + FormatInt(unit_ptr->Type50.AttackGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "AG " + FormatInt(unit_ptr->Type50.AttackGraphic);
+            });
+        }
         else if (label.compare("Attack Graphic 2") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-           return UF50 "AG " + FormatInt(unit_ptr->Type50.AttackGraphic2);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "AG " + FormatInt(unit_ptr->Type50.AttackGraphic2);
+            });
+        }
         else if (label.compare("Displayed Melee Armor") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "DM " + FormatInt(unit_ptr->Type50.DisplayedMeleeArmour);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "DM " + FormatInt(unit_ptr->Type50.DisplayedMeleeArmour);
+            });
+        }
         else if (label.compare("Displayed Attack") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "DP " + FormatInt(unit_ptr->Type50.DisplayedAttack);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "DP " + FormatInt(unit_ptr->Type50.DisplayedAttack);
+            });
+        }
         else if (label.compare("Displayed Range") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "DR " + FormatFloat(unit_ptr->Type50.DisplayedRange);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "DR " + FormatFloat(unit_ptr->Type50.DisplayedRange);
+            });
+        }
         else if (label.compare("Displayed Reload Time") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "DT " + FormatFloat(unit_ptr->Type50.DisplayedReloadTime);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "DT " + FormatFloat(unit_ptr->Type50.DisplayedReloadTime);
+            });
+        }
         else if (label.compare("Bonus Damage Resistance") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF50 "BR " + FormatFloat(unit_ptr->Type50.BonusDamageResistance);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF50 "BR " + FormatFloat(unit_ptr->Type50.BonusDamageResistance);
+            });
+        }
 
         else if (label.compare("Projectile Type") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF60 "SM " + FormatInt(unit_ptr->Projectile.ProjectileType);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF60 "SM " + FormatInt(unit_ptr->Projectile.ProjectileType);
+            });
+        }
         else if (label.compare("Smart Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF60 "CM " + FormatInt(unit_ptr->Projectile.SmartMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF60 "CM " + FormatInt(unit_ptr->Projectile.SmartMode);
+            });
+        }
         else if (label.compare("Hit Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF60 "DA " + FormatInt(unit_ptr->Projectile.HitMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF60 "DA " + FormatInt(unit_ptr->Projectile.HitMode);
+            });
+        }
         else if (label.compare("Vanish Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF60 "PM " + FormatInt(unit_ptr->Projectile.VanishMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF60 "PM " + FormatInt(unit_ptr->Projectile.VanishMode);
+            });
+        }
         else if (label.compare("Area Effect Specials") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF60 "U24 " + FormatInt(unit_ptr->Projectile.AreaEffectSpecials);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF60 "U24 " + FormatInt(unit_ptr->Projectile.AreaEffectSpecials);
+            });
+        }
         else if (label.compare("Projectile Arc") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF60 "PA " + FormatFloat(unit_ptr->Projectile.ProjectileArc);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF60 "PA " + FormatFloat(unit_ptr->Projectile.ProjectileArc);
+            });
+        }
 
         else if (label.compare("Resource Costs") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Creatable.ResourceCosts.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("RCD {} {} {} ",
-                    FormatInt(unit_ptr->Creatable.ResourceCosts[i].Type),
-                    FormatInt(unit_ptr->Creatable.ResourceCosts[i].Amount),
-                    FormatInt(unit_ptr->Creatable.ResourceCosts[i].Flag));
-            }
-            return UF70 name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Creatable.ResourceCosts.size(); ++i)
+                {
+                    name += std::format("RCD {} {} {} ", FormatInt(unit_ptr->Creatable.ResourceCosts[i].Type),
+                        FormatInt(unit_ptr->Creatable.ResourceCosts[i].Amount),
+                        FormatInt(unit_ptr->Creatable.ResourceCosts[i].Flag));
+                }
+                return UF70 name;
+            });
+        }
         else if (label.compare("Train Time") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("TT{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].QueueTime));
-            }
-            return UF70 name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
+                {
+                    name += std::format("TT{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].QueueTime));
+                }
+                return UF70 name;
+            });
+        }
         else if (label.compare("Train Location") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("TL{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].LocationID));
-            }
-            return UF70 name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
+                {
+                    name += std::format("TL{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].LocationID));
+                }
+                return UF70 name;
+            });
+        }
         else if (label.compare("Train Button") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("TB{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].ButtonID));
-            }
-            return UF70 name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Creatable.TrainLocations.size(); i++)
+                {
+                    name += std::format("TB{} ", FormatInt(unit_ptr->Creatable.TrainLocations[i].ButtonID));
+                }
+                return UF70 name;
+            });
+        }
         else if (label.compare("Rear Attack Modifier") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "RAM " + FormatFloat(unit_ptr->Creatable.RearAttackModifier);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "RAM " + FormatFloat(unit_ptr->Creatable.RearAttackModifier);
+            });
+        }
         else if (label.compare("Flank Attack Modifier") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "FAM " + FormatFloat(unit_ptr->Creatable.FlankAttackModifier);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "FAM " + FormatFloat(unit_ptr->Creatable.FlankAttackModifier);
+            });
+        }
         else if (label.compare("Creatable Type") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "U28 " + FormatInt(unit_ptr->Creatable.CreatableType);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "U28 " + FormatInt(unit_ptr->Creatable.CreatableType);
+            });
+        }
         else if (label.compare("Hero Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "HM " + FormatInt(unit_ptr->Creatable.HeroMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "HM " + FormatInt(unit_ptr->Creatable.HeroMode);
+            });
+        }
         else if (label.compare("Garrison Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "GG " + FormatInt(unit_ptr->Creatable.GarrisonGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "GG " + FormatInt(unit_ptr->Creatable.GarrisonGraphic);
+            });
+        }
         else if (label.compare("Total Projectiles") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "TP " + FormatFloat(unit_ptr->Creatable.TotalProjectiles);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "TP " + FormatFloat(unit_ptr->Creatable.TotalProjectiles);
+            });
+        }
         else if (label.compare("Max Total Projectiles") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "MTP " + FormatInt(unit_ptr->Creatable.MaxTotalProjectiles);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "MTP " + FormatInt(unit_ptr->Creatable.MaxTotalProjectiles);
+            });
+        }
         else if (label.compare("Projectile Spawning Area") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 std::format("x{} y{} z{}",
-                FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[0]),
-                FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[1]),
-                FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[2]));
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 std::format("x{} y{} z{}", FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[0]),
+                    FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[1]),
+                    FormatFloat(unit_ptr->Creatable.ProjectileSpawningArea[2]));
+            });
+        }
         else if (label.compare("Secondary Projectile Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "AP " + FormatInt(unit_ptr->Creatable.SecondaryProjectileUnit);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "AP " + FormatInt(unit_ptr->Creatable.SecondaryProjectileUnit);
+            });
+        }
         else if (label.compare("Charge Projectile Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "CPU " + FormatInt(unit_ptr->Creatable.ChargeProjectileUnit);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "CPU " + FormatInt(unit_ptr->Creatable.ChargeProjectileUnit);
+            });
+        }
         else if (label.compare("Attack Priority") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "AtP " + FormatInt(unit_ptr->Creatable.AttackPriority);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "AtP " + FormatInt(unit_ptr->Creatable.AttackPriority);
+            });
+        }
         else if (label.compare("Invulnerability Level") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "IL " + FormatFloat(unit_ptr->Creatable.InvulnerabilityLevel);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "IL " + FormatFloat(unit_ptr->Creatable.InvulnerabilityLevel);
+            });
+        }
         else if (label.compare("Special Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "CG " + FormatInt(unit_ptr->Creatable.SpecialGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "CG " + FormatInt(unit_ptr->Creatable.SpecialGraphic);
+            });
+        }
         else if (label.compare("Special Ability") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "CM " + FormatInt(unit_ptr->Creatable.SpecialAbility);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "CM " + FormatInt(unit_ptr->Creatable.SpecialAbility);
+            });
+        }
         else if (label.compare("Button Icon") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-            return UF70 "BTIID " + FormatInt(unit_ptr->Creatable.ButtonIconID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "BTIID " + FormatInt(unit_ptr->Creatable.ButtonIconID);
+            });
+        }
         else if (label.compare("Short Tooltip") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-            return UF70 "BTSTID " + FormatInt(unit_ptr->Creatable.ButtonShortTooltipID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "BTSTID " + FormatInt(unit_ptr->Creatable.ButtonShortTooltipID);
+            });
+        }
         else if (label.compare("Long Tooltip") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-            return UF70 "BTETID " + FormatInt(unit_ptr->Creatable.ButtonExtendedTooltipID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "BTETID " + FormatInt(unit_ptr->Creatable.ButtonExtendedTooltipID);
+            });
+        }
         else if (label.compare("Hotkey Action") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-            return UF70 "BTHKA " + FormatInt(unit_ptr->Creatable.ButtonHotkeyAction);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "BTHKA " + FormatInt(unit_ptr->Creatable.ButtonHotkeyAction);
+            });
+        }
         else if (label.compare("Displayed Pierce Armor") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "DP " + FormatInt(unit_ptr->Creatable.DisplayedPierceArmour);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "DP " + FormatInt(unit_ptr->Creatable.DisplayedPierceArmour);
+            });
+        }
         else if (label.compare("Spawning Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "SpG " + FormatInt(unit_ptr->Creatable.SpawningGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "SpG " + FormatInt(unit_ptr->Creatable.SpawningGraphic);
+            });
+        }
         else if (label.compare("Upgrade Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "UpG " + FormatInt(unit_ptr->Creatable.UpgradeGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "UpG " + FormatInt(unit_ptr->Creatable.UpgradeGraphic);
+            });
+        }
         else if (label.compare("Max Charge") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "TC " + FormatFloat(unit_ptr->Creatable.MaxCharge);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "TC " + FormatFloat(unit_ptr->Creatable.MaxCharge);
+            });
+        }
         else if (label.compare("Recharge Rate") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "RR " + FormatFloat(unit_ptr->Creatable.RechargeRate);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "RR " + FormatFloat(unit_ptr->Creatable.RechargeRate);
+            });
+        }
         else if (label.compare("Charge Event") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "CE " + FormatInt(unit_ptr->Creatable.ChargeEvent);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "CE " + FormatInt(unit_ptr->Creatable.ChargeEvent);
+            });
+        }
         else if (label.compare("Charge Type") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "CT " + FormatInt(unit_ptr->Creatable.ChargeType);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "CT " + FormatInt(unit_ptr->Creatable.ChargeType);
+            });
+        }
         else if (label.compare("Charge Target") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-            return UF70 "CTRG " + FormatInt(unit_ptr->Creatable.ChargeTarget);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "CTRG " + FormatInt(unit_ptr->Creatable.ChargeTarget);
+            });
+        }
         else if (label.compare("Hero Glow Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "HGG " + FormatInt(unit_ptr->Creatable.HeroGlowGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "HGG " + FormatInt(unit_ptr->Creatable.HeroGlowGraphic);
+            });
+        }
         else if (label.compare("Idle Attack Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-            return UF70 "IAG " + FormatInt(unit_ptr->Creatable.IdleAttackGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "IAG " + FormatInt(unit_ptr->Creatable.IdleAttackGraphic);
+            });
+        }
         else if (label.compare("Min Conversion Time Mod") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "MinCT " + FormatFloat(unit_ptr->Creatable.MinConversionTimeMod);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "MinCT " + FormatFloat(unit_ptr->Creatable.MinConversionTimeMod);
+            });
+        }
         else if (label.compare("Max Conversion Time Mod") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "MaxCT " + FormatFloat(unit_ptr->Creatable.MaxConversionTimeMod);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "MaxCT " + FormatFloat(unit_ptr->Creatable.MaxConversionTimeMod);
+            });
+        }
         else if (label.compare("Garrison Firepower") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit* unit_ptr)
         {
-            return UF70 "GF " + FormatFloat(unit_ptr->Type50.GarrisonFirepower);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "GF " + FormatFloat(unit_ptr->Type50.GarrisonFirepower);
+            });
+        }
         else if (label.compare("Conversion Chance Mod") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF70 "CCM " + FormatFloat(unit_ptr->Creatable.ConversionChanceMod);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF70 "CCM " + FormatFloat(unit_ptr->Creatable.ConversionChanceMod);
+            });
+        }
 
         else if (label.compare("Construction Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "CG " + FormatInt(unit_ptr->Building.ConstructionGraphicID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "CG " + FormatInt(unit_ptr->Building.ConstructionGraphicID);
+            });
+        }
         else if (label.compare("Snow Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "SG " + FormatInt(unit_ptr->Building.SnowGraphicID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "SG " + FormatInt(unit_ptr->Building.SnowGraphicID);
+            });
+        }
         else if (label.compare("Adjacent Mode") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "AM " + FormatInt(unit_ptr->Building.AdjacentMode);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "AM " + FormatInt(unit_ptr->Building.AdjacentMode);
+            });
+        }
         else if (label.compare("Graphics Angle") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "GA " + FormatInt(unit_ptr->Building.GraphicsAngle);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "GA " + FormatInt(unit_ptr->Building.GraphicsAngle);
+            });
+        }
         else if (label.compare("Disappears After Built") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "DB " + FormatInt(unit_ptr->Building.DisappearsWhenBuilt);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "DB " + FormatInt(unit_ptr->Building.DisappearsWhenBuilt);
+            });
+        }
         else if (label.compare("Stack Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "SU " + FormatInt(unit_ptr->Building.StackUnitID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "SU " + FormatInt(unit_ptr->Building.StackUnitID);
+            });
+        }
         else if (label.compare("Foundation Terrain") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "FT " + FormatInt(unit_ptr->Building.FoundationTerrainID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "FT " + FormatInt(unit_ptr->Building.FoundationTerrainID);
+            });
+        }
         else if (label.compare("Old Overlay") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "OT " + FormatInt(unit_ptr->Building.OldOverlayID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "OT " + FormatInt(unit_ptr->Building.OldOverlayID);
+            });
+        }
         else if (label.compare("Tech") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "R " + FormatInt(unit_ptr->Building.TechID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "R " + FormatInt(unit_ptr->Building.TechID);
+            });
+        }
         else if (label.compare("Can Burn") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "U33 " + FormatInt(unit_ptr->Building.CanBurn);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "U33 " + FormatInt(unit_ptr->Building.CanBurn);
+            });
+        }
         else if (label.compare("Annexes") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Building.Annexes.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("AU {} ", FormatInt(unit_ptr->Building.Annexes[i].UnitID));
-            }
-            return UF80 name;
-        });
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Building.Annexes.size(); ++i)
+                {
+                    name += std::format("AU {} ", FormatInt(unit_ptr->Building.Annexes[i].UnitID));
+                }
+                return UF80 name;
+            });
+        }
         else if (label.compare("Head Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "HU " + FormatInt(unit_ptr->Building.HeadUnit);
-        });
-        else if (label.compare("Transform Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF80 "TU " + FormatInt(unit_ptr->Building.TransformUnit);
-        });
-        else if (label.compare("Transform Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF80 "US " + FormatInt(unit_ptr->Building.TransformSound);
-        });
-        else if (label.compare("Construction Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF80 "CS " + FormatInt(unit_ptr->Building.ConstructionSound);
-        });
-        else if (label.compare("Garrison Type") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF80 "GT " + FormatInt(unit_ptr->Building.GarrisonType);
-        });
-        else if (label.compare("Garrison Heal Rate") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF80 "GH " + FormatFloat(unit_ptr->Building.GarrisonHealRate);
-        });
-        else if (label.compare("Garrison Repair Rate") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF80 "U35 " + FormatFloat(unit_ptr->Building.GarrisonRepairRate);
-        });
-        else if (label.compare("Pile Unit") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            return UF80 "PU " + FormatInt(unit_ptr->Building.PileUnit);
-        });
-        else if (label.compare("Looting Table") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
-        {
-            std::string name = "";
-            for (size_t i = 0; i < unit_ptr->Building.LootingTable.size(); ++i)
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
             {
-                name += std::format("LTD {} ", FormatInt(unit_ptr->Building.LootingTable[i]));
-            }
-            return UF80 name;
-        });
+                return UF80 "HU " + FormatInt(unit_ptr->Building.HeadUnit);
+            });
+        }
+        else if (label.compare("Transform Unit") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "TU " + FormatInt(unit_ptr->Building.TransformUnit);
+            });
+        }
+        else if (label.compare("Transform Sound") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "US " + FormatInt(unit_ptr->Building.TransformSound);
+            });
+        }
+        else if (label.compare("Construction Sound") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "CS " + FormatInt(unit_ptr->Building.ConstructionSound);
+            });
+        }
+        else if (label.compare("Garrison Type") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "GT " + FormatInt(unit_ptr->Building.GarrisonType);
+            });
+        }
+        else if (label.compare("Garrison Heal Rate") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "GH " + FormatFloat(unit_ptr->Building.GarrisonHealRate);
+            });
+        }
+        else if (label.compare("Garrison Repair Rate") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "U35 " + FormatFloat(unit_ptr->Building.GarrisonRepairRate);
+            });
+        }
+        else if (label.compare("Pile Unit") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "PU " + FormatInt(unit_ptr->Building.PileUnit);
+            });
+        }
+        else if (label.compare("Looting Table") == 0)
+        {
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                std::string name = "";
+                for (size_t i = 0; i < unit_ptr->Building.LootingTable.size(); ++i)
+                {
+                    name += std::format("LTD {} ", FormatInt(unit_ptr->Building.LootingTable[i]));
+                }
+                return UF80 name;
+            });
+        }
         else if (label.compare("Transform Wave Works Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "UW " + FormatInt(unit_ptr->Building.WwiseTransformSoundID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "UW " + FormatInt(unit_ptr->Building.WwiseTransformSoundID);
+            });
+        }
         else if (label.compare("Construction Wave Works Sound") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "CW " + FormatInt(unit_ptr->Building.WwiseConstructionSoundID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "CW " + FormatInt(unit_ptr->Building.WwiseConstructionSoundID);
+            });
+        }
         else if (label.compare("Foundation Destruction Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "FG " + FormatInt(unit_ptr->Building.DestructionGraphicID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "FG " + FormatInt(unit_ptr->Building.DestructionGraphicID);
+            });
+        }
         else if (label.compare("Foundation Rubble Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "RG " + FormatInt(unit_ptr->Building.DestructionRubbleGraphicID);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "RG " + FormatInt(unit_ptr->Building.DestructionRubbleGraphicID);
+            });
+        }
         else if (label.compare("Researching Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "RPG " + FormatInt(unit_ptr->Building.ResearchingGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "RPG " + FormatInt(unit_ptr->Building.ResearchingGraphic);
+            });
+        }
         else if (label.compare("Research Completed Graphic") == 0)
-        UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
         {
-            return UF80 "RCG " + FormatInt(unit_ptr->Building.ResearchCompletedGraphic);
-        });
+            UnitFilterFunctions.push_back([this](genie::Unit *unit_ptr)
+            {
+                return UF80 "RCG " + FormatInt(unit_ptr->Building.ResearchCompletedGraphic);
+            });
+        }
     }
 }
 
-void AGE_Frame::OnUnitsSearch(wxCommandEvent&)
+void AGE_Frame::OnUnitsSearch(wxCommandEvent &)
 {
     short Selection = Units_Civs_List->GetSelection();
-    if(Selection == wxNOT_FOUND) return;
+    if (Selection == wxNOT_FOUND)
+    {
+        return;
+    }
 
     How2List = ListMode::SEARCH;
     ListUnits(Selection, false);
@@ -1281,13 +1653,17 @@ void AGE_Frame::InitUnits(short civ, bool all)
     SearchAnd = ExcludeAnd = false;
 }
 
-void AGE_Frame::OnChooseGraphic(wxCommandEvent&)
+void AGE_Frame::OnChooseGraphic(wxCommandEvent &)
 {
-    if(UnitIDs.size() && dataset && UnitCivID < dataset->Civs.size() && UnitIDs.front() < dataset->Civs[UnitCivID].Units.size())
+    if (UnitIDs.size() && dataset && UnitCivID < dataset->Civs.size() &&
+        UnitIDs.front() < dataset->Civs[UnitCivID].Units.size())
     {
         museum.datID = loadChosenGraphic(UnitIDs.front());
         museum.reload();
-        if(slp_window) slp_view->Refresh();
+        if (slp_window)
+        {
+            slp_view->Refresh();
+        }
     }
 }
 
@@ -1302,28 +1678,33 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
     // Auto-copy stuff
     SelectedCivs.resize(1);
     SelectedCivs.front() = UnitCivID;
-    if(AutoCopy)
+    if (AutoCopy)
     {
-        for(short civ = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0; civ < dataset->Civs.size(); ++civ)
         {
             // Counts all selected civs and always the one being edited.
-            if(Units_CivBoxes[civ]->IsChecked() && civ != UnitCivID)
+            if (Units_CivBoxes[civ]->IsChecked() && civ != UnitCivID)
+            {
                 SelectedCivs.push_back(civ);
+            }
         }
     }
 
-    for (AGETextCtrl *box : uiGroupUnit) box->clear();
+    for (AGETextCtrl *box : uiGroupUnit)
+    {
+        box->clear();
+    }
     Units_ID1->clear();
     Units_CopyID->clear();
     Units_BaseID->clear();
 
     short unitType = -1;
-    genie::Unit * UnitPointer = 0;
-    for(size_t sel = selections; sel--> 0;)
+    genie::Unit *UnitPointer = 0;
+    for (size_t sel = selections; sel-- > 0;)
     {
         unitType = -1;
         // This makes auto-copy automatic.
-        for(short vecCiv = SelectedCivs.size(); vecCiv--> 0;)
+        for (short vecCiv = SelectedCivs.size(); vecCiv-- > 0;)
         {
             if (dataset->Civs[SelectedCivs[vecCiv]].Units.size() <= UnitIDs[sel] ||
                 dataset->Civs[SelectedCivs[vecCiv]].UnitPointers[UnitIDs[sel]] == 0)
@@ -1334,11 +1715,11 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
             UnitPointer = &dataset->Civs[UnitCivID].Units[UnitIDs[sel]];
             unitType = (short)UnitPointer->Type;
             // Assing data to editing boxes
-            switch(unitType)
+            switch (unitType)
             {
                 case 80:
                 {
-                    if(CopyGraphics || vecCiv == 0)
+                    if (CopyGraphics || vecCiv == 0)
                     {
                         Units_ConstructionGraphicID->prepend(&UnitPointer->Building.ConstructionGraphicID);
                     }
@@ -1350,14 +1731,16 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                     Units_OldOverlayID->prepend(&UnitPointer->Building.OldOverlayID);
                     Units_ResearchID->prepend(&UnitPointer->Building.TechID);
                     Units_ConstructionSound->prepend(&UnitPointer->Building.ConstructionSound);
-                    if(GenieVersion >= genie::GV_AoKE3)
+                    if (GenieVersion >= genie::GV_AoKE3)
                     {
                         Units_CanBurn->prepend(&UnitPointer->Building.CanBurn);
-                        for(size_t loop = 0; loop < 4; ++loop)
+                        for (size_t loop = 0; loop < 4; ++loop)
                         {
                             Units_AnnexUnit[loop]->prepend(&UnitPointer->Building.Annexes[loop].UnitID);
-                            Units_AnnexUnitMisplacement[loop][0]->prepend(&UnitPointer->Building.Annexes[loop].Misplacement.first);
-                            Units_AnnexUnitMisplacement[loop][1]->prepend(&UnitPointer->Building.Annexes[loop].Misplacement.second);
+                            Units_AnnexUnitMisplacement[loop][0]->prepend(
+                                &UnitPointer->Building.Annexes[loop].Misplacement.first);
+                            Units_AnnexUnitMisplacement[loop][1]->prepend(
+                                &UnitPointer->Building.Annexes[loop].Misplacement.second);
                         }
                         Units_TransformUnit->prepend(&UnitPointer->Building.TransformUnit);
                         Units_TransformSound->prepend(&UnitPointer->Building.TransformSound);
@@ -1365,28 +1748,34 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                         Units_GarrisonHealRate->prepend(&UnitPointer->Building.GarrisonHealRate);
                         Units_GarrisonRepairRate->prepend(&UnitPointer->Building.GarrisonRepairRate);
                         Units_PileUnit->prepend(&UnitPointer->Building.PileUnit);
-                        for(size_t loop = 0; loop < Units_LootSwitch.size(); ++loop)
-                        Units_LootSwitch[loop]->prepend(&UnitPointer->Building.LootingTable[loop]);
-                        if(GenieVersion >= genie::GV_AoKA)
+                        for (size_t loop = 0; loop < Units_LootSwitch.size(); ++loop)
+                        {
+                            Units_LootSwitch[loop]->prepend(&UnitPointer->Building.LootingTable[loop]);
+                        }
+                        if (GenieVersion >= genie::GV_AoKA)
                         {
                             Units_HeadUnit->prepend(&UnitPointer->Building.HeadUnit);
-                            if(GenieVersion >= genie::GV_TC)
+                            if (GenieVersion >= genie::GV_TC)
                             {
-                                if(CopyGraphics || vecCiv == 0)
+                                if (CopyGraphics || vecCiv == 0)
                                 {
                                     Units_SnowGraphicID->prepend(&UnitPointer->Building.SnowGraphicID);
                                 }
-                                if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                                if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
                                 {
-                                    if(CopyGraphics || vecCiv == 0)
+                                    if (CopyGraphics || vecCiv == 0)
                                     {
-                                        Units_DestructionGraphicID->prepend(&UnitPointer->Building.DestructionGraphicID);
-                                        Units_DestructionRubbleGraphicID->prepend(&UnitPointer->Building.DestructionRubbleGraphicID);
+                                        Units_DestructionGraphicID->prepend(
+                                            &UnitPointer->Building.DestructionGraphicID);
+                                        Units_DestructionRubbleGraphicID->prepend(
+                                            &UnitPointer->Building.DestructionRubbleGraphicID);
                                         Units_ResearchingGraphic->prepend(&UnitPointer->Building.ResearchingGraphic);
-                                        Units_ResearchCompletedGraphic->prepend(&UnitPointer->Building.ResearchCompletedGraphic);
+                                        Units_ResearchCompletedGraphic->prepend(
+                                            &UnitPointer->Building.ResearchCompletedGraphic);
                                     }
                                     Units_WwiseTransformSound->prepend(&UnitPointer->Building.WwiseTransformSoundID);
-                                    Units_WwiseConstructionSound->prepend(&UnitPointer->Building.WwiseConstructionSoundID);
+                                    Units_WwiseConstructionSound->prepend(
+                                        &UnitPointer->Building.WwiseConstructionSoundID);
                                 }
                             }
                         }
@@ -1394,37 +1783,38 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                 }
                 case 70:
                 {
-                    for(size_t loop = 0; loop < 3; ++loop)
+                    for (size_t loop = 0; loop < 3; ++loop)
                     {
                         Units_CostType[loop]->prepend(&UnitPointer->Creatable.ResourceCosts[loop].Type);
                         Units_CostAmount[loop]->prepend(&UnitPointer->Creatable.ResourceCosts[loop].Amount);
                         Units_CostUsed[loop]->prepend(&UnitPointer->Creatable.ResourceCosts[loop].Flag);
                     }
                     Units_DisplayedPierceArmour->prepend(&UnitPointer->Creatable.DisplayedPierceArmour);
-                    if(GenieVersion >= genie::GV_AoKE3)
+                    if (GenieVersion >= genie::GV_AoKE3)
                     {
                         Units_RearAttackModifier->prepend(&UnitPointer->Creatable.RearAttackModifier);
                         Units_FlankAttackModifier->prepend(&UnitPointer->Creatable.FlankAttackModifier);
                         Units_CreatableType->prepend(&UnitPointer->Creatable.CreatableType);
                         Units_MissileCount->prepend(&UnitPointer->Creatable.TotalProjectiles);
                         Units_MissileDuplicationCount->prepend(&UnitPointer->Creatable.MaxTotalProjectiles);
-                        for(size_t loop = 0; loop < 3; ++loop)
+                        for (size_t loop = 0; loop < 3; ++loop)
                         {
-                            Units_AttackMissileDuplicationSpawning[loop]->prepend(&UnitPointer->Creatable.ProjectileSpawningArea[loop]);
+                            Units_AttackMissileDuplicationSpawning[loop]->prepend(
+                                &UnitPointer->Creatable.ProjectileSpawningArea[loop]);
                         }
                         Units_AttackMissileDuplicationUnit->prepend(&UnitPointer->Creatable.SecondaryProjectileUnit);
-                        if(CopyGraphics || vecCiv == 0)
+                        if (CopyGraphics || vecCiv == 0)
                         {
                             Units_ChargingGraphic->prepend(&UnitPointer->Creatable.SpecialGraphic);
                         }
                         Units_ChargingMode->prepend(&UnitPointer->Creatable.SpecialAbility);
-                        if(GenieVersion >= genie::GV_AoKB)
+                        if (GenieVersion >= genie::GV_AoKB)
                         {
                             Units_HeroMode->prepend(&UnitPointer->Creatable.HeroMode);
-                            if(CopyGraphics || vecCiv == 0)
+                            if (CopyGraphics || vecCiv == 0)
                             {
                                 Units_GarrisonGraphic->prepend(&UnitPointer->Creatable.GarrisonGraphic);
-                                if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                                if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
                                 {
                                     Units_SpawningGraphic->prepend(&UnitPointer->Creatable.SpawningGraphic);
                                     Units_UpgradeGraphic->prepend(&UnitPointer->Creatable.UpgradeGraphic);
@@ -1465,13 +1855,13 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                     Units_AccuracyPercent->prepend(&UnitPointer->Type50.AccuracyPercent);
                     Units_TowerMode->prepend(&UnitPointer->Type50.BreakOffCombat);
                     Units_Delay->prepend(&UnitPointer->Type50.FrameDelay);
-                    for(size_t loop = 0; loop < 3; ++loop)
+                    for (size_t loop = 0; loop < 3; ++loop)
                     {
                         Units_GraphicDisplacement[loop]->prepend(&UnitPointer->Type50.GraphicDisplacement[loop]);
                     }
                     Units_BlastAttackLevel->prepend(&UnitPointer->Type50.BlastAttackLevel);
                     Units_MinRange->prepend(&UnitPointer->Type50.MinRange);
-                    if(CopyGraphics || vecCiv == 0)
+                    if (CopyGraphics || vecCiv == 0)
                     {
                         Units_AttackGraphic->prepend(&UnitPointer->Type50.AttackGraphic);
                     }
@@ -1479,10 +1869,10 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                     Units_DisplayedAttack->prepend(&UnitPointer->Type50.DisplayedAttack);
                     Units_DisplayedRange->prepend(&UnitPointer->Type50.DisplayedRange);
                     Units_DisplayedReloadTime->prepend(&UnitPointer->Type50.DisplayedReloadTime);
-                    if(GenieVersion >= genie::GV_AoKB)
+                    if (GenieVersion >= genie::GV_AoKB)
                     {
                         Units_AccuracyDispersion->prepend(&UnitPointer->Type50.AccuracyDispersion);
-                        if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                        if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
                         {
                             Units_BonusDamageResistance->prepend(&UnitPointer->Type50.BonusDamageResistance);
                             Units_BlastDamage->prepend(&UnitPointer->Type50.BlastDamage);
@@ -1503,7 +1893,7 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                     Units_AttackSound->prepend(&UnitPointer->Bird.AttackSound);
                     Units_MoveSound->prepend(&UnitPointer->Bird.MoveSound);
                     Units_RunPattern->prepend(&UnitPointer->Bird.RunPattern);
-                    if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                    if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
                     {
                         Units_WwiseAttackSound->prepend(&UnitPointer->Bird.WwiseAttackSoundID);
                         Units_WwiseMoveSound->prepend(&UnitPointer->Bird.WwiseMoveSoundID);
@@ -1511,7 +1901,7 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                 }
                 case 30:
                 {
-                    if(CopyGraphics || vecCiv == 0)
+                    if (CopyGraphics || vecCiv == 0)
                     {
                         Units_WalkingGraphic[0]->prepend(&UnitPointer->DeadFish.WalkingGraphic);
                         Units_WalkingGraphic[1]->prepend(&UnitPointer->DeadFish.RunningGraphic);
@@ -1522,16 +1912,17 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                     Units_TrackingUnitMode->prepend(&UnitPointer->DeadFish.TrackingUnitMode);
                     Units_TrackingUnitDensity->prepend(&UnitPointer->DeadFish.TrackingUnitDensity);
                     Units_MoveAlgorithm->prepend(&UnitPointer->DeadFish.OldMoveAlgorithm);
-                    if(GenieVersion >= genie::GV_AoKB)
+                    if (GenieVersion >= genie::GV_AoKB)
                     {
                         Units_RotationAngles[0]->prepend(&UnitPointer->DeadFish.TurnRadius);
                         Units_RotationAngles[1]->prepend(&UnitPointer->DeadFish.TurnRadiusSpeed);
                         Units_RotationAngles[2]->prepend(&UnitPointer->DeadFish.MaxYawPerSecondMoving);
                         Units_RotationAngles[3]->prepend(&UnitPointer->DeadFish.StationaryYawRevolutionTime);
                         Units_RotationAngles[4]->prepend(&UnitPointer->DeadFish.MaxYawPerSecondStationary);
-                        if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                        if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
                         {
-                            Units_MinCollisionSizeMultiplier->prepend(&UnitPointer->DeadFish.MinCollisionSizeMultiplier);
+                            Units_MinCollisionSizeMultiplier->prepend(
+                                &UnitPointer->DeadFish.MinCollisionSizeMultiplier);
                         }
                     }
                 }
@@ -1549,7 +1940,7 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                     Units_LanguageDLLName->prepend(&UnitPointer->LanguageDLLName);
                     Units_LanguageDLLCreation->prepend(&UnitPointer->LanguageDLLCreation);
                     Units_Class->prepend(&UnitPointer->Class);
-                    if(CopyGraphics || vecCiv == 0)
+                    if (CopyGraphics || vecCiv == 0)
                     {
                         Units_StandingGraphic[0]->prepend(&UnitPointer->StandingGraphic.first);
                         Units_DyingGraphic[0]->prepend(&UnitPointer->DyingGraphic);
@@ -1606,34 +1997,34 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                     Units_ConvertTerrain->prepend(&UnitPointer->ConvertTerrain);
                     Units_Name->prepend(&UnitPointer->Name);
                     Units_CopyID->prepend(&UnitPointer->CopyID);
-                    for(size_t loop = 0; loop < 3; ++loop)
+                    for (size_t loop = 0; loop < 3; ++loop)
                     {
                         ResourceStorage_Type[loop]->prepend(&UnitPointer->ResourceStorages[loop].Type);
                         ResourceStorage_Amount[loop]->prepend(&UnitPointer->ResourceStorages[loop].Amount);
                         ResourceStorage_Mode[loop]->prepend(&UnitPointer->ResourceStorages[loop].Flag);
                     }
-                    if(GenieVersion >= genie::GV_AoKE3)
+                    if (GenieVersion >= genie::GV_AoKE3)
                     {
                         Units_DamageSound->prepend(&UnitPointer->DamageSound);
                         Units_OcclusionMode->prepend(&UnitPointer->OcclusionMode);
-                        if(GenieVersion >= genie::GV_AoKA)
+                        if (GenieVersion >= genie::GV_AoKA)
                         {
                             Units_BaseID->prepend(&UnitPointer->BaseID);
-                            if(GenieVersion >= genie::GV_AoKB)
+                            if (GenieVersion >= genie::GV_AoKB)
                             {
-                                if(CopyGraphics || vecCiv == 0)
+                                if (CopyGraphics || vecCiv == 0)
                                 {
                                     Units_StandingGraphic[1]->prepend(&UnitPointer->StandingGraphic.second);
                                 }
-                                if(GenieVersion >= genie::GV_AoK)
+                                if (GenieVersion >= genie::GV_AoK)
                                 {
                                     Units_Disabled->prepend(&UnitPointer->Disabled);
-                                    if(GenieVersion >= genie::GV_TC)
+                                    if (GenieVersion >= genie::GV_TC)
                                     {
                                         Units_Trait->prepend(&UnitPointer->Trait);
                                         Units_Civ->prepend(&UnitPointer->Civilization);
                                         Units_Nothing->prepend(&UnitPointer->Nothing);
-                                        if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                                        if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
                                         {
                                             Units_WwiseTrainSound->prepend(&UnitPointer->WwiseTrainSoundID);
                                             Units_WwiseDamageSound->prepend(&UnitPointer->WwiseDamageSoundID);
@@ -1641,7 +2032,7 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                                             Units_WwiseDyingSound->prepend(&UnitPointer->WwiseDyingSoundID);
                                             Units_BloodUnitID->prepend(&UnitPointer->BloodUnitID);
                                         }
-                                        else if(GenieVersion >= genie::GV_SWGB)
+                                        else if (GenieVersion >= genie::GV_SWGB)
                                         {
                                             Units_Name2->prepend(&UnitPointer->Name2);
                                             Units_Unitline->prepend(&UnitPointer->Unitline);
@@ -1650,12 +2041,12 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                                     }
                                 }
                             }
-                            OBSTRUCTIONS:
+                        OBSTRUCTIONS:
                             Units_ObstructionType->prepend(&UnitPointer->ObstructionType);
                             Units_ObstructionClass->prepend(&UnitPointer->ObstructionClass);
                         }
                     }
-                    else if(GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
+                    else if (GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
                     {
                         Units_BloodUnitID->prepend(&UnitPointer->BloodUnitID);
                         Units_TelemetryID->prepend(&UnitPointer->TelemetryID);
@@ -1663,7 +2054,7 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
                     }
                 }
             }
-            if(unitType == 60)
+            if (unitType == 60)
             {
                 Units_ProjectileType->prepend(&UnitPointer->Projectile.ProjectileType);
                 Units_SmartMode->prepend(&UnitPointer->Projectile.SmartMode);
@@ -1674,11 +2065,12 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
             }
         }
     }
-    SetStatusText(wxString::Format("Civilization: %d    Selections: %zu    Selected unit: %d",
-        UnitCivID, selections, selections > 0 ? UnitIDs.front() : -1), 0);
+    SetStatusText(std::format("Civilization: {}    Selections: {}    Selected unit: {}", UnitCivID, selections,
+                      selections > 0 ? UnitIDs.front() : -1),
+        0);
 
     bool showUnitData = -1 != unitType;
-    switch(unitType)
+    switch (unitType)
     {
         case 10: Units_Type_ComboBox->SetSelection(1); break;
         case 15: Units_Type_ComboBox->SetSelection(2); break;
@@ -1696,7 +2088,7 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
     Units_DLL_LanguageName->index = Units_DLL_LanguageHelp->index = 5000;
     Units_DLL_LanguageCreation->index = Units_DLL_LanguageHKText->index = 6000;
     Units_DLL_HotKey4->index = 16000;
-    if(UnitPointer)
+    if (UnitPointer)
     {
         if (70 >= unitType)
         {
@@ -1729,11 +2121,11 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
         }
         Units_DLL_LanguageName->index = UnitPointer->LanguageDLLName;
         Units_DLL_LanguageCreation->index = UnitPointer->LanguageDLLCreation;
-        if(GenieVersion >= genie::GV_AoKA)
+        if (GenieVersion >= genie::GV_AoKA)
         {
             Units_DLL_LanguageHelp->index = UnitPointer->LanguageDLLHelp - 79000;
             Units_DLL_LanguageHKText->index = UnitPointer->LanguageDLLHotKeyText - 140000;
-            if(GenieVersion >= genie::GV_TC)
+            if (GenieVersion >= genie::GV_TC)
             {
                 Units_Trait_CheckBox[0]->SetValue(UnitPointer->Trait & 0x01);
                 Units_Trait_CheckBox[1]->SetValue(UnitPointer->Trait & 0x02);
@@ -1757,7 +2149,9 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
             constexpr float RadToDeg = 57.2957802f;
 
             auto AppendAngle = [&](int degrees)
-            { newLabel += (degrees == 0x80000000) ? "max° " : std::format("{}° ", degrees); };
+            {
+                newLabel += (degrees == 0x80000000) ? "max° " : std::format("{}° ", degrees);
+            };
 
             AppendAngle(static_cast<int>(UnitPointer->DeadFish.TurnRadius * RadToDeg));
             AppendAngle(static_cast<int>(UnitPointer->DeadFish.TurnRadiusSpeed * RadToDeg));
@@ -1768,26 +2162,29 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
             Units_RotationAngles_Text->SetLabel(Units_RotationAngles_Label + newLabel + ")");
         }
         visibleUnitCiv->SetLabel(dataset->Civs[UnitCivID].Name);
-        if(!palettes.empty() && !palettes.front().empty())
+        if (!palettes.empty() && !palettes.front().empty())
         {
             genie::Color minimap = palettes.front()[(uint8_t)UnitPointer->MinimapColor];
             genie::Color editorSel = palettes.front()[(uint8_t)UnitPointer->EditorSelectionColour];
             setForeAndBackColors(Units_MinimapColor, wxColour(minimap.r, minimap.g, minimap.b));
             setForeAndBackColors(Units_EditorSelectionColour, wxColour(editorSel.r, editorSel.g, editorSel.b));
         }
-        if(UnitPointer->Type == 80 && (GenieVersion < genie::GV_SWGB
-        ? UnitPointer->Class != 51 && UnitPointer->Class != 54
-        : UnitPointer->Class != 34 && UnitPointer->Class != 36))
+        if (UnitPointer->Type == 80 &&
+            (GenieVersion < genie::GV_SWGB ? UnitPointer->Class != 51 && UnitPointer->Class != 54
+                                           : UnitPointer->Class != 34 && UnitPointer->Class != 36))
         {
             int set0 = 50704;
-            if(GenieVersion >= genie::GV_CC) set0 = swgbOffsets.icon_bldg;
+            if (GenieVersion >= genie::GV_CC)
+            {
+                set0 = swgbOffsets.icon_bldg;
+            }
             iconSLP.slpID = set0 + dataset->Civs[UnitCivID].IconSet;
         }
-        else if(GenieVersion >= genie::GV_CC)
+        else if (GenieVersion >= genie::GV_CC)
         {
             iconSLP.slpID = swgbOffsets.icon_unit + dataset->Civs[UnitCivID].IconSet;
         }
-        else if(GenieVersion == genie::GV_SWGB)
+        else if (GenieVersion == genie::GV_SWGB)
         {
             iconSLP.slpID = 50733 + dataset->Civs[UnitCivID].IconSet;
         }
@@ -1843,10 +2240,11 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
     ListUnitArmors();
 
     // AoK, TC, SWGB or CC
-    if (selections > 0 && GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    if (selections > 0 && GenieVersion >= genie::GV_AoK &&
+        (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
     {
-        genie::UnitHeader * UnitHeadPointer;
-        for(size_t sel = selections; sel--> 0;)
+        genie::UnitHeader *UnitHeadPointer;
+        for (size_t sel = selections; sel-- > 0;)
         {
             UnitHeadPointer = &dataset->UnitHeaders[UnitIDs[sel]];
 
@@ -1855,7 +2253,7 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
 
         Units_UnitHeads_Name->SetLabel(std::format(" {} - {}", UnitIDs.front(), GetUnitName(UnitIDs.front(), 0)));
     }
-    else    // AoE or RoR
+    else // AoE or RoR
     {
         Units_UnitHeads_Name->SetLabel("");
     }
@@ -1864,126 +2262,179 @@ void AGE_Frame::OnUnitSelect(wxCommandEvent &event)
     ListUnitTrainLocations();
 
     setbearing = 1u;
-    for (AGETextCtrl *box : uiGroupUnit) box->update();
+    for (AGETextCtrl *box : uiGroupUnit)
+    {
+        box->update();
+    }
     Units_ID1->refill();
     Units_CopyID->refill();
     Units_BaseID->refill();
     //  Refresh(); // Too much lag.
     Units_IconID_SLP->Refresh();
-    if(slp_window) slp_view->Refresh();
+    if (slp_window)
+    {
+        slp_view->Refresh();
+    }
 }
 
 void AGE_Frame::OnDrawIconSLP(wxPaintEvent &event)
 {
     wxBufferedPaintDC dc(Units_IconID_SLP);
     dc.Clear();
-    if(iconSLP.slpID == -1)
+    if (iconSLP.slpID == -1)
     {
         dc.DrawLabel("No unit", wxNullBitmap, wxRect(0, 0, 100, 40));
         return;
     }
-    if(iconSLP.frameID == -1)
+
+    if (iconSLP.frameID == -1)
     {
         dc.DrawLabel("No icon", wxNullBitmap, wxRect(0, 0, 100, 40));
         return;
     }
-    if(UseDRS && LoadSLP(&iconSLP)) FrameToBitmap(&iconSLP);
-    if(iconSLP.bitmap.IsOk())
-    dc.DrawBitmap(iconSLP.bitmap, 0, 0, true);
-    else dc.DrawLabel("!SLP/frame " + FormatInt(iconSLP.slpID), wxNullBitmap, wxRect(0, 0, 100, 40));
+
+    if (UseDRS && LoadSLP(&iconSLP))
+    {
+        FrameToBitmap(&iconSLP);
+    }
+
+    if (iconSLP.bitmap.IsOk())
+    {
+        dc.DrawBitmap(iconSLP.bitmap, 0, 0, true);
+    }
+    else
+    {
+        dc.DrawLabel("!SLP/frame " + FormatInt(iconSLP.slpID), wxNullBitmap, wxRect(0, 0, 100, 40));
+    }
 }
 
 int AGE_Frame::loadChosenGraphic(unsigned int unitID)
 {
     genie::Unit *unit = &dataset->Civs[UnitCivID].Units[unitID];
-    if(slp_unit_actions->GetSelection() && CommandIDs.size())
+    if (slp_unit_actions->GetSelection() && CommandIDs.size())
     {
         genie::Task *action = 0;
-        if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+        if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
         {
-            if(CommandIDs.front() < dataset->UnitHeaders[unitID].TaskList.size())
-            action = &dataset->UnitHeaders[unitID].TaskList[CommandIDs.front()];
+            if (CommandIDs.front() < dataset->UnitHeaders[unitID].TaskList.size())
+            {
+                action = &dataset->UnitHeaders[unitID].TaskList[CommandIDs.front()];
+            }
         }
         else
         {
-            if(CommandIDs.front() < unit->Bird.TaskList.size())
-            action = &unit->Bird.TaskList[CommandIDs.front()];
+            if (CommandIDs.front() < unit->Bird.TaskList.size())
+            {
+                action = &unit->Bird.TaskList[CommandIDs.front()];
+            }
         }
-        if(!action) goto CHOOSE_NORMAL;
-        int graphicID;
-        switch(slp_unit_actions->GetSelection())
+
+        if (!action)
         {
-            case 1: graphicID = action->MovingGraphicID; break;
-            case 2: graphicID = action->ProceedingGraphicID; break;
-            case 3: graphicID = action->WorkingGraphicID; break;
-            case 4: graphicID = action->CarryingGraphicID; break;
+            goto CHOOSE_NORMAL;
+        }
+        int graphicID;
+        switch (slp_unit_actions->GetSelection())
+        {
+            case 1:  graphicID = action->MovingGraphicID; break;
+            case 2:  graphicID = action->ProceedingGraphicID; break;
+            case 3:  graphicID = action->WorkingGraphicID; break;
+            case 4:  graphicID = action->CarryingGraphicID; break;
             default: goto CHOOSE_NORMAL;
         }
-        if(graphicID != -1 && GenieVersion >= genie::GV_SWGB && unit->Class == 58)
+
+        if (graphicID != -1 && GenieVersion >= genie::GV_SWGB && unit->Class == 58)
+        {
             graphicID += dataset->Civs[UnitCivID].IconSet;
+        }
         return graphicID;
     }
 CHOOSE_NORMAL:
-    switch(slp_radio->GetSelection())
+    switch (slp_radio->GetSelection())
     {
-        case 0: return unit->StandingGraphic.first;
-        case 1: return unit->StandingGraphic.second;
-        case 2: return unit->DyingGraphic;
-        case 3: return unit->UndeadGraphic;
-        case 4: return unit->DeadFish.WalkingGraphic;
-        case 5: return unit->DeadFish.RunningGraphic;
-        case 6: return unit->Building.ConstructionGraphicID;
-        case 7: return unit->Type50.AttackGraphic;
+        case 0:  return unit->StandingGraphic.first;
+        case 1:  return unit->StandingGraphic.second;
+        case 2:  return unit->DyingGraphic;
+        case 3:  return unit->UndeadGraphic;
+        case 4:  return unit->DeadFish.WalkingGraphic;
+        case 5:  return unit->DeadFish.RunningGraphic;
+        case 6:  return unit->Building.ConstructionGraphicID;
+        case 7:  return unit->Type50.AttackGraphic;
         default: return -1;
     }
 }
 
 void AGE_Frame::AddAnnexAndStackGraphics(unsigned int unitID, int offsetX, int offsetY, int apply)
 {
-    if(unitID >= dataset->Civs[UnitCivID].Units.size()) return;
+    if (unitID >= dataset->Civs[UnitCivID].Units.size())
+    {
+        return;
+    }
     unsigned unitGraphic = static_cast<unsigned>(-1);
-    switch(apply)
+    switch (apply)
     {
         case 0: unitGraphic = loadChosenGraphic(unitID); break;
         case 1:
-            if(DamageGraphicIDs.size() && DamageGraphicIDs.front() < dataset->Civs[UnitCivID].Units[unitID].DamageGraphics.size())
+            if (DamageGraphicIDs.size() &&
+                DamageGraphicIDs.front() < dataset->Civs[UnitCivID].Units[unitID].DamageGraphics.size())
             {
                 unitGraphic = dataset->Civs[UnitCivID].Units[unitID].DamageGraphics[DamageGraphicIDs.front()].GraphicID;
-                if(dataset->Civs[UnitCivID].Units[unitID].DamageGraphics[DamageGraphicIDs.front()].ApplyMode == 2)
-                museum.deltas.clear();
+                if (dataset->Civs[UnitCivID].Units[unitID].DamageGraphics[DamageGraphicIDs.front()].ApplyMode == 2)
+                {
+                    museum.deltas.clear();
+                }
                 break;
             }
-            else return;
+            else
+            {
+                return;
+            }
         case 2: unitGraphic = dataset->Civs[UnitCivID].Units[unitID].Building.SnowGraphicID; break;
         case 3: unitGraphic = dataset->Civs[UnitCivID].Units[unitID].Creatable.GarrisonGraphic; break;
     }
-    if(unitGraphic >= dataset->Graphics.size()) return;
+
+    if (unitGraphic >= dataset->Graphics.size())
+    {
+        return;
+    }
     AGE_SLP baseSLP;
     bool has_base = initArt(baseSLP, unitGraphic);
-    if(has_base) museum.angles = std::max(museum.angles, baseSLP.angles);
-    if(dataset->Graphics[unitGraphic].Deltas.size())
-    for(genie::GraphicDelta const &delta: dataset->Graphics[unitGraphic].Deltas)
+    if (has_base)
     {
-        AGE_SLP art;
-        if(delta.GraphicID < dataset->Graphics.size())
-        {
-            if(initArt(art, delta.GraphicID))
-            {
-                museum.angles = std::max(museum.angles, art.angles);
-            }
-            else continue;
-        }
-        else if(has_base)
-        {
-            initArt(art, unitGraphic);
-        }
-        else continue;
-        art.xdelta = delta.OffsetX + offsetX;
-        art.ydelta = delta.OffsetY + offsetY;
-        SetDisplayBearings(art, delta);
-        museum.deltas.emplace(std::move(std::make_pair(offsetY, std::move(art))));
+        museum.angles = std::max(museum.angles, baseSLP.angles);
     }
-    else if(has_base)
+
+    if (dataset->Graphics[unitGraphic].Deltas.size())
+    {
+        for (genie::GraphicDelta const &delta : dataset->Graphics[unitGraphic].Deltas)
+        {
+            AGE_SLP art;
+            if (delta.GraphicID < dataset->Graphics.size())
+            {
+                if (initArt(art, delta.GraphicID))
+                {
+                    museum.angles = std::max(museum.angles, art.angles);
+                }
+                else
+                {
+                    continue;
+                }
+            }
+            else if (has_base)
+            {
+                initArt(art, unitGraphic);
+            }
+            else
+            {
+                continue;
+            }
+            art.xdelta = delta.OffsetX + offsetX;
+            art.ydelta = delta.OffsetY + offsetY;
+            SetDisplayBearings(art, delta);
+            museum.deltas.emplace(std::move(std::make_pair(offsetY, std::move(art))));
+        }
+    }
+    else if (has_base)
     {
         baseSLP.xdelta = offsetX;
         baseSLP.ydelta = offsetY;
@@ -2000,31 +2451,35 @@ void AGE_Frame::CalcAnnexCoords(const genie::unit::BuildingAnnex *annex)
 
 void AGE_Frame::OnAutoCopy(wxCommandEvent &event)
 {
-    if(event.GetId() == Units_AutoCopy->GetId())
+    if (event.GetId() == Units_AutoCopy->GetId())
     {
         AutoCopy = event.IsChecked();
         Units_CopyTo->Enable(!AutoCopy);
     }
-    else if(event.GetId() == Units_CopyGraphics->GetId())
+    else if (event.GetId() == Units_CopyGraphics->GetId())
     {
         CopyGraphics = event.IsChecked();
     }
-    else if(event.GetId() == Units_SelectAll->GetId())
+    else if (event.GetId() == Units_SelectAll->GetId())
     {
-        for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
-        Units_CivBoxes[loop]->SetValue(true);
+        for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+        {
+            Units_CivBoxes[loop]->SetValue(true);
+        }
     }
-    else if(event.GetId() == Units_SelectClear->GetId())
+    else if (event.GetId() == Units_SelectClear->GetId())
     {
-        for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
-        Units_CivBoxes[loop]->SetValue(false);
+        for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+        {
+            Units_CivBoxes[loop]->SetValue(false);
+        }
     }
-    else if(event.GetId() == Units_GraphicSet->GetId())
+    else if (event.GetId() == Units_GraphicSet->GetId())
     {
         short Selection = Units_GraphicSet->GetSelection();
-        for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
         {
-            if((short)dataset->Civs[loop].IconSet == Selection)
+            if ((short)dataset->Civs[loop].IconSet == Selection)
             {
                 Units_CivBoxes[loop]->SetValue(true);
             }
@@ -2034,7 +2489,7 @@ void AGE_Frame::OnAutoCopy(wxCommandEvent &event)
             }
         }
     }
-    if(dataset)
+    if (dataset)
     {
         // This ensures that proper data pointers are assigned to editing boxes.
         wxCommandEvent e;
@@ -2044,35 +2499,35 @@ void AGE_Frame::OnAutoCopy(wxCommandEvent &event)
 
 void AGE_Frame::UnitsGraphicsCopy(GraphicCopies &store, short civ, short unit)
 {
-    store.IconID = dataset->Civs[civ].Units[unit].IconID;// This probably shouldn't be here.
+    store.IconID = dataset->Civs[civ].Units[unit].IconID; // This probably shouldn't be here.
     store.StandingGraphic = dataset->Civs[civ].Units[unit].StandingGraphic;
     store.DyingGraphic = dataset->Civs[civ].Units[unit].DyingGraphic;
     store.UndeadGraphic = dataset->Civs[civ].Units[unit].UndeadGraphic;
     store.DamageGraphics = dataset->Civs[civ].Units[unit].DamageGraphics;
-    switch((short)dataset->Civs[civ].Units[unit].Type)
+    switch ((short)dataset->Civs[civ].Units[unit].Type)
     {
         case 80:
-        store.ConstructionGraphicID = dataset->Civs[civ].Units[unit].Building.ConstructionGraphicID;
-        store.SnowGraphicID = dataset->Civs[civ].Units[unit].Building.SnowGraphicID;
-        store.DestructionGraphicID = dataset->Civs[civ].Units[unit].Building.DestructionGraphicID;
-        store.DestructionRubbleGraphicID = dataset->Civs[civ].Units[unit].Building.DestructionRubbleGraphicID;
-        store.ResearchingGraphic = dataset->Civs[civ].Units[unit].Building.ResearchingGraphic;
-        store.ResearchCompletedGraphic = dataset->Civs[civ].Units[unit].Building.ResearchCompletedGraphic;
+            store.ConstructionGraphicID = dataset->Civs[civ].Units[unit].Building.ConstructionGraphicID;
+            store.SnowGraphicID = dataset->Civs[civ].Units[unit].Building.SnowGraphicID;
+            store.DestructionGraphicID = dataset->Civs[civ].Units[unit].Building.DestructionGraphicID;
+            store.DestructionRubbleGraphicID = dataset->Civs[civ].Units[unit].Building.DestructionRubbleGraphicID;
+            store.ResearchingGraphic = dataset->Civs[civ].Units[unit].Building.ResearchingGraphic;
+            store.ResearchCompletedGraphic = dataset->Civs[civ].Units[unit].Building.ResearchCompletedGraphic;
         case 70:
-        store.GarrisonGraphic = dataset->Civs[civ].Units[unit].Creatable.GarrisonGraphic;
-        store.SpecialGraphic = dataset->Civs[civ].Units[unit].Creatable.SpecialGraphic;
-        store.SpawningGraphic = dataset->Civs[civ].Units[unit].Creatable.SpawningGraphic;
-        store.UpgradeGraphic = dataset->Civs[civ].Units[unit].Creatable.UpgradeGraphic;
-        store.HeroGlowGraphic = dataset->Civs[civ].Units[unit].Creatable.HeroGlowGraphic;
-        store.IdleAttackGraphic = dataset->Civs[civ].Units[unit].Creatable.IdleAttackGraphic;
+            store.GarrisonGraphic = dataset->Civs[civ].Units[unit].Creatable.GarrisonGraphic;
+            store.SpecialGraphic = dataset->Civs[civ].Units[unit].Creatable.SpecialGraphic;
+            store.SpawningGraphic = dataset->Civs[civ].Units[unit].Creatable.SpawningGraphic;
+            store.UpgradeGraphic = dataset->Civs[civ].Units[unit].Creatable.UpgradeGraphic;
+            store.HeroGlowGraphic = dataset->Civs[civ].Units[unit].Creatable.HeroGlowGraphic;
+            store.IdleAttackGraphic = dataset->Civs[civ].Units[unit].Creatable.IdleAttackGraphic;
         case 60:
         case 50:
-        store.AttackGraphic = dataset->Civs[civ].Units[unit].Type50.AttackGraphic;
-        store.AttackGraphic2 = dataset->Civs[civ].Units[unit].Type50.AttackGraphic2;
+            store.AttackGraphic = dataset->Civs[civ].Units[unit].Type50.AttackGraphic;
+            store.AttackGraphic2 = dataset->Civs[civ].Units[unit].Type50.AttackGraphic2;
         case 40:
         case 30:
-        store.WalkingGraphic = dataset->Civs[civ].Units[unit].DeadFish.WalkingGraphic;
-        store.RunningGraphic = dataset->Civs[civ].Units[unit].DeadFish.RunningGraphic;
+            store.WalkingGraphic = dataset->Civs[civ].Units[unit].DeadFish.WalkingGraphic;
+            store.RunningGraphic = dataset->Civs[civ].Units[unit].DeadFish.RunningGraphic;
     }
 }
 
@@ -2088,12 +2543,12 @@ void AGE_Frame::PasteUnits(bool OneOnOne)
     short CivCount = dataset->Civs.size();
     short FillingCiv = (copies.Dat.UnitExists.size() > 1) ? 1 : 0;
     copies.Dat.UnitExists.resize(CivCount, copies.Dat.UnitExists[FillingCiv]);
-    if(copies.Dat.AllCivs & 0x01) // Paste from all civs to all civs.
+    if (copies.Dat.AllCivs & 0x01) // Paste from all civs to all civs.
     {
         copies.Dat.UnitCopies.resize(CivCount, copies.Dat.UnitCopies[FillingCiv]);
-        for(short civ = 0; civ < CivCount; ++civ)
+        for (short civ = 0; civ < CivCount; ++civ)
         {
-            for(size_t loop = 0; loop < copies.Dat.UnitCopies.front().size(); ++loop) // selections
+            for (size_t loop = 0; loop < copies.Dat.UnitCopies.front().size(); ++loop) // selections
             {
                 copies.Dat.UnitCopies[civ][loop].setGameVersion(GenieVersion);
                 dataset->Civs[civ].Units[CorrectID(OneOnOne, loop)] = copies.Dat.UnitCopies[civ][loop];
@@ -2102,19 +2557,19 @@ void AGE_Frame::PasteUnits(bool OneOnOne)
     }
     else
     {
-        if(AutoCopy) // Paste from one civ to selected civs.
+        if (AutoCopy) // Paste from one civ to selected civs.
         {
             copies.Dat.UnitGraphics.resize(CivCount, copies.Dat.UnitGraphics[FillingCiv]);
-            for(short civ = 0; civ < CivCount; ++civ)
+            for (short civ = 0; civ < CivCount; ++civ)
             {
-                if(Units_CivBoxes[civ]->IsChecked())
+                if (Units_CivBoxes[civ]->IsChecked())
                 {
-                    for(size_t loop = 0; loop < copies.Dat.UnitCopies.front().size(); ++loop)
+                    for (size_t loop = 0; loop < copies.Dat.UnitCopies.front().size(); ++loop)
                     {
                         copies.Dat.UnitCopies.front()[loop].setGameVersion(GenieVersion);
                         dataset->Civs[civ].Units[CorrectID(OneOnOne, loop)] = copies.Dat.UnitCopies.front()[loop];
-                        if(!CopyGraphics)
-                        {// Let's paste graphics separately.
+                        if (!CopyGraphics)
+                        { // Let's paste graphics separately.
                             UnitsGraphicsPaste(copies.Dat.UnitGraphics[civ][loop], civ, CorrectID(OneOnOne, loop));
                         }
                     }
@@ -2123,45 +2578,53 @@ void AGE_Frame::PasteUnits(bool OneOnOne)
         }
         else // Paste from one civ to another civ.
         {
-            for(size_t loop = 0; loop < copies.Dat.UnitCopies.front().size(); ++loop)
+            for (size_t loop = 0; loop < copies.Dat.UnitCopies.front().size(); ++loop)
             {
                 copies.Dat.UnitCopies.front()[loop].setGameVersion(GenieVersion);
                 dataset->Civs[UnitCivID].Units[CorrectID(OneOnOne, loop)] = copies.Dat.UnitCopies.front()[loop];
             }
         }
     }
-    if(copies.Dat.AllCivs & 0x08) // Paste from AoE to AoK+
+
+    if (copies.Dat.AllCivs & 0x08) // Paste from AoE to AoK+
     {
         // Paste commands properly
-        if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+        if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
         {
-            if(copies.Dat.AllCivs & 0x01)
+            if (copies.Dat.AllCivs & 0x01)
             {
-                for(size_t loop = 0; loop < copies.Dat.UnitCopies.front().size(); ++loop)
+                for (size_t loop = 0; loop < copies.Dat.UnitCopies.front().size(); ++loop)
                 {
-                    for(short civ = 0; civ < copies.Dat.UnitCopies.size(); ++civ)
+                    for (short civ = 0; civ < copies.Dat.UnitCopies.size(); ++civ)
                     {
-                        if(copies.Dat.UnitExists[civ][loop] != 0)
+                        if (copies.Dat.UnitExists[civ][loop] != 0)
                         {
                             dataset->UnitHeaders[CorrectID(OneOnOne, loop)].Exists = 1;
-                            dataset->UnitHeaders[CorrectID(OneOnOne, loop)].TaskList = copies.Dat.UnitCopies[civ][loop].Bird.TaskList;
+                            dataset->UnitHeaders[CorrectID(OneOnOne, loop)].TaskList =
+                                copies.Dat.UnitCopies[civ][loop].Bird.TaskList;
                             break;
                         }
                     }
                 }
             }
             else
-            wxMessageBox("Please select All civs from the bottom!", "Ouch!");
+            {
+                wxMessageBox("Please select All civs from the bottom!", "Ouch!");
+            }
         }
     }
-    else if(GenieVersion < genie::GV_AoK || GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2) // Paste from AoK+ to AoE
+    else if (GenieVersion < genie::GV_AoK ||
+        GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2) // Paste from AoK+ to AoE
     {
-        for(size_t loop = 0; loop < copies.UnitHeader.size(); ++loop)
+        for (size_t loop = 0; loop < copies.UnitHeader.size(); ++loop)
         {
-            for(short civ = 0; civ < dataset->Civs.size(); ++civ)
+            for (short civ = 0; civ < dataset->Civs.size(); ++civ)
             {
-                if(dataset->Civs[civ].UnitPointers[CorrectID(OneOnOne, loop)] != 0)
-                dataset->Civs[civ].Units[CorrectID(OneOnOne, loop)].Bird.TaskList = copies.UnitHeader[loop].TaskList;
+                if (dataset->Civs[civ].UnitPointers[CorrectID(OneOnOne, loop)] != 0)
+                {
+                    dataset->Civs[civ].Units[CorrectID(OneOnOne, loop)].Bird.TaskList =
+                        copies.UnitHeader[loop].TaskList;
+                }
             }
         }
     }
@@ -2174,30 +2637,30 @@ void AGE_Frame::UnitsGraphicsPaste(GraphicCopies &store, short civ, short unit)
     dataset->Civs[civ].Units[unit].DyingGraphic = store.DyingGraphic;
     dataset->Civs[civ].Units[unit].UndeadGraphic = store.UndeadGraphic;
     dataset->Civs[civ].Units[unit].DamageGraphics = store.DamageGraphics;
-    switch((short)dataset->Civs[civ].Units[unit].Type)
+    switch ((short)dataset->Civs[civ].Units[unit].Type)
     {
         case 80:
-        dataset->Civs[civ].Units[unit].Building.ConstructionGraphicID = store.ConstructionGraphicID;
-        dataset->Civs[civ].Units[unit].Building.SnowGraphicID = store.SnowGraphicID;
-        dataset->Civs[civ].Units[unit].Building.DestructionGraphicID = store.DestructionGraphicID;
-        dataset->Civs[civ].Units[unit].Building.DestructionRubbleGraphicID = store.DestructionRubbleGraphicID;
-        dataset->Civs[civ].Units[unit].Building.ResearchingGraphic = store.ResearchingGraphic;
-        dataset->Civs[civ].Units[unit].Building.ResearchCompletedGraphic = store.ResearchCompletedGraphic;
+            dataset->Civs[civ].Units[unit].Building.ConstructionGraphicID = store.ConstructionGraphicID;
+            dataset->Civs[civ].Units[unit].Building.SnowGraphicID = store.SnowGraphicID;
+            dataset->Civs[civ].Units[unit].Building.DestructionGraphicID = store.DestructionGraphicID;
+            dataset->Civs[civ].Units[unit].Building.DestructionRubbleGraphicID = store.DestructionRubbleGraphicID;
+            dataset->Civs[civ].Units[unit].Building.ResearchingGraphic = store.ResearchingGraphic;
+            dataset->Civs[civ].Units[unit].Building.ResearchCompletedGraphic = store.ResearchCompletedGraphic;
         case 70:
-        dataset->Civs[civ].Units[unit].Creatable.GarrisonGraphic = store.GarrisonGraphic;
-        dataset->Civs[civ].Units[unit].Creatable.SpecialGraphic = store.SpecialGraphic;
-        dataset->Civs[civ].Units[unit].Creatable.SpawningGraphic = store.SpawningGraphic;
-        dataset->Civs[civ].Units[unit].Creatable.UpgradeGraphic = store.UpgradeGraphic;
-        dataset->Civs[civ].Units[unit].Creatable.HeroGlowGraphic = store.HeroGlowGraphic;
-        dataset->Civs[civ].Units[unit].Creatable.IdleAttackGraphic = store.IdleAttackGraphic;
+            dataset->Civs[civ].Units[unit].Creatable.GarrisonGraphic = store.GarrisonGraphic;
+            dataset->Civs[civ].Units[unit].Creatable.SpecialGraphic = store.SpecialGraphic;
+            dataset->Civs[civ].Units[unit].Creatable.SpawningGraphic = store.SpawningGraphic;
+            dataset->Civs[civ].Units[unit].Creatable.UpgradeGraphic = store.UpgradeGraphic;
+            dataset->Civs[civ].Units[unit].Creatable.HeroGlowGraphic = store.HeroGlowGraphic;
+            dataset->Civs[civ].Units[unit].Creatable.IdleAttackGraphic = store.IdleAttackGraphic;
         case 60:
         case 50:
-        dataset->Civs[civ].Units[unit].Type50.AttackGraphic = store.AttackGraphic;
-        dataset->Civs[civ].Units[unit].Type50.AttackGraphic2 = store.AttackGraphic2;
+            dataset->Civs[civ].Units[unit].Type50.AttackGraphic = store.AttackGraphic;
+            dataset->Civs[civ].Units[unit].Type50.AttackGraphic2 = store.AttackGraphic2;
         case 40:
         case 30:
-        dataset->Civs[civ].Units[unit].DeadFish.WalkingGraphic = store.WalkingGraphic;
-        dataset->Civs[civ].Units[unit].DeadFish.RunningGraphic = store.RunningGraphic;
+            dataset->Civs[civ].Units[unit].DeadFish.WalkingGraphic = store.WalkingGraphic;
+            dataset->Civs[civ].Units[unit].DeadFish.RunningGraphic = store.RunningGraphic;
     }
 }
 
@@ -2266,13 +2729,15 @@ void AGE_Frame::OnUnitDamageGraphicSelect(wxCommandEvent &event)
         {
             for (short vecCiv = CopyGraphics ? SelectedCivs.size() : 1; vecCiv-- > 0;)
             {
-                if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].DamageGraphics.size() !=
-                    dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics.size())
+                if (sel == 0 &&
+                    dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].DamageGraphics.size() !=
+                        dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics.size())
                 {
                     warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
-                DamageGraphicPointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].DamageGraphics[DamageGraphicIDs[sel]];
+                DamageGraphicPointer =
+                    &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].DamageGraphics[DamageGraphicIDs[sel]];
 
                 DamageGraphics_GraphicID->prepend(&DamageGraphicPointer->GraphicID);
                 DamageGraphics_DamagePercent->prepend(&DamageGraphicPointer->DamagePercent);
@@ -2301,15 +2766,20 @@ void AGE_Frame::OnUnitDamageGraphicSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitDamageGraphicsAdd(wxCommandEvent &event)
 {
-    if(!Units_ListV->GetSelectedCount()) return;
+    if (!Units_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::DamageGraphic Temp;
     Temp.setGameVersion(GenieVersion);
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
-        if(dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-        dataset->Civs[loop].Units[UnitIDs.front()].DamageGraphics.push_back(Temp);
+        if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+        {
+            dataset->Civs[loop].Units[UnitIDs.front()].DamageGraphics.push_back(Temp);
+        }
     }
     How2List = ListMode::ADD;
     ListUnitDamageGraphics();
@@ -2317,15 +2787,21 @@ void AGE_Frame::OnUnitDamageGraphicsAdd(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitDamageGraphicsInsert(wxCommandEvent &event)
 {
-    if(!Units_DamageGraphics_ListV->GetSelectedCount()) return;
+    if (!Units_DamageGraphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::DamageGraphic Temp;
     Temp.setGameVersion(GenieVersion);
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
-        if(dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-        dataset->Civs[loop].Units[UnitIDs.front()].DamageGraphics.insert(dataset->Civs[loop].Units[UnitIDs.front()].DamageGraphics.begin() + DamageGraphicIDs.front(), Temp);
+        if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+        {
+            dataset->Civs[loop].Units[UnitIDs.front()].DamageGraphics.insert(
+                dataset->Civs[loop].Units[UnitIDs.front()].DamageGraphics.begin() + DamageGraphicIDs.front(), Temp);
+        }
     }
     How2List = ListMode::INSNEW;
     ListUnitDamageGraphics();
@@ -2334,36 +2810,50 @@ void AGE_Frame::OnUnitDamageGraphicsInsert(wxCommandEvent &event)
 void AGE_Frame::OnUnitDamageGraphicsDelete(wxCommandEvent &event)
 {
     size_t selections = Units_DamageGraphics_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(short civ = 0; civ < dataset->Civs.size(); ++civ)
+    for (short civ = 0; civ < dataset->Civs.size(); ++civ)
     {
-        if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
-        if(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics.size())
-        DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs);
+        if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
+        {
+            if (dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics.size())
+            {
+                DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs);
+            }
+        }
     }
     ListUnitDamageGraphics();
 }
 
 void AGE_Frame::OnUnitDamageGraphicsCopy(wxCommandEvent &event)
 {
-    if(!Units_DamageGraphics_ListV->GetSelectedCount()) return;
+    if (!Units_DamageGraphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     if (Units_SpecialCopy_Civs->GetValue())
     {
         copies.Dat.AllCivs |= 0x10;
     }
-    else copies.Dat.AllCivs &= ~0x10;
-    if(copies.Dat.AllCivs & 0x10)
+    else
+    {
+        copies.Dat.AllCivs &= ~0x10;
+    }
+
+    if (copies.Dat.AllCivs & 0x10)
     {
         short CivCount = dataset->Civs.size();
         copies.Dat.UnitDamageGraphicExists.resize(CivCount);
         copies.Dat.UnitDamageGraphics.resize(CivCount);
-        for(short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Graphic set info not usefull.
                 copies.Dat.UnitDamageGraphicExists[civ] = 255;
@@ -2374,91 +2864,117 @@ void AGE_Frame::OnUnitDamageGraphicsCopy(wxCommandEvent &event)
                 // Save info of graphic set to intelligently fill possible gaps when pasting.
                 copies.Dat.UnitDamageGraphicExists[civ] = 256 + dataset->Civs[civ].IconSet;
                 // Only copy damage graphics from civs which have this unit enabled.
-                CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs, copies.Dat.UnitDamageGraphics[copy]); copy++;
+                CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs,
+                    copies.Dat.UnitDamageGraphics[copy]);
+                copy++;
             }
         }
         copies.Dat.UnitDamageGraphics.resize(CivCount);
     }
     else
     {
-        CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs, copies.Dat.UnitDamageGraphics.front());
+        CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs,
+            copies.Dat.UnitDamageGraphics.front());
     }
     Units_DamageGraphics_ListV->SetFocus();
 }
 
 void AGE_Frame::OnUnitDamageGraphicsPaste(wxCommandEvent &event)
 {
-    if(!Units_DamageGraphics_ListV->GetSelectedCount()) return;
+    if (!Units_DamageGraphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(copies.Dat.AllCivs & 0x10)
+    if (copies.Dat.AllCivs & 0x10)
     {
-        for(size_t civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (size_t civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if(copies.Dat.UnitDamageGraphicExists[civ] > 255) ++copy;
+                if (copies.Dat.UnitDamageGraphicExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
-            if(copies.Dat.UnitDamageGraphicExists[civ] > 255 && copy < copies.Dat.UnitDamageGraphics.size())
+            if (copies.Dat.UnitDamageGraphicExists[civ] > 255 && copy < copies.Dat.UnitDamageGraphics.size())
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs, copies.Dat.UnitDamageGraphics[copy]); ++copy;
+                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs,
+                    copies.Dat.UnitDamageGraphics[copy]);
+                ++copy;
             }
             else
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs, copies.Dat.UnitDamageGraphics.front());
+                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs,
+                    copies.Dat.UnitDamageGraphics.front());
             }
         }
     }
     else
     {
-        PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs, copies.Dat.UnitDamageGraphics.front());
+        PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs,
+            copies.Dat.UnitDamageGraphics.front());
     }
     ListUnitDamageGraphics();
 }
 
 void AGE_Frame::OnUnitDamageGraphicsPasteInsert(wxCommandEvent &event)
 {
-    if(!Units_DamageGraphics_ListV->GetSelectedCount()) return;
+    if (!Units_DamageGraphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::DamageGraphic Temp;
-    if(copies.Dat.AllCivs & 0x10)
+    if (copies.Dat.AllCivs & 0x10)
     {
-        for(short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if(copies.Dat.UnitDamageGraphicExists[civ] > 255) ++copy;
+                if (copies.Dat.UnitDamageGraphicExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
-            if(copies.Dat.UnitDamageGraphicExists[civ] > 255 && copy < copies.Dat.UnitDamageGraphics.size())
+            if (copies.Dat.UnitDamageGraphicExists[civ] > 255 && copy < copies.Dat.UnitDamageGraphics.size())
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs.front(), copies.Dat.UnitDamageGraphics[copy]); copy++;
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs.front(),
+                    copies.Dat.UnitDamageGraphics[copy]);
+                copy++;
             }
             else
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs.front(), copies.Dat.UnitDamageGraphics.front());
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs.front(),
+                    copies.Dat.UnitDamageGraphics.front());
             }
         }
     }
     else
     {
-        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs.front(), copies.Dat.UnitDamageGraphics.front());
+        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].DamageGraphics, DamageGraphicIDs.front(),
+            copies.Dat.UnitDamageGraphics.front());
     }
     ListUnitDamageGraphics();
 }
 
 void AGE_Frame::OnUnitDamageGraphicsCopyToUnits(wxCommandEvent &event)
 {
-    for(short civ = 0; civ < dataset->Civs.size(); ++civ)
-    for(size_t loop=1; loop < UnitIDs.size(); ++loop)
+    for (short civ = 0; civ < dataset->Civs.size(); ++civ)
     {
-        dataset->Civs[civ].Units[UnitIDs[loop]].DamageGraphics = dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics;
+        for (size_t loop = 1; loop < UnitIDs.size(); ++loop)
+        {
+            dataset->Civs[civ].Units[UnitIDs[loop]].DamageGraphics =
+                dataset->Civs[civ].Units[UnitIDs.front()].DamageGraphics;
+        }
     }
 }
 
@@ -2474,10 +2990,9 @@ void AGE_Frame::ListUnitDropSites()
 
     Units_DropSites_ListV->Sweep();
 
-    if (Units_ListV->GetSelectedCount()
-        && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0
-        && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 40
-        && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
+    if (Units_ListV->GetSelectedCount() && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0 &&
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 40 &&
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
     {
         Units_DropSites_Add->Enable(true);
         for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites.size(); ++loop)
@@ -2517,12 +3032,15 @@ void AGE_Frame::OnUnitDropSiteSelect(wxCommandEvent &event)
         {
             for (short vecCiv = SelectedCivs.size(); vecCiv-- > 0;)
             {
-                if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.DropSites.size() != dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites.size())
+                if (sel == 0 &&
+                    dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.DropSites.size() !=
+                        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites.size())
                 {
                     warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
-                DropSitePointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.DropSites[DropSiteIDs[sel]];
+                DropSitePointer =
+                    &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.DropSites[DropSiteIDs[sel]];
                 DropSites_UnitID->prepend(DropSitePointer);
             }
         }
@@ -2557,13 +3075,13 @@ void AGE_Frame::ListUnitTrainLocations()
 
     Units_TrainLocations_ListV->Sweep();
 
-    if (Units_ListV->GetSelectedCount()
-        && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0
-        && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 70
-        && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
+    if (Units_ListV->GetSelectedCount() && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0 &&
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 70 &&
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
     {
         Units_TrainLocations_Add->Enable(true);
-        for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations.size();
+            ++loop)
         {
             std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitTrainLocationName(loop));
             if (SearchMatches(Name))
@@ -2606,12 +3124,14 @@ void AGE_Frame::OnUnitTrainLocationSelect(wxCommandEvent &event)
             {
                 if (sel == 0 &&
                     dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Creatable.TrainLocations.size() !=
-                    dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations.size())
+                        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations.size())
                 {
                     warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
-                TrainLocationPointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Creatable.TrainLocations[TrainLocationIDs[sel]];
+                TrainLocationPointer = &dataset->Civs[SelectedCivs[vecCiv]]
+                                            .Units[UnitIDs.front()]
+                                            .Creatable.TrainLocations[TrainLocationIDs[sel]];
 
                 TrainLocations_UnitID->prepend(&TrainLocationPointer->LocationID);
                 TrainLocations_TrainTime->prepend(&TrainLocationPointer->QueueTime);
@@ -2634,7 +3154,10 @@ void AGE_Frame::OnUnitTrainLocationSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitTrainLocationsAdd(wxCommandEvent &event)
 {
-    if (!Units_ListV->GetSelectedCount()) return;
+    if (!Units_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::TrainLocation Temp;
@@ -2642,7 +3165,9 @@ void AGE_Frame::OnUnitTrainLocationsAdd(wxCommandEvent &event)
     for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
         if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+        {
             dataset->Civs[loop].Units[UnitIDs.front()].Creatable.TrainLocations.push_back(Temp);
+        }
     }
     How2List = ListMode::ADD;
     ListUnitTrainLocations();
@@ -2650,7 +3175,10 @@ void AGE_Frame::OnUnitTrainLocationsAdd(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitTrainLocationsInsert(wxCommandEvent &event)
 {
-    if (!Units_TrainLocations_ListV->GetSelectedCount()) return;
+    if (!Units_TrainLocations_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::TrainLocation Temp;
@@ -2658,7 +3186,11 @@ void AGE_Frame::OnUnitTrainLocationsInsert(wxCommandEvent &event)
     for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
         if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-            dataset->Civs[loop].Units[UnitIDs.front()].Creatable.TrainLocations.insert(dataset->Civs[loop].Units[UnitIDs.front()].Creatable.TrainLocations.begin() + TrainLocationIDs.front(), Temp);
+        {
+            dataset->Civs[loop].Units[UnitIDs.front()].Creatable.TrainLocations.insert(
+                dataset->Civs[loop].Units[UnitIDs.front()].Creatable.TrainLocations.begin() + TrainLocationIDs.front(),
+                Temp);
+        }
     }
     How2List = ListMode::INSNEW;
     ListUnitTrainLocations();
@@ -2667,28 +3199,42 @@ void AGE_Frame::OnUnitTrainLocationsInsert(wxCommandEvent &event)
 void AGE_Frame::OnUnitTrainLocationsDelete(wxCommandEvent &event)
 {
     size_t selections = Units_TrainLocations_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     for (short civ = 0; civ < dataset->Civs.size(); ++civ)
     {
         if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
+        {
             if (dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations.size())
+            {
                 DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs);
+            }
+        }
     }
     ListUnitTrainLocations();
 }
 
 void AGE_Frame::OnUnitTrainLocationsCopy(wxCommandEvent &event)
 {
-    if (!Units_TrainLocations_ListV->GetSelectedCount()) return;
+    if (!Units_TrainLocations_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     if (Units_SpecialCopy_Civs->GetValue())
     {
         copies.Dat.AllCivs |= 0x200;
     }
-    else copies.Dat.AllCivs &= ~0x200;
+    else
+    {
+        copies.Dat.AllCivs &= ~0x200;
+    }
+
     if (copies.Dat.AllCivs & 0x200)
     {
         short CivCount = dataset->Civs.size();
@@ -2707,21 +3253,27 @@ void AGE_Frame::OnUnitTrainLocationsCopy(wxCommandEvent &event)
                 // Save info of graphic set to intelligently fill possible gaps when pasting.
                 copies.Dat.UnitTrainLocationExists[civ] = 256 + dataset->Civs[civ].IconSet;
                 // Only copy train locations from civs which have this unit enabled.
-                CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs, copies.Dat.UnitTrainLocations[copy]); copy++;
+                CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs,
+                    copies.Dat.UnitTrainLocations[copy]);
+                copy++;
             }
         }
         copies.Dat.UnitTrainLocations.resize(CivCount);
     }
     else
     {
-        CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs, copies.Dat.UnitTrainLocations.front());
+        CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs,
+            copies.Dat.UnitTrainLocations.front());
     }
     Units_TrainLocations_ListV->SetFocus();
 }
 
 void AGE_Frame::OnUnitTrainLocationsPaste(wxCommandEvent &event)
 {
-    if (!Units_TrainLocations_ListV->GetSelectedCount()) return;
+    if (!Units_TrainLocations_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     if (copies.Dat.AllCivs & 0x200)
@@ -2731,30 +3283,40 @@ void AGE_Frame::OnUnitTrainLocationsPaste(wxCommandEvent &event)
             if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if (copies.Dat.UnitTrainLocationExists[civ] > 255) ++copy;
+                if (copies.Dat.UnitTrainLocationExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
             if (copies.Dat.UnitTrainLocationExists[civ] > 255 && copy < copies.Dat.UnitTrainLocations.size())
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs, copies.Dat.UnitTrainLocations[copy]); ++copy;
+                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs,
+                    copies.Dat.UnitTrainLocations[copy]);
+                ++copy;
             }
             else
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs, copies.Dat.UnitTrainLocations.front());
+                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs,
+                    copies.Dat.UnitTrainLocations.front());
             }
         }
     }
     else
     {
-        PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs, copies.Dat.UnitTrainLocations.front());
+        PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs,
+            copies.Dat.UnitTrainLocations.front());
     }
     ListUnitTrainLocations();
 }
 
 void AGE_Frame::OnUnitTrainLocationsPasteInsert(wxCommandEvent &event)
 {
-    if (!Units_TrainLocations_ListV->GetSelectedCount()) return;
+    if (!Units_TrainLocations_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     if (copies.Dat.AllCivs & 0x200)
@@ -2764,23 +3326,30 @@ void AGE_Frame::OnUnitTrainLocationsPasteInsert(wxCommandEvent &event)
             if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if (copies.Dat.UnitTrainLocationExists[civ] > 255) ++copy;
+                if (copies.Dat.UnitTrainLocationExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
             if (copies.Dat.UnitTrainLocationExists[civ] > 255 && copy < copies.Dat.UnitTrainLocations.size())
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs.front(), copies.Dat.UnitTrainLocations[copy]); copy++;
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations,
+                    TrainLocationIDs.front(), copies.Dat.UnitTrainLocations[copy]);
+                copy++;
             }
             else
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs.front(), copies.Dat.UnitTrainLocations.front());
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations,
+                    TrainLocationIDs.front(), copies.Dat.UnitTrainLocations.front());
             }
         }
     }
     else
     {
-        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations, TrainLocationIDs.front(), copies.Dat.UnitTrainLocations.front());
+        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Creatable.TrainLocations,
+            TrainLocationIDs.front(), copies.Dat.UnitTrainLocations.front());
     }
     ListUnitTrainLocations();
 }
@@ -2791,7 +3360,8 @@ void AGE_Frame::OnUnitTrainLocationsCopyToUnits(wxCommandEvent &event)
     {
         for (size_t loop = 1; loop < UnitIDs.size(); ++loop)
         {
-            dataset->Civs[civ].Units[UnitIDs[loop]].Creatable.TrainLocations = dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations;
+            dataset->Civs[civ].Units[UnitIDs[loop]].Creatable.TrainLocations =
+                dataset->Civs[civ].Units[UnitIDs.front()].Creatable.TrainLocations;
         }
     }
 }
@@ -2815,10 +3385,9 @@ void AGE_Frame::ListUnitAttacks()
 
     Units_Attacks_ListV->Sweep();
 
-    if(Units_ListV->GetSelectedCount()
-    && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0
-    && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 50
-    && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
+    if (Units_ListV->GetSelectedCount() && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0 &&
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 50 &&
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
     {
         Units_Attacks_Add->Enable(true);
         for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks.size(); ++loop)
@@ -2858,13 +3427,15 @@ void AGE_Frame::OnUnitAttackSelect(wxCommandEvent &event)
         {
             for (short vecCiv = SelectedCivs.size(); vecCiv-- > 0;)
             {
-                if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Attacks.size() !=
-                    dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks.size())
+                if (sel == 0 &&
+                    dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Attacks.size() !=
+                        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks.size())
                 {
                     warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
-                AttackPointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Attacks[AttackIDs[sel]];
+                AttackPointer =
+                    &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Attacks[AttackIDs[sel]];
 
                 Attacks_Class->prepend(&AttackPointer->Class);
                 Attacks_Amount->prepend(&AttackPointer->Amount);
@@ -2883,15 +3454,20 @@ void AGE_Frame::OnUnitAttackSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitAttacksAdd(wxCommandEvent &event)
 {
-    if(!Units_ListV->GetSelectedCount()) return;
+    if (!Units_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::AttackOrArmor Temp;
     Temp.setGameVersion(GenieVersion);
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
-        if(dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-        dataset->Civs[loop].Units[UnitIDs.front()].Type50.Attacks.push_back(Temp);
+        if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+        {
+            dataset->Civs[loop].Units[UnitIDs.front()].Type50.Attacks.push_back(Temp);
+        }
     }
     How2List = ListMode::ADD;
     ListUnitAttacks();
@@ -2899,15 +3475,21 @@ void AGE_Frame::OnUnitAttacksAdd(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitAttacksInsert(wxCommandEvent &event)
 {
-    if(!Units_Attacks_ListV->GetSelectedCount()) return;
+    if (!Units_Attacks_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::AttackOrArmor Temp;
     Temp.setGameVersion(GenieVersion);
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
-        if(dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-        dataset->Civs[loop].Units[UnitIDs.front()].Type50.Attacks.insert(dataset->Civs[loop].Units[UnitIDs.front()].Type50.Attacks.begin() + AttackIDs.front(), Temp);
+        if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+        {
+            dataset->Civs[loop].Units[UnitIDs.front()].Type50.Attacks.insert(
+                dataset->Civs[loop].Units[UnitIDs.front()].Type50.Attacks.begin() + AttackIDs.front(), Temp);
+        }
     }
     How2List = ListMode::INSNEW;
     ListUnitAttacks();
@@ -2916,36 +3498,50 @@ void AGE_Frame::OnUnitAttacksInsert(wxCommandEvent &event)
 void AGE_Frame::OnUnitAttacksDelete(wxCommandEvent &event)
 {
     size_t selections = Units_Attacks_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(short civ = 0; civ < dataset->Civs.size(); ++civ)
+    for (short civ = 0; civ < dataset->Civs.size(); ++civ)
     {
-        if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
-        if(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks.size())
-        DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs);
+        if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
+        {
+            if (dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks.size())
+            {
+                DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs);
+            }
+        }
     }
     ListUnitAttacks();
 }
 
 void AGE_Frame::OnUnitAttacksCopy(wxCommandEvent &event)
 {
-    if(!Units_Attacks_ListV->GetSelectedCount()) return;
+    if (!Units_Attacks_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     if (Units_SpecialCopy_Civs->GetValue())
     {
         copies.Dat.AllCivs |= 0x20;
     }
-    else copies.Dat.AllCivs &= ~0x20;
-    if(copies.Dat.AllCivs & 0x20)
+    else
+    {
+        copies.Dat.AllCivs &= ~0x20;
+    }
+
+    if (copies.Dat.AllCivs & 0x20)
     {
         short CivCount = dataset->Civs.size();
         copies.Dat.UnitAttackExists.resize(CivCount);
         copies.Dat.UnitAttacks.resize(CivCount);
-        for(short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Graphic set info not usefull.
                 copies.Dat.UnitAttackExists[civ] = 255;
@@ -2956,90 +3552,116 @@ void AGE_Frame::OnUnitAttacksCopy(wxCommandEvent &event)
                 // Save info of graphic set to intelligently fill possible gaps when pasting.
                 copies.Dat.UnitAttackExists[civ] = 256 + dataset->Civs[civ].IconSet;
                 // Only copy attacks from civs which have this unit enabled.
-                CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks[copy]); copy++;
+                CopyFromList(
+                    dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks[copy]);
+                copy++;
             }
         }
         copies.Dat.UnitAttacks.resize(CivCount);
     }
     else
     {
-        CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks.front());
+        CopyFromList(
+            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks.front());
     }
     Units_Attacks_ListV->SetFocus();
 }
 
 void AGE_Frame::OnUnitAttacksPaste(wxCommandEvent &event)
 {
-    if(!Units_Attacks_ListV->GetSelectedCount()) return;
+    if (!Units_Attacks_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(copies.Dat.AllCivs & 0x20)
+    if (copies.Dat.AllCivs & 0x20)
     {
-        for(size_t civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (size_t civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if(copies.Dat.UnitAttackExists[civ] > 255) ++copy;
+                if (copies.Dat.UnitAttackExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
-            if(copies.Dat.UnitAttackExists[civ] > 255 && copy < copies.Dat.UnitAttacks.size())
+            if (copies.Dat.UnitAttackExists[civ] > 255 && copy < copies.Dat.UnitAttacks.size())
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks[copy]); ++copy;
+                PasteToList(
+                    dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks[copy]);
+                ++copy;
             }
             else
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks.front());
+                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs,
+                    copies.Dat.UnitAttacks.front());
             }
         }
     }
     else
     {
-        PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks.front());
+        PasteToList(
+            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks, AttackIDs, copies.Dat.UnitAttacks.front());
     }
     ListUnitAttacks();
 }
 
 void AGE_Frame::OnUnitAttacksPasteInsert(wxCommandEvent &event)
 {
-    if(!Units_Attacks_ListV->GetSelectedCount()) return;
+    if (!Units_Attacks_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(copies.Dat.AllCivs & 0x20)
+    if (copies.Dat.AllCivs & 0x20)
     {
-        for(short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if(copies.Dat.UnitAttackExists[civ] > 255) ++copy;
+                if (copies.Dat.UnitAttackExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
-            if(copies.Dat.UnitAttackExists[civ] > 255 && copy < copies.Dat.UnitAttacks.size())
+            if (copies.Dat.UnitAttackExists[civ] > 255 && copy < copies.Dat.UnitAttacks.size())
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs.front(), copies.Dat.UnitAttacks[copy]); copy++;
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs.front(),
+                    copies.Dat.UnitAttacks[copy]);
+                copy++;
             }
             else
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs.front(), copies.Dat.UnitAttacks.front());
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks, AttackIDs.front(),
+                    copies.Dat.UnitAttacks.front());
             }
         }
     }
     else
     {
-        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks, AttackIDs.front(), copies.Dat.UnitAttacks.front());
+        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Attacks, AttackIDs.front(),
+            copies.Dat.UnitAttacks.front());
     }
     ListUnitAttacks();
 }
 
 void AGE_Frame::OnUnitAttacksCopyToUnits(wxCommandEvent &event)
 {
-    for(short civ = 0; civ < dataset->Civs.size(); ++civ)
-    for(size_t loop=1; loop < UnitIDs.size(); ++loop)
+    for (short civ = 0; civ < dataset->Civs.size(); ++civ)
     {
-        dataset->Civs[civ].Units[UnitIDs[loop]].Type50.Attacks = dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks;
+        for (size_t loop = 1; loop < UnitIDs.size(); ++loop)
+        {
+            dataset->Civs[civ].Units[UnitIDs[loop]].Type50.Attacks =
+                dataset->Civs[civ].Units[UnitIDs.front()].Type50.Attacks;
+        }
     }
 }
 
@@ -3062,10 +3684,9 @@ void AGE_Frame::ListUnitArmors()
 
     Units_Armors_ListV->Sweep();
 
-    if(Units_ListV->GetSelectedCount()
-    && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0
-    && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 50
-    && dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
+    if (Units_ListV->GetSelectedCount() && dataset->Civs[UnitCivID].UnitPointers[UnitIDs.front()] != 0 &&
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type >= 50 &&
+        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type <= 80)
     {
         Units_Armors_Add->Enable(true);
         for (size_t loop = 0; loop < dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours.size(); ++loop)
@@ -3105,13 +3726,15 @@ void AGE_Frame::OnUnitArmorSelect(wxCommandEvent &event)
         {
             for (short vecCiv = SelectedCivs.size(); vecCiv-- > 0;)
             {
-                if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Armours.size() !=
-                    dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours.size())
+                if (sel == 0 &&
+                    dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Armours.size() !=
+                        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours.size())
                 {
                     warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                     showWarning = true;
                 }
-                ArmorPointer = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Armours[ArmorIDs[sel]];
+                ArmorPointer =
+                    &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Type50.Armours[ArmorIDs[sel]];
 
                 Armors_Class->prepend(&ArmorPointer->Class);
                 Armors_Amount->prepend(&ArmorPointer->Amount);
@@ -3130,15 +3753,20 @@ void AGE_Frame::OnUnitArmorSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitArmorsAdd(wxCommandEvent &event)
 {
-    if(!Units_ListV->GetSelectedCount()) return;
+    if (!Units_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::AttackOrArmor Temp;
     Temp.setGameVersion(GenieVersion);
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
-        if(dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-        dataset->Civs[loop].Units[UnitIDs.front()].Type50.Armours.push_back(Temp);
+        if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+        {
+            dataset->Civs[loop].Units[UnitIDs.front()].Type50.Armours.push_back(Temp);
+        }
     }
     How2List = ListMode::ADD;
     ListUnitArmors();
@@ -3146,15 +3774,21 @@ void AGE_Frame::OnUnitArmorsAdd(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitArmorsInsert(wxCommandEvent &event)
 {
-    if(!Units_Armors_ListV->GetSelectedCount()) return;
+    if (!Units_Armors_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::unit::AttackOrArmor Temp;
     Temp.setGameVersion(GenieVersion);
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
     {
-        if(dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-        dataset->Civs[loop].Units[UnitIDs.front()].Type50.Armours.insert(dataset->Civs[loop].Units[UnitIDs.front()].Type50.Armours.begin() + ArmorIDs.front(), Temp);
+        if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+        {
+            dataset->Civs[loop].Units[UnitIDs.front()].Type50.Armours.insert(
+                dataset->Civs[loop].Units[UnitIDs.front()].Type50.Armours.begin() + ArmorIDs.front(), Temp);
+        }
     }
     How2List = ListMode::INSNEW;
     ListUnitArmors();
@@ -3163,36 +3797,50 @@ void AGE_Frame::OnUnitArmorsInsert(wxCommandEvent &event)
 void AGE_Frame::OnUnitArmorsDelete(wxCommandEvent &event)
 {
     size_t selections = Units_Armors_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(short civ = 0; civ < dataset->Civs.size(); ++civ)
+    for (short civ = 0; civ < dataset->Civs.size(); ++civ)
     {
-        if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
-        if(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours.size())
-        DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs);
+        if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
+        {
+            if (dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours.size())
+            {
+                DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs);
+            }
+        }
     }
     ListUnitArmors();
 }
 
 void AGE_Frame::OnUnitArmorsCopy(wxCommandEvent &event)
 {
-    if(!Units_Armors_ListV->GetSelectedCount()) return;
+    if (!Units_Armors_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     if (Units_SpecialCopy_Civs->GetValue())
     {
         copies.Dat.AllCivs |= 0x40;
     }
-    else copies.Dat.AllCivs &= ~0x40;
-    if(copies.Dat.AllCivs & 0x40)
+    else
+    {
+        copies.Dat.AllCivs &= ~0x40;
+    }
+
+    if (copies.Dat.AllCivs & 0x40)
     {
         short CivCount = dataset->Civs.size();
         copies.Dat.UnitArmorExists.resize(CivCount);
         copies.Dat.UnitArmors.resize(CivCount);
-        for(short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Graphic set info not usefull.
                 copies.Dat.UnitArmorExists[civ] = 255;
@@ -3203,90 +3851,116 @@ void AGE_Frame::OnUnitArmorsCopy(wxCommandEvent &event)
                 // Save info of graphic set to intelligently fill possible gaps when pasting.
                 copies.Dat.UnitArmorExists[civ] = 256 + dataset->Civs[civ].IconSet;
                 // Only copy armors from civs which have this unit enabled.
-                CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors[copy]); copy++;
+                CopyFromList(
+                    dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors[copy]);
+                copy++;
             }
         }
         copies.Dat.UnitArmors.resize(CivCount);
     }
     else
     {
-        CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors.front());
+        CopyFromList(
+            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors.front());
     }
     Units_Armors_ListV->SetFocus();
 }
 
 void AGE_Frame::OnUnitArmorsPaste(wxCommandEvent &event)
 {
-    if(!Units_Armors_ListV->GetSelectedCount()) return;
+    if (!Units_Armors_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(copies.Dat.AllCivs & 0x40)
+    if (copies.Dat.AllCivs & 0x40)
     {
-        for(size_t civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (size_t civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if(copies.Dat.UnitArmorExists[civ] > 255) ++copy;
+                if (copies.Dat.UnitArmorExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
-            if(copies.Dat.UnitArmorExists[civ] > 255 && copy < copies.Dat.UnitArmors.size())
+            if (copies.Dat.UnitArmorExists[civ] > 255 && copy < copies.Dat.UnitArmors.size())
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors[copy]); ++copy;
+                PasteToList(
+                    dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors[copy]);
+                ++copy;
             }
             else
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors.front());
+                PasteToList(
+                    dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors.front());
             }
         }
     }
     else
     {
-        PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors.front());
+        PasteToList(
+            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours, ArmorIDs, copies.Dat.UnitArmors.front());
     }
     ListUnitArmors();
 }
 
 void AGE_Frame::OnUnitArmorsPasteInsert(wxCommandEvent &event)
 {
-    if(!Units_Armors_ListV->GetSelectedCount()) return;
+    if (!Units_Armors_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(copies.Dat.AllCivs & 0x40)
+    if (copies.Dat.AllCivs & 0x40)
     {
-        for(short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if(copies.Dat.UnitArmorExists[civ] > 255) ++copy;
+                if (copies.Dat.UnitArmorExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
-            if(copies.Dat.UnitArmorExists[civ] > 255 && copy < copies.Dat.UnitArmors.size())
+            if (copies.Dat.UnitArmorExists[civ] > 255 && copy < copies.Dat.UnitArmors.size())
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs.front(), copies.Dat.UnitArmors[copy]); copy++;
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs.front(),
+                    copies.Dat.UnitArmors[copy]);
+                copy++;
             }
             else
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs.front(), copies.Dat.UnitArmors.front());
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours, ArmorIDs.front(),
+                    copies.Dat.UnitArmors.front());
             }
         }
     }
     else
     {
-        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours, ArmorIDs.front(), copies.Dat.UnitArmors.front());
+        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Type50.Armours, ArmorIDs.front(),
+            copies.Dat.UnitArmors.front());
     }
     ListUnitArmors();
 }
 
 void AGE_Frame::OnUnitArmorsCopyToUnits(wxCommandEvent &event)
 {
-    for(short civ = 0; civ < dataset->Civs.size(); ++civ)
-    for(size_t loop=1; loop < UnitIDs.size(); ++loop)
+    for (short civ = 0; civ < dataset->Civs.size(); ++civ)
     {
-        dataset->Civs[civ].Units[UnitIDs[loop]].Type50.Armours = dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours;
+        for (size_t loop = 1; loop < UnitIDs.size(); ++loop)
+        {
+            dataset->Civs[civ].Units[UnitIDs[loop]].Type50.Armours =
+                dataset->Civs[civ].Units[UnitIDs.front()].Type50.Armours;
+        }
     }
 }
 
@@ -3294,11 +3968,12 @@ void AGE_Frame::OnUnitArmorsCopyToUnits(wxCommandEvent &event)
 
 std::string AGE_Frame::GetUnitCommandName(int index) const
 {
-    short CommandType = (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    short CommandType =
+        (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
         ? dataset->UnitHeaders[UnitIDs.front()].TaskList[index].ActionType
         : dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[index].ActionType;
     size_t taskNameId;
-    switch(CommandType)
+    switch (CommandType)
     {
         case 0:
         case 1:
@@ -3314,9 +3989,9 @@ std::string AGE_Frame::GetUnitCommandName(int index) const
         case 11:
         case 12:
         case 13:
-        case 14: taskNameId = CommandType + 1; break;
+        case 14:  taskNameId = CommandType + 1; break;
         case 20:
-        case 21: taskNameId = CommandType - 4; break;
+        case 21:  taskNameId = CommandType - 4; break;
         case 101:
         case 102:
         case 103:
@@ -3348,7 +4023,7 @@ std::string AGE_Frame::GetUnitCommandName(int index) const
         case 153:
         case 154:
         case 155: taskNameId = CommandType - 107; break;
-        default: taskNameId = task_names.size();
+        default:  taskNameId = task_names.size();
     }
     if (taskNameId < task_names.size())
     {
@@ -3412,11 +4087,13 @@ void AGE_Frame::ListUnitCommands()
                 std::string Name = std::format("{} - {}", FormatInt(loop), GetUnitCommandName(loop));
                 if (dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].ClassID != -1)
                 {
-                    Name += " class " + FormatInt(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].ClassID);
+                    Name += " class " +
+                        FormatInt(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].ClassID);
                 }
                 else if (dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].UnitID != -1)
                 {
-                    Name += " unit " + FormatInt(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].UnitID);
+                    Name += " unit " +
+                        FormatInt(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList[loop].UnitID);
                 }
 
                 if (SearchMatches(Name))
@@ -3454,7 +4131,8 @@ void AGE_Frame::OnUnitCommandSelect(wxCommandEvent &event)
         getSelectedItems(selections, Units_Tasks_ListV, CommandIDs);
 
         bool showWarning = false;
-        bool uniqueTasks = (GenieVersion < genie::GV_AoK || GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2);
+        bool uniqueTasks =
+            (GenieVersion < genie::GV_AoK || GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2);
         wxString warning = "Command count of civs\n";
         for (size_t sel = selections; sel-- > 0;)
         {
@@ -3462,13 +4140,15 @@ void AGE_Frame::OnUnitCommandSelect(wxCommandEvent &event)
             {
                 if (uniqueTasks)
                 {
-                    if (sel == 0 && dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.TaskList.size() !=
-                        dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList.size())
+                    if (sel == 0 &&
+                        dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.TaskList.size() !=
+                            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList.size())
                     {
                         warning.Append(std::format("{} ", SelectedCivs[vecCiv]));
                         showWarning = true;
                     }
-                    task_ptr = &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.TaskList[CommandIDs[sel]];
+                    task_ptr =
+                        &dataset->Civs[SelectedCivs[vecCiv]].Units[UnitIDs.front()].Bird.TaskList[CommandIDs[sel]];
                 }
                 else
                 {
@@ -3562,24 +4242,31 @@ void AGE_Frame::OnUnitCommandSelect(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitCommandsAdd(wxCommandEvent &event)
 {
-    if(!Units_ListV->GetSelectedCount()) return;
+    if (!Units_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::Task Temp;
     Temp.setGameVersion(GenieVersion);
-    if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
     {
         dataset->UnitHeaders[UnitIDs.front()].TaskList.push_back(Temp);
-        dataset->UnitHeaders[UnitIDs.front()].TaskList[dataset->UnitHeaders[UnitIDs.front()].TaskList.size()-1].ID = (int16_t)(dataset->UnitHeaders[UnitIDs.front()].TaskList.size()-1); // ID Fix
+        dataset->UnitHeaders[UnitIDs.front()].TaskList[dataset->UnitHeaders[UnitIDs.front()].TaskList.size() - 1].ID =
+            (int16_t)(dataset->UnitHeaders[UnitIDs.front()].TaskList.size() - 1); // ID Fix
     }
     else
     {
-        for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
         {
-            if(dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+            if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
             {
                 dataset->Civs[loop].Units[UnitIDs.front()].Bird.TaskList.push_back(Temp);
-                dataset->Civs[loop].Units[UnitIDs.front()].Bird.TaskList[dataset->Civs.front().Units[UnitIDs.front()].Bird.TaskList.size()-1].ID = (int16_t)(dataset->Civs.front().Units[UnitIDs.front()].Bird.TaskList.size()-1); // ID Fix
+                dataset->Civs[loop]
+                    .Units[UnitIDs.front()]
+                    .Bird.TaskList[dataset->Civs.front().Units[UnitIDs.front()].Bird.TaskList.size() - 1]
+                    .ID = (int16_t)(dataset->Civs.front().Units[UnitIDs.front()].Bird.TaskList.size() - 1); // ID Fix
             }
         }
     }
@@ -3589,26 +4276,37 @@ void AGE_Frame::OnUnitCommandsAdd(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitCommandsInsert(wxCommandEvent &event)
 {
-    if(!Units_Tasks_ListV->GetSelectedCount()) return;
+    if (!Units_Tasks_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::Task Temp;
     Temp.setGameVersion(GenieVersion);
-    if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
     {
-        dataset->UnitHeaders[UnitIDs.front()].TaskList.insert(dataset->UnitHeaders[UnitIDs.front()].TaskList.begin() + CommandIDs.front(), Temp);
-        for(size_t loop2 = CommandIDs.front();loop2 < dataset->UnitHeaders[UnitIDs.front()].TaskList.size(); ++loop2) // ID Fix
-        dataset->UnitHeaders[UnitIDs.front()].TaskList[loop2].ID = loop2;
+        dataset->UnitHeaders[UnitIDs.front()].TaskList.insert(
+            dataset->UnitHeaders[UnitIDs.front()].TaskList.begin() + CommandIDs.front(), Temp);
+        for (size_t loop2 = CommandIDs.front(); loop2 < dataset->UnitHeaders[UnitIDs.front()].TaskList.size();
+            ++loop2) // ID Fix
+        {
+            dataset->UnitHeaders[UnitIDs.front()].TaskList[loop2].ID = loop2;
+        }
     }
     else
     {
-        for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
         {
-            if(dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
+            if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
             {
-                dataset->Civs[loop].Units[UnitIDs.front()].Bird.TaskList.insert(dataset->Civs[loop].Units[UnitIDs.front()].Bird.TaskList.begin() + CommandIDs.front(), Temp);
-                for(size_t loop2 = CommandIDs.front();loop2 < dataset->Civs.front().Units[UnitIDs.front()].Bird.TaskList.size(); ++loop2) // ID Fix
-                dataset->Civs[loop].Units[UnitIDs.front()].Bird.TaskList[loop2].ID = loop2;
+                dataset->Civs[loop].Units[UnitIDs.front()].Bird.TaskList.insert(
+                    dataset->Civs[loop].Units[UnitIDs.front()].Bird.TaskList.begin() + CommandIDs.front(), Temp);
+                for (size_t loop2 = CommandIDs.front();
+                    loop2 < dataset->Civs.front().Units[UnitIDs.front()].Bird.TaskList.size(); ++loop2) // ID Fix
+                {
+                    dataset->Civs[loop].Units[UnitIDs.front()].Bird.TaskList[loop2].ID = loop2;
+                }
             }
         }
     }
@@ -3619,21 +4317,26 @@ void AGE_Frame::OnUnitCommandsInsert(wxCommandEvent &event)
 void AGE_Frame::OnUnitCommandsDelete(wxCommandEvent &event)
 {
     size_t selections = Units_Tasks_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
     {
         DeleteFromList(dataset->UnitHeaders[UnitIDs.front()].TaskList, CommandIDs);
     }
     else
     {
-        for(short civ = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
-            if(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList.size())
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
             {
-                DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs);
+                if (dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList.size())
+                {
+                    DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs);
+                }
             }
         }
     }
@@ -3642,10 +4345,13 @@ void AGE_Frame::OnUnitCommandsDelete(wxCommandEvent &event)
 
 void AGE_Frame::OnUnitCommandsCopy(wxCommandEvent &event)
 {
-    if(!Units_Tasks_ListV->GetSelectedCount()) return;
+    if (!Units_Tasks_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
     {
         copies.Dat.AllCivs |= 0x80;
         copies.Dat.UnitCommandExists.resize(0);
@@ -3653,19 +4359,24 @@ void AGE_Frame::OnUnitCommandsCopy(wxCommandEvent &event)
         CopyFromList(dataset->UnitHeaders[UnitIDs.front()].TaskList, CommandIDs, copies.Dat.UnitCommands.front());
         return;
     }
+
     if (Units_SpecialCopy_Civs->GetValue())
     {
         copies.Dat.AllCivs |= 0x80;
     }
-    else copies.Dat.AllCivs &= ~0x80;
-    if(copies.Dat.AllCivs & 0x80)
+    else
+    {
+        copies.Dat.AllCivs &= ~0x80;
+    }
+
+    if (copies.Dat.AllCivs & 0x80)
     {
         short CivCount = dataset->Civs.size();
         copies.Dat.UnitCommandExists.resize(CivCount);
         copies.Dat.UnitCommands.resize(CivCount);
-        for(short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Graphic set info not usefull.
                 copies.Dat.UnitCommandExists[civ] = 255;
@@ -3676,105 +4387,134 @@ void AGE_Frame::OnUnitCommandsCopy(wxCommandEvent &event)
                 // Save info of graphic set to intelligently fill possible gaps when pasting.
                 copies.Dat.UnitCommandExists[civ] = 256 + dataset->Civs[civ].IconSet;
                 // Only copy commands from civs which have this unit enabled.
-                CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands[copy]); copy++;
+                CopyFromList(
+                    dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands[copy]);
+                copy++;
             }
         }
         copies.Dat.UnitCommands.resize(CivCount);
     }
     else
     {
-        CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands.front());
+        CopyFromList(
+            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands.front());
     }
     Units_Tasks_ListV->SetFocus();
 }
 
 void AGE_Frame::OnUnitCommandsPaste(wxCommandEvent &event)
 {
-    if(!Units_Tasks_ListV->GetSelectedCount()) return;
+    if (!Units_Tasks_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
     {
         PasteToList(dataset->UnitHeaders[UnitIDs.front()].TaskList, CommandIDs, copies.Dat.UnitCommands.front());
     }
-    else if(copies.Dat.AllCivs & 0x80)
+    else if (copies.Dat.AllCivs & 0x80)
     {
-        for(size_t civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (size_t civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if(!copies.Dat.UnitCommandExists.empty() && copies.Dat.UnitCommandExists[civ] > 255) ++copy;
+                if (!copies.Dat.UnitCommandExists.empty() && copies.Dat.UnitCommandExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
-            if(!copies.Dat.UnitCommandExists.empty() && copies.Dat.UnitCommandExists[civ] > 255 && copy < copies.Dat.UnitCommands.size())
+            if (!copies.Dat.UnitCommandExists.empty() && copies.Dat.UnitCommandExists[civ] > 255 &&
+                copy < copies.Dat.UnitCommands.size())
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands[copy]); ++copy;
+                PasteToList(
+                    dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands[copy]);
+                ++copy;
             }
             else
             {
-                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands.front());
+                PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs,
+                    copies.Dat.UnitCommands.front());
             }
         }
     }
     else
     {
-        PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands.front());
+        PasteToList(
+            dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList, CommandIDs, copies.Dat.UnitCommands.front());
     }
     ListUnitCommands();
 }
 
 void AGE_Frame::OnUnitCommandsPasteInsert(wxCommandEvent &event)
 {
-    if(!Units_Tasks_ListV->GetSelectedCount()) return;
+    if (!Units_Tasks_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+    if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
     {
-        PasteInsertToList(dataset->UnitHeaders[UnitIDs.front()].TaskList, CommandIDs.front(), copies.Dat.UnitCommands.front());
+        PasteInsertToList(
+            dataset->UnitHeaders[UnitIDs.front()].TaskList, CommandIDs.front(), copies.Dat.UnitCommands.front());
     }
-    else if(copies.Dat.AllCivs & 0x80)
+    else if (copies.Dat.AllCivs & 0x80)
     {
-        for(short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
+        for (short civ = 0, copy = 0; civ < dataset->Civs.size(); ++civ)
         {
-            if(dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
+            if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
             {
                 // Consume copies.
-                if(!copies.Dat.UnitCommandExists.empty() && copies.Dat.UnitCommandExists[civ] > 255) ++copy;
+                if (!copies.Dat.UnitCommandExists.empty() && copies.Dat.UnitCommandExists[civ] > 255)
+                {
+                    ++copy;
+                }
                 continue;
             }
             // If the target unit exists then choose from following.
-            if(!copies.Dat.UnitCommandExists.empty() && copies.Dat.UnitCommandExists[civ] > 255 && copy < copies.Dat.UnitCommands.size())
+            if (!copies.Dat.UnitCommandExists.empty() && copies.Dat.UnitCommandExists[civ] > 255 &&
+                copy < copies.Dat.UnitCommands.size())
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs.front(), copies.Dat.UnitCommands[copy]); copy++;
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs.front(),
+                    copies.Dat.UnitCommands[copy]);
+                copy++;
             }
             else
             {
-                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs.front(), copies.Dat.UnitCommands.front());
+                PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList, CommandIDs.front(),
+                    copies.Dat.UnitCommands.front());
             }
         }
     }
     else
     {
-        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList, CommandIDs.front(), copies.Dat.UnitCommands.front());
+        PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.TaskList, CommandIDs.front(),
+            copies.Dat.UnitCommands.front());
     }
     ListUnitCommands();
 }
 
 void AGE_Frame::OnUnitCommandsCopyToUnits(wxCommandEvent &event)
 {
-    if(GenieVersion < genie::GV_AoK || GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2)
+    if (GenieVersion < genie::GV_AoK || GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2)
     {
-        for(short civ = 0; civ < dataset->Civs.size(); ++civ)
-        for(size_t loop=1; loop < UnitIDs.size(); ++loop)
+        for (short civ = 0; civ < dataset->Civs.size(); ++civ)
         {
-            dataset->Civs[civ].Units[UnitIDs[loop]].Bird.TaskList = dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList;
+            for (size_t loop = 1; loop < UnitIDs.size(); ++loop)
+            {
+                dataset->Civs[civ].Units[UnitIDs[loop]].Bird.TaskList =
+                    dataset->Civs[civ].Units[UnitIDs.front()].Bird.TaskList;
+            }
         }
     }
     else
     {
-        for(size_t loop=1; loop < UnitIDs.size(); ++loop)
+        for (size_t loop = 1; loop < UnitIDs.size(); ++loop)
         {
             dataset->UnitHeaders[UnitIDs[loop]].TaskList = dataset->UnitHeaders[UnitIDs.front()].TaskList;
         }
@@ -3790,30 +4530,48 @@ void AGE_Frame::UnitLangDLLConverter(wxCommandEvent &event)
         return;
     }
 
-    if(event.GetId() == Units_LanguageDLLConverter[0]->GetId())
+    if (event.GetId() == Units_LanguageDLLConverter[0]->GetId())
     {
-        if(GenieVersion < genie::GV_AoKA) DLLValue += 0x10000;
-        else DLLValue += 79000;
-        if(!AutoCopy)
+        if (GenieVersion < genie::GV_AoKA)
+        {
+            DLLValue += 0x10000;
+        }
+        else
+        {
+            DLLValue += 79000;
+        }
+        if (!AutoCopy)
         {
             dataset->Civs[UnitCivID].Units[UnitIDs.front()].LanguageDLLHelp = DLLValue;
         }
-        else for(short civ = 0; civ < dataset->Civs.size(); ++civ)
+        else
         {
-            dataset->Civs[civ].Units[UnitIDs.front()].LanguageDLLHelp = DLLValue;
+            for (short civ = 0; civ < dataset->Civs.size(); ++civ)
+            {
+                dataset->Civs[civ].Units[UnitIDs.front()].LanguageDLLHelp = DLLValue;
+            }
         }
     }
     else
     {
-        if(GenieVersion < genie::GV_AoKA) DLLValue += 0x20000;
-        else DLLValue += 140000;
-        if(!AutoCopy)
+        if (GenieVersion < genie::GV_AoKA)
+        {
+            DLLValue += 0x20000;
+        }
+        else
+        {
+            DLLValue += 140000;
+        }
+        if (!AutoCopy)
         {
             dataset->Civs[UnitCivID].Units[UnitIDs.front()].LanguageDLLHotKeyText = DLLValue;
         }
-        else for(short civ = 0; civ < dataset->Civs.size(); ++civ)
+        else
         {
-            dataset->Civs[civ].Units[UnitIDs.front()].LanguageDLLHotKeyText = DLLValue;
+            for (short civ = 0; civ < dataset->Civs.size(); ++civ)
+            {
+                dataset->Civs[civ].Units[UnitIDs.front()].LanguageDLLHotKeyText = DLLValue;
+            }
         }
     }
     wxCommandEvent e;
@@ -3822,7 +4580,7 @@ void AGE_Frame::UnitLangDLLConverter(wxCommandEvent &event)
 
 void AGE_Frame::CreateUnitControls()
 {
-//  UnitControls new things
+    //  UnitControls new things
 
     Tab_Units = new ATabPage(TabBar_Main);
 
@@ -3837,7 +4595,7 @@ void AGE_Frame::CreateUnitControls()
     Units_Search_R = new wxTextCtrl(Tab_Units, wxID_ANY);
     Units_UseAnd[1] = new wxCheckBox(Tab_Units, wxID_ANY, "And");
     Units_FilterSelector = new AGEComboBox(Tab_Units, &unit_filter_options);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Units_Searches[loop] = new wxBoxSizer(wxHORIZONTAL);
         Units_SearchFilters[loop] = new AGEComboBox(Tab_Units, &unit_filters, AGETextCtrl::LARGE);
@@ -3849,7 +4607,9 @@ void AGE_Frame::CreateUnitControls()
     Units_Insert = new wxButton(Tab_Units, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
     Units_Delete = new wxButton(Tab_Units, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     Units_Copy = new wxButton(Tab_Units, wxID_ANY, "Copy *", wxDefaultPosition, wxSize(10, -1));
-    Units_Copy->SetToolTip("When \"All civs\" is not selected,\nthis and pasting works just like automatic copy,\n(from current civilization to selected ones)\ntaking \"Including graphics\" option into account");
+    Units_Copy->SetToolTip(
+        "When \"All civs\" is not selected,\nthis and pasting works just like automatic copy,\n(from current "
+        "civilization to selected ones)\ntaking \"Including graphics\" option into account");
     Units_Paste = new wxButton(Tab_Units, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     Units_PasteInsert = new wxButton(Tab_Units, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
     Units_Info = new SolidText(Tab_Units, " Info *");
@@ -3864,7 +4624,8 @@ void AGE_Frame::CreateUnitControls()
     Units_Disable = new wxButton(Tab_Units, wxID_ANY, "Wipe Out", wxDefaultPosition, wxSize(10, -1));
     Units_SpecialCopy_Options = new AGEComboBox(Tab_Units, &specialcopy_names, AGETextCtrl::NORMAL);
     Units_SpecialCopy_Civs = new wxCheckBox(Tab_Units, wxID_ANY, "All civs *");
-    Units_SpecialCopy_Civs->SetToolTip("Whether buttons of units operate on all civs or just on the selected one\nNote that adding, inserting and deleting units always affect all civilizations!");
+    Units_SpecialCopy_Civs->SetToolTip("Whether buttons of units operate on all civs or just on the selected one\nNote "
+                                       "that adding, inserting and deleting units always affect all civilizations!");
 
     unit_filter_options.Add("Types 10, 15, 90, 20+");
     unit_filter_options.Add("Types 30+");
@@ -3875,7 +4636,8 @@ void AGE_Frame::CreateUnitControls()
     unit_filter_options.Add("Type 80");
     Units_FilterSelector->Flash();
 
-    const wxString autoCopyHelpText = "Every civilization has their own unit data, and by default, only non-graphic data changes are copied to other civilizations.";
+    const wxString AutoCopyHelpText = "Every civilization has their own unit data, and by default, only non-graphic "
+                                      "data changes are copied to other civilizations.";
     Units_DataArea = new wxBoxSizer(wxVERTICAL);
     Units_Top_Holder = new wxBoxSizer(wxHORIZONTAL);
     Units_TopGrid_Holder = new wxWrapSizer();
@@ -3883,7 +4645,7 @@ void AGE_Frame::CreateUnitControls()
     Units_AutoCopy->SetToolTip("It is safer to copy automatically than manually.");
     Units_CopyTo = new wxButton(Tab_Units, wxID_ANY, "Copy", wxDefaultPosition, wxSize(40, -1));
     Units_CopyGraphics = new wxCheckBox(Tab_Units, wxID_ANY, "Including graphics");
-    Units_CopyGraphics->SetToolTip(autoCopyHelpText);
+    Units_CopyGraphics->SetToolTip(AutoCopyHelpText);
     Units_CopyToText = new SolidText(Tab_Units, " to selected civilizations: ");
     Units_SelectAll = new wxButton(Tab_Units, wxID_ANY, "All", wxDefaultPosition, wxSize(40, -1));
     Units_SelectClear = new wxButton(Tab_Units, wxID_ANY, "None", wxDefaultPosition, wxSize(40, -1));
@@ -3903,7 +4665,7 @@ void AGE_Frame::CreateUnitControls()
     Units_TypeArea_Holder = new wxBoxSizer(wxHORIZONTAL);
     Units_LangDLLArea_Holder = new wxStaticBoxSizer(wxVERTICAL, Units_Scroller, "Language Files");
     Units_GraphicsArea_Holder = new wxStaticBoxSizer(wxVERTICAL, Units_Scroller, "Graphics");
-    SolidText* autoCopyHelp = new SolidText(Units_Scroller, autoCopyHelpText);
+    SolidText *AutoCopyHelp = new SolidText(Units_Scroller, AutoCopyHelpText);
     Units_GraphicsArea1_Holder = new wxBoxSizer(wxHORIZONTAL);
     Units_GraphicsArea4_Holder = new wxBoxSizer(wxVERTICAL);
     Units_GraphicsArea5_Holder = new wxFlexGridSizer(4, 5, 5);
@@ -3937,10 +4699,11 @@ void AGE_Frame::CreateUnitControls()
     Units_SoundsArea2_Grid = new wxBoxSizer(wxHORIZONTAL);
     Units_Obsoletes_Holder = new wxFlexGridSizer(5, 5, 5);
     Units_Obsoletes_Area = new wxStaticBoxSizer(wxHORIZONTAL, Units_Scroller, "Obsolete Variables");
-    TasksArea_Holder = new wxStaticBoxSizer(wxHORIZONTAL, Units_Scroller, "Tasks (Shared by all civilizations in legacy Age of Empires II and Star Wars Galactic Battlegrounds)");
+    TasksArea_Holder = new wxStaticBoxSizer(wxHORIZONTAL, Units_Scroller,
+        "Tasks (Shared by all civilizations in legacy Age of Empires II and Star Wars Galactic Battlegrounds)");
 
-//  Invisible Holder Windows
-//  Type 10+
+    //  Invisible Holder Windows
+    //  Type 10+
 
     Units_ID1_Holder = new wxBoxSizer(wxVERTICAL);
     Units_LanguageDLLName_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4004,7 +4767,9 @@ void AGE_Frame::CreateUnitControls()
     Units_ResourceStorageHeader_Holder = new wxStaticBoxSizer(wxHORIZONTAL, Units_Scroller, "Resource Storages");
     Units_ResourceStorage_Texts = new wxBoxSizer(wxVERTICAL);
     for (wxBoxSizer *&sizer : Units_ResourceStorage_Holder)
-    sizer = new wxBoxSizer(wxVERTICAL);
+    {
+        sizer = new wxBoxSizer(wxVERTICAL);
+    }
     Units_SelectionSound_Holder = new wxBoxSizer(wxVERTICAL);
     Units_DyingSound_Holder = new wxBoxSizer(wxVERTICAL);
     Units_AttackReaction_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4017,11 +4782,11 @@ void AGE_Frame::CreateUnitControls()
     Units_BaseID_Holder = new wxBoxSizer(wxVERTICAL);
     Units_TelemetryID_Holder = new wxBoxSizer(wxVERTICAL);
 
-//  Type 20+
+    //  Type 20+
 
     Units_Speed_Holder = new wxBoxSizer(wxVERTICAL);
 
-//  Type 30+
+    //  Type 30+
 
     Units_WalkingGraphic_Holder = new wxBoxSizer(wxVERTICAL);
     Units_WalkingGraphic_Grid = new wxGridSizer(2, 0, 5);
@@ -4034,7 +4799,7 @@ void AGE_Frame::CreateUnitControls()
     Units_RotationAngles_Holder = new wxBoxSizer(wxVERTICAL);
     Units_RotationAngles_Grid = new wxFlexGridSizer(5, 0, 5);
 
-//  Type 40+
+    //  Type 40+
 
     Units_DefaultTaskID_Holder = new wxBoxSizer(wxVERTICAL);
     Units_SearchRadius_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4044,7 +4809,7 @@ void AGE_Frame::CreateUnitControls()
     Units_RunPattern_Holder = new wxBoxSizer(wxVERTICAL);
     Units_Exists_Holder = new wxBoxSizer(wxVERTICAL);
 
-//  Type 50+
+    //  Type 50+
 
     Units_BaseArmor_Holder = new wxBoxSizer(wxVERTICAL);
     Units_DefenseTerrainBonus_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4072,7 +4837,7 @@ void AGE_Frame::CreateUnitControls()
     Units_DisplayedReloadTime_Holder = new wxBoxSizer(wxVERTICAL);
     Units_AttackGraphic2_Holder = new wxBoxSizer(wxVERTICAL);
 
-//  Type 60 only
+    //  Type 60 only
 
     Units_ProjectileType_Holder = new wxBoxSizer(wxVERTICAL);
     Units_SmartMode_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4081,12 +4846,14 @@ void AGE_Frame::CreateUnitControls()
     Units_AreaEffectSpecials_Holder = new wxBoxSizer(wxVERTICAL);
     Units_ProjectileArc_Holder = new wxBoxSizer(wxVERTICAL);
 
-//  Type 70+
+    //  Type 70+
 
     Units_CostHeader_Holder = new wxStaticBoxSizer(wxHORIZONTAL, Units_Scroller, "Costs");
     Unit_Cost_Texts = new wxBoxSizer(wxVERTICAL);
     for (wxBoxSizer *&sizer : Unit_Cost_Sizers)
-    sizer = new wxBoxSizer(wxVERTICAL);
+    {
+        sizer = new wxBoxSizer(wxVERTICAL);
+    }
     Units_RearAttackModifier_Holder = new wxBoxSizer(wxVERTICAL);
     Units_FlankAttackModifier_Holder = new wxBoxSizer(wxVERTICAL);
     Units_CreatableType_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4113,7 +4880,7 @@ void AGE_Frame::CreateUnitControls()
     Units_IdleAttackGraphic_Holder = new wxBoxSizer(wxVERTICAL);
     Units_ChargeTarget_Holder = new wxBoxSizer(wxVERTICAL);
 
-//  Type 80
+    //  Type 80
 
     Units_ConstructionGraphicID_Holder = new wxBoxSizer(wxVERTICAL);
     Units_SnowGraphicID_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4142,8 +4909,8 @@ void AGE_Frame::CreateUnitControls()
     Units_LootSwitch_Holder = new wxBoxSizer(wxVERTICAL);
     Units_LootSwitch_Grid = new wxGridSizer(6, 0, 5);
 
-//  Data Container Names
-//  Type 10+
+    //  Data Container Names
+    //  Type 10+
 
     Units_ID1_Text = new SolidText(Tab_Units, " ID");
     Units_LanguageDLLName_Text = new SolidText(Units_Scroller, " Language File Name *");
@@ -4193,9 +4960,12 @@ void AGE_Frame::CreateUnitControls()
     Units_SelectionEffect_Text = new SolidText(Units_Scroller, " Selection Effect *");
     Units_EditorSelectionColour_Text = new SolidText(Units_Scroller, " Editor Select Color");
     Units_SelectionRadius_Text = new SolidText(Units_Scroller, " Selection Outline Size XYZ *");
-    ResourceStorage_Type_Text = new SolidText(Units_Scroller, "Type", wxALIGN_RIGHT | wxST_NO_AUTORESIZE, wxSize(90, -1));
-    ResourceStorage_Amount_Text = new SolidText(Units_Scroller, "Amount", wxALIGN_RIGHT | wxST_NO_AUTORESIZE, wxSize(90, -1));
-    ResourceStorage_Mode_Text = new SolidText(Units_Scroller, "Store Mode *", wxALIGN_RIGHT | wxST_NO_AUTORESIZE, wxSize(90, -1));
+    ResourceStorage_Type_Text =
+        new SolidText(Units_Scroller, "Type", wxALIGN_RIGHT | wxST_NO_AUTORESIZE, wxSize(90, -1));
+    ResourceStorage_Amount_Text =
+        new SolidText(Units_Scroller, "Amount", wxALIGN_RIGHT | wxST_NO_AUTORESIZE, wxSize(90, -1));
+    ResourceStorage_Mode_Text =
+        new SolidText(Units_Scroller, "Store Mode *", wxALIGN_RIGHT | wxST_NO_AUTORESIZE, wxSize(90, -1));
     Units_SelectionSound_Text = new SolidText(Units_Scroller, " Selection Sound");
     Units_DyingSound_Text = new SolidText(Units_Scroller, " Dying Sound");
     Units_AttackReaction_Text = new SolidText(Units_Scroller, " Attack Reaction *");
@@ -4208,11 +4978,11 @@ void AGE_Frame::CreateUnitControls()
     Units_BaseID_Text = new SolidText(Tab_Units, " Base ID");
     Units_TelemetryID_Text = new SolidText(Tab_Units, " Tracking ID");
 
-//  Type 20+
+    //  Type 20+
 
     Units_Speed_Text = new SolidText(Units_Scroller, " Speed");
 
-//  Type 30+
+    //  Type 30+
 
     Units_WalkingGraphic_Text = new SolidText(Units_Scroller, " Walking and Running Graphics");
     Units_RotationSpeed_Text = new SolidText(Units_Scroller, " Rotation Speed *");
@@ -4229,7 +4999,7 @@ void AGE_Frame::CreateUnitControls()
     Units_TurnStats_Text[3] = new SolidText(Units_Scroller, " Yaw Round Time");
     Units_TurnStats_Text[4] = new SolidText(Units_Scroller, " Max YPS Stationary");
 
-//  Type 40+
+    //  Type 40+
 
     Units_SearchRadius_Text = new SolidText(Units_Scroller, " Search Radius");
     Units_WorkRate_Text = new SolidText(Units_Scroller, " Work Rate");
@@ -4238,7 +5008,7 @@ void AGE_Frame::CreateUnitControls()
     Units_MoveSound_Text = new SolidText(Units_Scroller, " Move Sound");
     Units_Exists_Text = new SolidText(Units_Scroller, " Exists");
 
-//  Type 50+
+    //  Type 50+
 
     Units_BaseArmor_Text = new SolidText(Units_Scroller, " Base Armor *");
     Units_DefenseTerrainBonus_Text = new SolidText(Units_Scroller, " Terrain Defense Bonus *");
@@ -4253,7 +5023,8 @@ void AGE_Frame::CreateUnitControls()
     Units_BlastAttackLevel_Text = new SolidText(Units_Scroller, " Blast Attack Level *");
     Units_BlastDamage_Text = new SolidText(Units_Scroller, " Blast Damage *");
     Units_FriendlyFire_Text = new SolidText(Units_Scroller, " Friendly Fire Damage *");
-    Units_DamageReflection_Text = new SolidText(Units_Scroller, " Dmg Reflection *"); // Need a short name for the layout.
+    Units_DamageReflection_Text =
+        new SolidText(Units_Scroller, " Dmg Reflection *"); // Need a short name for the layout.
     Units_InterruptFrame_Text = new SolidText(Units_Scroller, " Interrupt Frame *");
     Units_MinRange_Text = new SolidText(Units_Scroller, " Min Range");
     Units_AccuracyDispersion_Text = new SolidText(Units_Scroller, " Attack Dispersion *");
@@ -4264,7 +5035,7 @@ void AGE_Frame::CreateUnitControls()
     Units_DisplayedRange_Text = new SolidText(Units_Scroller, " Displayed Range");
     Units_DisplayedReloadTime_Text = new SolidText(Units_Scroller, " Displayed Reload Time");
 
-//  Type 60 only
+    //  Type 60 only
 
     Units_ProjectileType_Text = new SolidText(Units_Scroller, " Projectile Type *");
     Units_SmartMode_Text = new SolidText(Units_Scroller, " Smart Mode *");
@@ -4273,7 +5044,7 @@ void AGE_Frame::CreateUnitControls()
     Units_AreaEffectSpecials_Text = new SolidText(Units_Scroller, " Area Effects *");
     Units_ProjectileArc_Text = new SolidText(Units_Scroller, " Projectile Arc");
 
-//  Type 70+
+    //  Type 70+
 
     Units_CostType_Text = new SolidText(Units_Scroller, "Type", wxALIGN_RIGHT | wxST_NO_AUTORESIZE, wxSize(90, -1));
     Units_CostAmount_Text = new SolidText(Units_Scroller, "Amount", wxALIGN_RIGHT | wxST_NO_AUTORESIZE, wxSize(90, -1));
@@ -4310,7 +5081,7 @@ void AGE_Frame::CreateUnitControls()
     Units_GarrisonFirepower_Text = new SolidText(Units_Scroller, " Garrison Firepower *");
     Units_ConversionChanceMod_Text = new SolidText(Units_Scroller, " Conv Chance *");
 
-//  Type 80
+    //  Type 80
 
     Units_ConstructionGraphicID_Text = new SolidText(Units_Scroller, " Construction Graphic");
     Units_SnowGraphicID_Text = new SolidText(Units_Scroller, " Snow Graphic");
@@ -4336,7 +5107,7 @@ void AGE_Frame::CreateUnitControls()
     Units_PileUnit_Text = new SolidText(Units_Scroller, " Pile Unit *");
     Units_LootSwitch_Text = new SolidText(Units_Scroller, " Looting Table *");
 
-//  Data Containers
+    //  Data Containers
 
     Units_ID1 = new NumberControl(CShort, Tab_Units, this, nullptr, true, AGETextCtrl::SMALL);
     Units_CopyID = new NumberControl(CShort, Tab_Units, this, nullptr, true, AGETextCtrl::SMALL);
@@ -4345,7 +5116,8 @@ void AGE_Frame::CreateUnitControls()
     Units_Name = new StringControl(Tab_Units, this, &uiGroupUnit, maxStringlength, false);
     Units_Name2 = new StringControl(Tab_Units, this, &uiGroupUnit, maxStringlength, false);
     Units_LanguageDLLName = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-    Units_LanguageDLLName->SetToolTip("Usual Unit File Pattern for The Conquerors\nName: 5000-5999\n"
+    Units_LanguageDLLName->SetToolTip(
+        "Usual Unit File Pattern for The Conquerors\nName: 5000-5999\n"
         "Creation: Name +1000\nHotkey: Name +11000\nHelp: Name +100000, in file Name +21000\n"
         "Hotkey Text: Name +150000, in file Name +10000\nTech tree: Name +9000");
     Units_DLL_LanguageName = new TextIndexControl(Units_Scroller, ASize(200, 25));
@@ -4354,13 +5126,18 @@ void AGE_Frame::CreateUnitControls()
     Units_DLL_HotKey4 = new TextIndexControl(Units_Scroller, ASize(100, 25));
     Units_LanguageDLLHelp = new NumberControl(CLong, Units_Scroller, this, &uiGroupUnit, false);
     Units_LanguageDLLHelp->SetToolTip("100000 + Language File Name\nThis is linked to the help text below");
-    Units_LanguageDLLConverter[0] = new wxTextCtrl(Units_Scroller, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
-    Units_LanguageDLLConverter[0]->SetToolTip("Language help text in file\nHit enter to get the correction into dat file");
+    Units_LanguageDLLConverter[0] =
+        new wxTextCtrl(Units_Scroller, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
+    Units_LanguageDLLConverter[0]->SetToolTip(
+        "Language help text in file\nHit enter to get the correction into dat file");
     Units_DLL_LanguageHelp = new TextIndexControl(Units_Scroller, ASize(610, 55));
     Units_LanguageDLLHotKeyText = new NumberControl(CLong, Units_Scroller, this, &uiGroupUnit, false);
-    Units_LanguageDLLHotKeyText->SetToolTip("150000 + Language File Name\nThis seems to be used only in AoE (not RoR)\nThis language line has other purposes in SWGB and CC");
-    Units_LanguageDLLConverter[1] = new wxTextCtrl(Units_Scroller, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
-    Units_LanguageDLLConverter[1]->SetToolTip("Language hotkey text in file\nHit enter to get the correction into dat file");
+    Units_LanguageDLLHotKeyText->SetToolTip("150000 + Language File Name\nThis seems to be used only in AoE (not "
+                                            "RoR)\nThis language line has other purposes in SWGB and CC");
+    Units_LanguageDLLConverter[1] =
+        new wxTextCtrl(Units_Scroller, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
+    Units_LanguageDLLConverter[1]->SetToolTip(
+        "Language hotkey text in file\nHit enter to get the correction into dat file");
     Units_DLL_LanguageHKText = new TextIndexControl(Units_Scroller, ASize(610, 25));
 
     wxArrayString choices;
@@ -4387,16 +5164,20 @@ void AGE_Frame::CreateUnitControls()
     Units_DamageGraphics_Insert = new wxButton(Units_Scroller, wxID_ANY, "Ins New", wxDefaultPosition, wxSize(10, -1));
     Units_DamageGraphics_Delete = new wxButton(Units_Scroller, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     Units_DamageGraphics_Copy = new wxButton(Units_Scroller, wxID_ANY, "Copy *", wxDefaultPosition, wxSize(10, -1));
-    Units_DamageGraphics_Copy->SetToolTip("When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
+    Units_DamageGraphics_Copy->SetToolTip(
+        "When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
     Units_DamageGraphics_Paste = new wxButton(Units_Scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    Units_DamageGraphics_PasteInsert = new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    Units_DamageGraphics_CopyToUnits = new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
+    Units_DamageGraphics_PasteInsert =
+        new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
+    Units_DamageGraphics_CopyToUnits =
+        new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
     Units_DamageGraphics_Holder_Data = new wxBoxSizer(wxVERTICAL);
     slp_dmg_unit = new wxCheckBox(Units_Scroller, wxID_ANY, "View damage graphics");
     DamageGraphics_GraphicID_Holder = new wxBoxSizer(wxVERTICAL);
     DamageGraphics_GraphicID_Text = new SolidText(Units_Scroller, " Graphic");
     DamageGraphics_GraphicID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnitDmgGraphic, false);
-    DamageGraphics_GraphicID_ComboBox = new LinkedComboBox(Units_Scroller, DamageGraphics_GraphicID, &graphic_names, false);
+    DamageGraphics_GraphicID_ComboBox =
+        new LinkedComboBox(Units_Scroller, DamageGraphics_GraphicID, &graphic_names, false);
     GraphicComboBoxList.push_back(DamageGraphics_GraphicID_ComboBox);
     DamageGraphics_DamagePercent_Holder = new wxBoxSizer(wxVERTICAL);
     DamageGraphics_DamagePercent_Text = new SolidText(Units_Scroller, " Damage Percent");
@@ -4404,41 +5185,47 @@ void AGE_Frame::CreateUnitControls()
     DamageGraphics_ApplyMode_Holder = new wxBoxSizer(wxVERTICAL);
     DamageGraphics_ApplyMode_Text = new SolidText(Units_Scroller, " Apply Mode *");
     DamageGraphics_ApplyMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnitDmgGraphic);
-    DamageGraphics_ApplyMode->SetToolTip("0   Overlay (flames on buildings)\n1   Overlay randomly\n2   Replace graphics (damaged walls)");
+    DamageGraphics_ApplyMode->SetToolTip(
+        "0   Overlay (flames on buildings)\n1   Overlay randomly\n2   Replace graphics (damaged walls)");
 
     Units_IconID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false, AGETextCtrl::SMALL);
     Units_IconID->SetToolTip("Download Turtle Pack from AoKH to add more than 127 icons.");
     Units_IconID_SLP = new APanel(Units_Scroller, ASize(55, 50));
     Units_IconAngle = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false, AGETextCtrl::SMALL);
-    Units_IconAngle->SetToolTip("Effect attribute 17 changes this\n0   Default\n1+ Use icon from 2nd age etc\nIn AoE 1 can be used to set the unit\nhave icon graphics of later ages straight in stone age");
+    Units_IconAngle->SetToolTip("Effect attribute 17 changes this\n0   Default\n1+ Use icon from 2nd age etc\nIn AoE 1 "
+                                "can be used to set the unit\nhave icon graphics of later ages straight in stone age");
     Units_ChargingGraphic = new NumberControl(CLong, Units_Scroller, this, &uiGroupUnit, false);
     Units_ChargingGraphic->SetToolTip("Activates depending on special ability");
     Units_ChargingGraphic_ComboBox = new LinkedComboBox(Units_Scroller, Units_ChargingGraphic, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_ChargingGraphic_ComboBox);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Units_StandingGraphic[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
         Units_StandingGraphic[loop]->SetToolTip("Half of units in group use 1st,\nthe rest use 2nd");
-        Units_StandingGraphic_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Units_StandingGraphic[loop], &graphic_names, false);
+        Units_StandingGraphic_ComboBox[loop] =
+            new LinkedComboBox(Units_Scroller, Units_StandingGraphic[loop], &graphic_names, false);
         GraphicComboBoxList.push_back(Units_StandingGraphic_ComboBox[loop]);
     }
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Units_DyingGraphic[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-        Units_DyingGraphic_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Units_DyingGraphic[loop], &graphic_names, false);
+        Units_DyingGraphic_ComboBox[loop] =
+            new LinkedComboBox(Units_Scroller, Units_DyingGraphic[loop], &graphic_names, false);
         GraphicComboBoxList.push_back(Units_DyingGraphic_ComboBox[loop]);
     }
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Units_WalkingGraphic[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-        Units_WalkingGraphic_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Units_WalkingGraphic[loop], &graphic_names, false);
+        Units_WalkingGraphic_ComboBox[loop] =
+            new LinkedComboBox(Units_Scroller, Units_WalkingGraphic[loop], &graphic_names, false);
         GraphicComboBoxList.push_back(Units_WalkingGraphic_ComboBox[loop]);
     }
     Units_SnowGraphicID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
     Units_SnowGraphicID_ComboBox = new LinkedComboBox(Units_Scroller, Units_SnowGraphicID, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_SnowGraphicID_ComboBox);
     Units_ConstructionGraphicID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-    Units_ConstructionGraphicID_ComboBox = new LinkedComboBox(Units_Scroller, Units_ConstructionGraphicID, &graphic_names, false);
+    Units_ConstructionGraphicID_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_ConstructionGraphicID, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_ConstructionGraphicID_ComboBox);
     Units_AttackGraphic = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
     Units_AttackGraphic_ComboBox = new LinkedComboBox(Units_Scroller, Units_AttackGraphic, &graphic_names, false);
@@ -4447,16 +5234,19 @@ void AGE_Frame::CreateUnitControls()
     Units_GarrisonGraphic_ComboBox = new LinkedComboBox(Units_Scroller, Units_GarrisonGraphic, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_GarrisonGraphic_ComboBox);
     Units_DestructionGraphicID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-    Units_DestructionGraphicID_ComboBox = new LinkedComboBox(Units_Scroller, Units_DestructionGraphicID, &graphic_names, false);
+    Units_DestructionGraphicID_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_DestructionGraphicID, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_DestructionGraphicID_ComboBox);
     Units_DestructionRubbleGraphicID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-    Units_DestructionRubbleGraphicID_ComboBox = new LinkedComboBox(Units_Scroller, Units_DestructionRubbleGraphicID, &graphic_names, false);
+    Units_DestructionRubbleGraphicID_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_DestructionRubbleGraphicID, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_DestructionRubbleGraphicID_ComboBox);
     Units_AttackGraphic2 = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
     Units_AttackGraphic2_ComboBox = new LinkedComboBox(Units_Scroller, Units_AttackGraphic2, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_AttackGraphic2_ComboBox);
     Units_IdleAttackGraphic = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-    Units_IdleAttackGraphic_ComboBox = new LinkedComboBox(Units_Scroller, Units_IdleAttackGraphic, &graphic_names, false);
+    Units_IdleAttackGraphic_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_IdleAttackGraphic, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_IdleAttackGraphic_ComboBox);
     Units_SpawningGraphic = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
     Units_SpawningGraphic_ComboBox = new LinkedComboBox(Units_Scroller, Units_SpawningGraphic, &graphic_names, false);
@@ -4468,10 +5258,12 @@ void AGE_Frame::CreateUnitControls()
     Units_HeroGlowGraphic_ComboBox = new LinkedComboBox(Units_Scroller, Units_HeroGlowGraphic, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_HeroGlowGraphic_ComboBox);
     Units_ResearchingGraphic = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-    Units_ResearchingGraphic_ComboBox = new LinkedComboBox(Units_Scroller, Units_ResearchingGraphic, &graphic_names, false);
+    Units_ResearchingGraphic_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_ResearchingGraphic, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_ResearchingGraphic_ComboBox);
     Units_ResearchCompletedGraphic = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit, false);
-    Units_ResearchCompletedGraphic_ComboBox = new LinkedComboBox(Units_Scroller, Units_ResearchCompletedGraphic, &graphic_names, false);
+    Units_ResearchCompletedGraphic_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_ResearchCompletedGraphic, &graphic_names, false);
     GraphicComboBoxList.push_back(Units_ResearchCompletedGraphic_ComboBox);
 
     Units_HitPoints = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
@@ -4497,10 +5289,12 @@ void AGE_Frame::CreateUnitControls()
     Units_Attacks_Insert = new wxButton(Units_Scroller, wxID_ANY, "Ins New", wxDefaultPosition, wxSize(10, -1));
     Units_Attacks_Delete = new wxButton(Units_Scroller, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     Units_Attacks_Copy = new wxButton(Units_Scroller, wxID_ANY, "Copy *", wxDefaultPosition, wxSize(10, -1));
-    Units_Attacks_Copy->SetToolTip("When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
+    Units_Attacks_Copy->SetToolTip(
+        "When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
     Units_Attacks_Paste = new wxButton(Units_Scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     Units_Attacks_PasteInsert = new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    Units_Attacks_CopyToUnits = new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
+    Units_Attacks_CopyToUnits =
+        new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
     Units_Attacks_Holder = new wxBoxSizer(wxHORIZONTAL);
     Units_Attacks_Holder_Data = new wxFlexGridSizer(2, 5, 5);
     Attacks_Amount_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4517,21 +5311,29 @@ void AGE_Frame::CreateUnitControls()
     Units_Delay->SetToolTip("Graphical delay in frames before projectile is shot");
     Units_AccuracyPercent = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
     Units_AccuracyDispersion = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
-    Units_AccuracyDispersion->SetToolTip("Arc multiplier of the sector where the projectiles may hit.\nHigher values will make missed hits disperse more.");
+    Units_AccuracyDispersion->SetToolTip("Arc multiplier of the sector where the projectiles may hit.\nHigher values "
+                                         "will make missed hits disperse more.");
     Units_ReloadTime = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_DisplayedReloadTime = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_BlastWidth = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
-    Units_BlastWidth->SetToolTip("If object has 0 blast radius\nand does not hit the unit it had targeted\nalways does half damage");
+    Units_BlastWidth->SetToolTip(
+        "If object has 0 blast radius\nand does not hit the unit it had targeted\nalways does half damage");
     Units_BlastAttackLevel = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_BlastAttackLevel->SetToolTip("Blasts damage units that have higher or same blast armor level\n0   Damages resources also\n1   Damages trees also\n2   Damages nearby units\n3   Damages only targeted unit");
+    Units_BlastAttackLevel->SetToolTip(
+        "Blasts damage units that have higher or same blast armor level\n0   Damages resources also\n1   Damages trees "
+        "also\n2   Damages nearby units\n3   Damages only targeted unit");
     Units_BlastDamage = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
-    Units_BlastDamage->SetToolTip("Area damage. If the value is above 0, it's a multiplier applied to the base attack. If the value is negative, it does a fixed amount of damage.");
+    Units_BlastDamage->SetToolTip("Area damage. If the value is above 0, it's a multiplier applied to the base attack. "
+                                  "If the value is negative, it does a fixed amount of damage.");
     Units_FriendlyFireDamage = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
-    Units_FriendlyFireDamage->SetToolTip("Friendly fire. Multiplier on the amount of friendly fire this unit receives from area attacks.");
+    Units_FriendlyFireDamage->SetToolTip(
+        "Friendly fire. Multiplier on the amount of friendly fire this unit receives from area attacks.");
     Units_DamageReflection = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
-    Units_DamageReflection->SetToolTip("Damage reflection. Damage percentage the attacking unit takes when damaging this unit.");
+    Units_DamageReflection->SetToolTip(
+        "Damage reflection. Damage percentage the attacking unit takes when damaging this unit.");
     Units_InterruptFrame = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
-    Units_InterruptFrame->SetToolTip("Interrupt Frame. Frame in the attack animation in which the unit is allowed to chase or reset during volley attacks.");
+    Units_InterruptFrame->SetToolTip("Interrupt Frame. Frame in the attack animation in which the unit is allowed to "
+                                     "chase or reset during volley attacks.");
 
     Units_Armors = new wxStaticBoxSizer(wxHORIZONTAL, Units_Scroller, "Armors");
     Units_Armors_ListArea = new wxBoxSizer(wxVERTICAL);
@@ -4544,10 +5346,12 @@ void AGE_Frame::CreateUnitControls()
     Units_Armors_Insert = new wxButton(Units_Scroller, wxID_ANY, "Ins New", wxDefaultPosition, wxSize(10, -1));
     Units_Armors_Delete = new wxButton(Units_Scroller, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     Units_Armors_Copy = new wxButton(Units_Scroller, wxID_ANY, "Copy *", wxDefaultPosition, wxSize(10, -1));
-    Units_Armors_Copy->SetToolTip("When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
+    Units_Armors_Copy->SetToolTip(
+        "When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
     Units_Armors_Paste = new wxButton(Units_Scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     Units_Armors_PasteInsert = new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    Units_Armors_CopyToUnits = new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
+    Units_Armors_CopyToUnits =
+        new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
     Units_Armors_Holder = new wxBoxSizer(wxHORIZONTAL);
     Units_Armors_Holder_Data3 = new wxBoxSizer(wxVERTICAL);
     Units_Defense_Holder = new wxFlexGridSizer(2, 5, 5);
@@ -4566,13 +5370,15 @@ void AGE_Frame::CreateUnitControls()
     Units_BonusDamageResistance->SetToolTip("Damage resistance for bonus armors (all but 3, 4, and 31)");
     Units_BaseArmor = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
     Units_BaseArmor->SetToolTip("This armor is used for attack types that have no corresponding armor type\n"
-        "Can be negative only in The Conquerors and later games");
+                                "Can be negative only in The Conquerors and later games");
     Units_DefenseTerrainBonus = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
-    Units_DefenseTerrainBonus->SetToolTip("Terrain table ID\n"
+    Units_DefenseTerrainBonus->SetToolTip(
+        "Terrain table ID\n"
         "Receive damage based on which terrain this unit stands on.\nEffect attribute 18 changes this.\n"
         "The damage received by this unit is\nmultiplied by the accessible values on\n"
         "the specified terrain table.");
-    Units_DefenseTerrainBonus_ComboBox = new LinkedComboBox(Units_Scroller, Units_DefenseTerrainBonus, &restriction_names);
+    Units_DefenseTerrainBonus_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_DefenseTerrainBonus, &restriction_names);
     TerrainRestrictionComboBoxList.push_back(Units_DefenseTerrainBonus_ComboBox);
     Units_DisplayedMeleeArmour = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
     Units_DisplayedPierceArmour = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
@@ -4589,9 +5395,10 @@ void AGE_Frame::CreateUnitControls()
     Units_ConversionChanceMod->SetToolTip("Modifier to the overall chance it takes to convert this unit.");
     Units_GarrisonCapacity = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_GarrisonType = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, false);
-    Units_GarrisonType->SetToolTip("You can garrison any type,\nif you add the garrison action targeting this class/unit,\nbut you may need to hold the alt key while choosing to garrison.");
+    Units_GarrisonType->SetToolTip("You can garrison any type,\nif you add the garrison action targeting this "
+                                   "class/unit,\nbut you may need to hold the alt key while choosing to garrison.");
     Units_GarrisonType_Grid = new wxBoxSizer(wxHORIZONTAL);
-    for (wxCheckBox*& CheckBox : Units_GarrisonType_CheckBox)
+    for (wxCheckBox *&CheckBox : Units_GarrisonType_CheckBox)
     {
         CheckBox = new wxCheckBox(Units_Scroller, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(15, -1));
     }
@@ -4603,7 +5410,9 @@ void AGE_Frame::CreateUnitControls()
     Units_GarrisonHealRate = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_GarrisonHealRate->SetToolTip("Healing speed factor of units garrisoned in building");
     Units_GarrisonFirepower = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
-    Units_GarrisonFirepower->SetToolTip("Controls whether this unit garrisoned modifies the firepower of the building. Positive is a multiplier, negative is a flat value override. 0 does not modify");
+    Units_GarrisonFirepower->SetToolTip(
+        "Controls whether this unit garrisoned modifies the firepower of the building. Positive is a multiplier, "
+        "negative is a flat value override. 0 does not modify");
     Units_MaxCharge = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_RechargeRate = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_ChargeEvent = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
@@ -4613,7 +5422,7 @@ void AGE_Frame::CreateUnitControls()
     Units_ChargeTarget = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
     Units_ChargeTarget->SetToolTip("Set to -1 to use active ability");
     Units_ChargeTarget_Grid = new wxBoxSizer(wxHORIZONTAL);
-    for (wxCheckBox*& CheckBox : Units_ChargeTarget_CheckBox)
+    for (wxCheckBox *&CheckBox : Units_ChargeTarget_CheckBox)
     {
         CheckBox = new wxCheckBox(Units_Scroller, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(15, -1));
     }
@@ -4632,7 +5441,8 @@ void AGE_Frame::CreateUnitControls()
     UnitComboBoxList.push_back(Units_ProjectileUnitID_ComboBox);
     Units_AttackMissileDuplicationUnit = new NumberControl(CLong, Units_Scroller, this, &uiGroupUnit);
     Units_AttackMissileDuplicationUnit->SetToolTip("Uses its own attack values!");
-    Units_AttackMissileDuplicationUnit_ComboBox = new LinkedComboBox(Units_Scroller, Units_AttackMissileDuplicationUnit, &unit_names);
+    Units_AttackMissileDuplicationUnit_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_AttackMissileDuplicationUnit, &unit_names);
     UnitComboBoxList.push_back(Units_AttackMissileDuplicationUnit_ComboBox);
     Units_ChargeProjectileUnit = new NumberControl(CLong, Units_Scroller, this, &uiGroupUnit);
     Units_ChargeProjectileUnit->SetToolTip("Uses its own attack values!");
@@ -4642,30 +5452,36 @@ void AGE_Frame::CreateUnitControls()
     Units_MissileCount->SetToolTip("Total missiles including both normal and duplicated projectiles");
     Units_MissileDuplicationCount = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_MissileDuplicationCount->SetToolTip("Total missiles when garrison capacity is full");
-    for(size_t loop = 0; loop < 3; ++loop)
-    Units_GraphicDisplacement[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Units_GraphicDisplacement[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
+    }
     Units_GraphicDisplacement[0]->SetToolTip("Left/Right distance");
     Units_GraphicDisplacement[1]->SetToolTip("Spawning distance from the unit");
     Units_GraphicDisplacement[2]->SetToolTip("Height");
-    for(size_t loop = 0; loop < 3; ++loop)
-    Units_AttackMissileDuplicationSpawning[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Units_AttackMissileDuplicationSpawning[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
+    }
     Units_AttackMissileDuplicationSpawning[0]->SetToolTip("Spawning area's width");
     Units_AttackMissileDuplicationSpawning[1]->SetToolTip("Spawning area's length");
-    Units_AttackMissileDuplicationSpawning[2]->SetToolTip("Spawning point's randomness inside the spawning area\n"
+    Units_AttackMissileDuplicationSpawning[2]->SetToolTip(
+        "Spawning point's randomness inside the spawning area\n"
         "0   From a single spot\n1   Totally randomly inside the spawning area\n1+ Less randomly");
 
     Units_ProjectileType = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_ProjectileType->SetToolTip("0   Straight\n1   Homing?"
+    Units_ProjectileType->SetToolTip(
+        "0   Straight\n1   Homing?"
         ", projectile falls vertically to the bottom of the map\n2   Velocity homing?\n3   Teleporting projectile");
     Units_SmartMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_SmartMode->SetToolTip("Effect attribute 19 changes this\n0   Shoot where the target is now\n"
-        "1   Shoot where the target is going to be");
+                                "1   Shoot where the target is going to be");
     Units_HitMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_HitMode->SetToolTip("0   Continue after hitting an obstacle\n1   Disappear once an obstacle is hit\n"
-        "2   Hit all. Damages target and resting position?");
+                              "2   Hit all. Damages target and resting position?");
     Units_VanishMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_VanishMode->SetToolTip("Only affects graphics of the projectile\n0   Stops graphics at target\n"
-        "1   Graphics pass through the target instead of stopping");
+                                 "1   Graphics pass through the target instead of stopping");
     Units_AreaEffectSpecials = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_AreaEffectSpecials->SetToolTip("0   Normal\n1   Random (bullets)\n2   Random explosions");
     Units_ProjectileArc = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
@@ -4675,20 +5491,23 @@ void AGE_Frame::CreateUnitControls()
     Units_Enabled_CheckBox = new LinkedCheckBox(Units_Scroller, "Available *", Units_Enabled);
     Units_Disabled = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
     Units_Disabled->SetToolTip("Not scanned but set to 0\nCan change during gameplay\n"
-        "Mostly for different game modes and disables defined in scenarios\n"
-        "0   Default\n1   Prevents enabling/disabling with a tech");
+                               "Mostly for different game modes and disables defined in scenarios\n"
+                               "0   Default\n1   Prevents enabling/disabling with a tech");
     Units_Disabled_CheckBox = new LinkedCheckBox(Units_Scroller, "Disabled *", Units_Disabled);
     Units_UndeadMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
     Units_UndeadMode->SetToolTip("After 1st dying graphic:\n0   Transform into dead unit\n1   Show undead graphic");
     Units_UndeadMode_CheckBox = new LinkedCheckBox(Units_Scroller, "Undead Mode *", Units_UndeadMode);
     Units_CanBeBuiltOn = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
-    Units_CanBeBuiltOn->SetToolTip("0   Default\n1   Graphic stays at highest elevation until destination is reached\n2+ Graphic is not affected by elevation");
+    Units_CanBeBuiltOn->SetToolTip("0   Default\n1   Graphic stays at highest elevation until destination is "
+                                   "reached\n2+ Graphic is not affected by elevation");
     Units_CanBeBuiltOn_CheckBox = new LinkedCheckBox(Units_Scroller, "Can be Built on *", Units_CanBeBuiltOn);
     Units_HideInEditor = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
-    Units_HideInEditor->SetToolTip("Possible values: 0, 1 and as boolean\nAoE2DE: 2 Show in others tab in scenario editor");
+    Units_HideInEditor->SetToolTip(
+        "Possible values: 0, 1 and as boolean\nAoE2DE: 2 Show in others tab in scenario editor");
     Units_HideInEditor_CheckBox = new LinkedCheckBox(Units_Scroller, "Hide in Editor *", Units_HideInEditor);
     Units_FlyMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
-    Units_FlyMode->SetToolTip("Controls graphic altitude when teleporting\n0   Stay on ground\n1   Graphics appear higher than the shadow");
+    Units_FlyMode->SetToolTip(
+        "Controls graphic altitude when teleporting\n0   Stay on ground\n1   Graphics appear higher than the shadow");
     Units_FlyMode_CheckBox = new LinkedCheckBox(Units_Scroller, "Fly Mode *", Units_FlyMode);
     Units_Recyclable = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
     Units_Recyclable->SetToolTip("Unselectable\nNot scanned but set to 1 for class 11\nCan change during gameplay");
@@ -4699,33 +5518,41 @@ void AGE_Frame::CreateUnitControls()
     Units_HeroMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
     Units_HeroMode_CheckBox = new LinkedCheckBox(Units_Scroller, "Hero Mode", Units_HeroMode);
     Units_AdjacentMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
-    Units_AdjacentMode->SetToolTip("0   Default\n1   Adjacent buildings can change graphics of this unit\nThis changes the graphic angle");
+    Units_AdjacentMode->SetToolTip(
+        "0   Default\n1   Adjacent buildings can change graphics of this unit\nThis changes the graphic angle");
     Units_AdjacentMode_CheckBox = new LinkedCheckBox(Units_Scroller, "Adjacent Mode *", Units_AdjacentMode);
     Units_DisappearsWhenBuilt = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
-    Units_DisappearsWhenBuilt->SetToolTip("Useful for stack unit placement\n0   Default\n1   Makes the building disappear when built");
+    Units_DisappearsWhenBuilt->SetToolTip(
+        "Useful for stack unit placement\n0   Default\n1   Makes the building disappear when built");
     Units_BuildAndVanish_CheckBox = new LinkedCheckBox(Units_Scroller, "Built: Vanishes *", Units_DisappearsWhenBuilt);
 
     Units_SortNumber = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_SortNumber->SetToolTip("Units with low sort numbers are drawn last\n0   Can be placed on top of other units in scenario editor\n5   Cannot be placed on top of other units in scenario editor");
+    Units_SortNumber->SetToolTip("Units with low sort numbers are drawn last\n0   Can be placed on top of other units "
+                                 "in scenario editor\n5   Cannot be placed on top of other units in scenario editor");
     Units_HillMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_HillMode->SetToolTip("0   No restriction\n1   Cannot place on corners of hills\n2   Can only place on flat land\n3   Allows one elevation difference");
+    Units_HillMode->SetToolTip("0   No restriction\n1   Cannot place on corners of hills\n2   Can only place on flat "
+                               "land\n3   Allows one elevation difference");
     Units_FogVisibility_Text = new SolidText(Units_Scroller, " Fog Visibility *");
     Units_FogVisibility = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_FogVisibility->SetToolTip("0   Not visible\n1   Always visible\n2   Visible if alive\n3   Inverted visibility\n4   Check doppelganger");
+    Units_FogVisibility->SetToolTip(
+        "0   Not visible\n1   Always visible\n2   Visible if alive\n3   Inverted visibility\n4   Check doppelganger");
     Units_CombatLevel = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_CombatLevel->SetToolTip("Mainly used in trigger conditions\n0   None\n1   Base\n2   Building\n3   Civilian\n4   Soldier\n5   Priest\n");
+    Units_CombatLevel->SetToolTip(
+        "Mainly used in trigger conditions\n0   None\n1   Base\n2   Building\n3   Civilian\n4   Soldier\n5   Priest\n");
     Units_InteractionMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_InteractionMode->SetToolTip("Select Level\n0   None. No interaction.\n"
+    Units_InteractionMode->SetToolTip(
+        "Select Level\n0   None. No interaction.\n"
         "1   Object. Can pick.\n2   Resource. Can select, unable to attack or move.\n"
         "3   Building. Can select and attack, unable to move.\n4   Unit. Can select, attack and move.");
     Units_AttackPriority = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_AttackPriority->SetToolTip("Set Priority\n"
-        "0   Default\n"
-        "1   Units > Buildings\n"
-        "2   Buildings > Units\n"
-        "3   Buildings only");
+                                     "0   Default\n"
+                                     "1   Units > Buildings\n"
+                                     "2   Buildings > Units\n"
+                                     "3   Buildings only");
     Units_MinimapMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_MinimapMode->SetToolTip("Draw Level\n0   None. No dot on minimap.\n"
+    Units_MinimapMode->SetToolTip(
+        "Draw Level\n0   None. No dot on minimap.\n"
         "1   Unit. Square dot turning white when selected.\n"
         "2   Building. Diamond dot turning white when selected.\n"
         "3   Terrain. Diamond dot keeping color.\n4   Terrain. Larger spot, not following the unit,\n"
@@ -4734,26 +5561,24 @@ void AGE_Frame::CreateUnitControls()
     Units_MinimapColor->SetToolTip("Minimap modes 3 and 4 allow this to work");
     Units_CreateDoppelgangerOnDeath = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_CreateDoppelgangerOnDeath->SetToolTip("Create doppelganger on death.\n"
-        "0   None\n1   After death\n2   When dying");
+                                                "0   None\n1   After death\n2   When dying");
     Units_ResourceGroup = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_ResourceGroup->SetToolTip("Visible resource group\nNeeds to be gatherable\n"
-        "0   Tree\n1   Berry\n2   Fish\n3   Stone/ore\n4   Gold/nova");
+                                    "0   Tree\n1   Berry\n2   Fish\n3   Stone/ore\n4   Gold/nova");
     Units_TaskSwapGroup = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_TaskSwapGroup->SetToolTip("When tasking the unit, it will transform into another unit,\n"
+    Units_TaskSwapGroup->SetToolTip(
+        "When tasking the unit, it will transform into another unit,\n"
         "if the action is not found in this unit, but exists on another unit,\nthat uses the same task swap group.\n"
         "Changes according to task\n1   Male villager\n2   Female villager\n3+ Free slots");
     Units_InvulnerabilityLevel = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_InvulnerabilityLevel->SetToolTip(
-        "The unit that has this attribute set\n"
-        "will never go below the determined HP.\n"
-        "If it receives additional damage\n"
-        "the HP is clamped at this value\n"
-        "and the unit is not allowed to die.\n"
-        "> 0   multiplier of base HP\n"
-        "< 0   set value of HP");
+        "The unit that has this attribute set\nwill never go below the determined HP.\nIf it receives additional "
+        "damage\nthe HP is clamped at this value\nand the unit is not allowed to die.\n> 0   multiplier of base HP\n< "
+        "0   set value of HP");
     Units_InvulnerabilityLevel_Text = new SolidText(Units_Scroller, " Invulnerability Level *");
     Units_ChargingMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_ChargingMode->SetToolTip("0   None\nThese work only when facing the hit angle.\n"
+    Units_ChargingMode->SetToolTip(
+        "0   None\nThese work only when facing the hit angle.\n"
         "1   Block\n    Activates special graphic when receiving damage and\n    not pursuing the attacker.\n"
         "    While idle, blocking decreases damage taken by 1/3.\n"
         "2   Counter Charge\n    Activates special graphic when idle and enemy is near.\n"
@@ -4767,19 +5592,22 @@ void AGE_Frame::CreateUnitControls()
         "5   Greek Fire\n    Fry units on ships passing through your sea of fire.\n"
         "6   Board\n    Attach to another ship, resulting in takeover or sinking.");
     Units_ButtonIconID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
-    Units_ButtonIconID->SetToolTip("Icon material ID used by the button\n"
+    Units_ButtonIconID->SetToolTip(
+        "Icon material ID used by the button\n"
         "For example having this attribute set to 90 will make the button use the icon with IconAction090 material");
     Units_ButtonShortTooltipID = new NumberControl(CLong, Units_Scroller, this, &uiGroupUnit);
-    Units_ButtonShortTooltipID->SetToolTip("String ID which is displayed as tooltip for the ability button when extended tooltips are off");
+    Units_ButtonShortTooltipID->SetToolTip(
+        "String ID which is displayed as tooltip for the ability button when extended tooltips are off");
     Units_ButtonExtendedTooltipID = new NumberControl(CLong, Units_Scroller, this, &uiGroupUnit);
-    Units_ButtonExtendedTooltipID->SetToolTip("String ID which is displayed as tooltip for the ability button when extended tooltips are enabled");
+    Units_ButtonExtendedTooltipID->SetToolTip(
+        "String ID which is displayed as tooltip for the ability button when extended tooltips are enabled");
     Units_ButtonHotkeyAction = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
     Units_ButtonHotkeyAction->SetToolTip("button_action_list of the hotkey to use for the button");
 
     Units_Trait = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, false);
     Units_Trait->SetToolTip("This is a byte of eight booleans\nYou can combine these attributes");
     Units_Trait_Grid = new wxBoxSizer(wxHORIZONTAL);
-    for (wxCheckBox*& CheckBox : Units_Trait_CheckBox)
+    for (wxCheckBox *&CheckBox : Units_Trait_CheckBox)
     {
         CheckBox = new wxCheckBox(Units_Scroller, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(15, -1));
     }
@@ -4807,22 +5635,25 @@ void AGE_Frame::CreateUnitControls()
     Units_MinTechLevel = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_MinTechLevel_ComboBox = new LinkedComboBox(Units_Scroller, Units_MinTechLevel, &research_names);
     ResearchComboBoxList.push_back(Units_MinTechLevel_ComboBox);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Units_PlacementTerrain[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
-        Units_PlacementTerrain_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Units_PlacementTerrain[loop], &terrain_names);
+        Units_PlacementTerrain_ComboBox[loop] =
+            new LinkedComboBox(Units_Scroller, Units_PlacementTerrain[loop], &terrain_names);
         TerrainComboBoxList.push_back(Units_PlacementTerrain_ComboBox[loop]);
     }
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Units_PlacementSideTerrain[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
         Units_PlacementSideTerrain[loop]->SetToolTip("Required terrain on some side");
-        Units_PlacementSideTerrain_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Units_PlacementSideTerrain[loop], &terrain_names);
+        Units_PlacementSideTerrain_ComboBox[loop] =
+            new LinkedComboBox(Units_Scroller, Units_PlacementSideTerrain[loop], &terrain_names);
         TerrainComboBoxList.push_back(Units_PlacementSideTerrain_ComboBox[loop]);
     }
     Units_TerrainRestriction = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
     Units_TerrainRestriction->SetToolTip("Must use valid index here (not -1)");
-    Units_TerrainRestriction_ComboBox = new LinkedComboBox(Units_Scroller, Units_TerrainRestriction, &restriction_names);
+    Units_TerrainRestriction_ComboBox =
+        new LinkedComboBox(Units_Scroller, Units_TerrainRestriction, &restriction_names);
     TerrainRestrictionComboBoxList.push_back(Units_TerrainRestriction_ComboBox);
     Units_TerrainID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
     Units_TerrainID->SetToolTip("Terrain produced under a building when completed");
@@ -4834,7 +5665,8 @@ void AGE_Frame::CreateUnitControls()
     ResearchComboBoxList.push_back(Units_ResearchID_ComboBox);
     Units_DefaultTaskID_Text = new SolidText(Units_Scroller, " Default Task *");
     Units_DefaultTaskID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
-    Units_DefaultTaskID->SetToolTip("Unit task ID executed when idle.\nTo get the unit auto-converted to enemy,\nuse unit command 107, which sheep and monument have.");
+    Units_DefaultTaskID->SetToolTip("Unit task ID executed when idle.\nTo get the unit auto-converted to enemy,\nuse "
+                                    "unit command 107, which sheep and monument have.");
     Units_DefaultTaskID_ComboBox = new LinkedComboBox(Units_Scroller, Units_DefaultTaskID, &action_names);
 
     Units_DropSites = new wxStaticBoxSizer(wxHORIZONTAL, Units_Scroller, "Drop Sites");
@@ -4848,60 +5680,77 @@ void AGE_Frame::CreateUnitControls()
     Units_DropSites_Insert = new wxButton(Units_Scroller, wxID_ANY, "Ins New", wxDefaultPosition, wxSize(10, -1));
     Units_DropSites_Delete = new wxButton(Units_Scroller, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     Units_DropSites_Copy = new wxButton(Units_Scroller, wxID_ANY, "Copy *", wxDefaultPosition, wxSize(10, -1));
-    Units_DropSites_Copy->SetToolTip("When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
+    Units_DropSites_Copy->SetToolTip(
+        "When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
     Units_DropSites_Paste = new wxButton(Units_Scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    Units_DropSites_PasteInsert = new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    Units_DropSites_CopyToUnits = new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
+    Units_DropSites_PasteInsert =
+        new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
+    Units_DropSites_CopyToUnits =
+        new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
     DropSites_UnitID_Holder = new wxBoxSizer(wxVERTICAL);
     DropSites_UnitID_Text = new SolidText(Units_Scroller, " Unit *");
     DropSites_UnitID = new NumberControl(CShort, Units_Scroller, this, nullptr, false);
-    DropSites_UnitID->SetToolTip("Giving to a villager drop site to cart-like unit\ncan allow you to have mobile resource-gatherers,\nsimilar to those in Age of Mythology.");
+    DropSites_UnitID->SetToolTip("Giving to a villager drop site to cart-like unit\ncan allow you to have mobile "
+                                 "resource-gatherers,\nsimilar to those in Age of Mythology.");
     DropSites_UnitID_ComboBox = new LinkedComboBox(Units_Scroller, DropSites_UnitID, &unit_names, false);
     UnitComboBoxList.push_back(DropSites_UnitID_ComboBox);
 
     for (size_t loop = 0; loop < 3; ++loop)
-    Units_SizeRadius[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit, loop == 2);
+    {
+        Units_SizeRadius[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit, loop == 2);
+    }
     Units_MinCollisionSizeMultiplier = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_MinCollisionSizeMultiplier->SetToolTip("Scales collision size under certain circumstances.");
     Units_SelectionRadiusBox = new wxBoxSizer(wxHORIZONTAL);
-    for(size_t loop = 0; loop < 3; ++loop)
-    Units_SelectionRadius[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit, loop == 2);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Units_ClearanceSize[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit, false);
-    Units_SizeRadius[2]->SetToolTip("Setting \"can be built on\" to 1 and this to 0 causes\nfarms to be walkable in AoE/RoR.");
-    Units_SelectionRadius[2]->SetToolTip("Determines HP bar location\nVertical half tile (elevation height?) distance from the top corner?");
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Units_SelectionRadius[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit, loop == 2);
+    }
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Units_ClearanceSize[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit, false);
+    }
+    Units_SizeRadius[2]->SetToolTip(
+        "Setting \"can be built on\" to 1 and this to 0 causes\nfarms to be walkable in AoE/RoR.");
+    Units_SelectionRadius[2]->SetToolTip(
+        "Determines HP bar location\nVertical half tile (elevation height?) distance from the top corner?");
 
     Units_OcclusionMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_OcclusionMode->SetToolTip("Combinable bit field\n0   No outline\n"
+    Units_OcclusionMode->SetToolTip(
+        "Combinable bit field\n0   No outline\n"
         "1   Outline displayed through occlusion\n2   Occludes others\n4   Outline displayed while constructing");
     Units_ObstructionType = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_ObstructionType->SetToolTip("0, 1   Square outline, and passable\n"
+    Units_ObstructionType->SetToolTip(
+        "0, 1   Square outline, and passable\n"
         "2   Solid square outline, and has collision box\n3   Square outline, and has collision box\n"
         "4   Is passable, but has no outline\n5   Round outline, and has collision box\n"
         "10   Like 2, designed for mountains");
     Units_ObstructionClass = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_ObstructionClass->SetToolTip("0   Forces default obstruction type\n1   Resource\n2   Unit\n3   Building\n"
-        "4   Wall\n5   Gate, allows trespassing\n6   Cliff, blocks walling");
+                                       "4   Wall\n5   Gate, allows trespassing\n6   Cliff, blocks walling");
     Units_SelectionEffect = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_SelectionEffect->SetToolTip("0   Has hit point bar\n1   Has hit point bar and outline\n"
-        "2   No hit point bar or outline\n3   No hit point bar, but has outline");
+                                      "2   No hit point bar or outline\n3   No hit point bar, but has outline");
     Units_EditorSelectionColour = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_TrackingUnit = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
     Units_TrackingUnit_ComboBox = new LinkedComboBox(Units_Scroller, Units_TrackingUnit, &unit_names);
     UnitComboBoxList.push_back(Units_TrackingUnit_ComboBox);
     Units_TrackingUnitMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_TrackingUnitMode->SetToolTip("0   Not used\n1   Appears while moving and at the start of the game\n"
-        "2   Appears while moving, based on density");
+                                       "2   Appears while moving, based on density");
     Units_TrackingUnitDensity = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_TrackingUnitDensity->SetToolTip("Only with trail mode 2");
-    for(size_t loop = 0; loop < Units_RotationAngles.size(); ++loop)
-    Units_RotationAngles[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
+    for (size_t loop = 0; loop < Units_RotationAngles.size(); ++loop)
+    {
+        Units_RotationAngles[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
+    }
     wxString rot360 = "360 degrees when multiplying with 4th box radian value";
     Units_RotationAngles[2]->SetToolTip(rot360);
     Units_RotationAngles[3]->SetToolTip("Used to get 3rd and 5th box to 360 degrees");
     Units_RotationAngles[4]->SetToolTip(rot360);
     Units_InterfaceKind = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_InterfaceKind->SetToolTip("Unit Level\nClass and this sets the interface for this unit\n0   None\n"
+    Units_InterfaceKind->SetToolTip(
+        "Unit Level\nClass and this sets the interface for this unit\n0   None\n"
         "1   Resource\n2   Building (build page 1)\n3   Civilian\n4   Soldier\n5   Trade Unit\n6   Priest\n"
         "7   Transport Ship\n8   Relic / Priest with Relic\n9   Fishing Boat\n"
         "10   (A=2&8) Military Building (build page 2)\n11   Shield Building (build page 3)");
@@ -4917,10 +5766,13 @@ void AGE_Frame::CreateUnitControls()
     Units_TrainLocations_Insert = new wxButton(Units_Scroller, wxID_ANY, "Ins New", wxDefaultPosition, wxSize(10, -1));
     Units_TrainLocations_Delete = new wxButton(Units_Scroller, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     Units_TrainLocations_Copy = new wxButton(Units_Scroller, wxID_ANY, "Copy *", wxDefaultPosition, wxSize(10, -1));
-    Units_TrainLocations_Copy->SetToolTip("When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
+    Units_TrainLocations_Copy->SetToolTip(
+        "When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
     Units_TrainLocations_Paste = new wxButton(Units_Scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    Units_TrainLocations_PasteInsert = new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    Units_TrainLocations_CopyToUnits = new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
+    Units_TrainLocations_PasteInsert =
+        new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
+    Units_TrainLocations_CopyToUnits =
+        new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
     Units_TrainLocations_Holder = new wxBoxSizer(wxHORIZONTAL);
 
     TrainLocations_UnitID_Holder = new wxBoxSizer(wxVERTICAL);
@@ -4936,26 +5788,30 @@ void AGE_Frame::CreateUnitControls()
     TrainLocations_ButtonID_Holder = new wxBoxSizer(wxVERTICAL);
     TrainLocations_ButtonID_Text = new SolidText(Units_Scroller, " Button *");
     TrainLocations_ButtonID = new NumberControl(CUByte, Units_Scroller, this, nullptr, false);
-    TrainLocations_ButtonID->SetToolTip("First page (also second in TC) 1-15\nSecond (dock) page 21-35\nThird page same as first (Star Wars)\nFirst page in AoE/RoR 1-10\nSecond page in AoE/RoR 11-20");
+    TrainLocations_ButtonID->SetToolTip(
+        "First page (also second in TC) 1-15\nSecond (dock) page 21-35\nThird page same as first (Star Wars)\nFirst "
+        "page in AoE/RoR 1-10\nSecond page in AoE/RoR 11-20");
 
     TrainLocations_HotkeyID_Holder = new wxBoxSizer(wxVERTICAL);
     TrainLocations_HotkeyID_Text = new SolidText(Units_Scroller, " Hotkey *");
     TrainLocations_HotkeyID = new NumberControl(CLong, Units_Scroller, this, nullptr, false);
     TrainLocations_HotkeyID->SetToolTip("10000 + Language File Creation (usually)");
 
-    for(size_t loop = 0; loop < 3; ++loop)
+    for (size_t loop = 0; loop < 3; ++loop)
     {
         ResourceStorage_Type[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
-        ResourceStorage_Type_ComboBox[loop] = new LinkedComboBox(Units_Scroller, ResourceStorage_Type[loop], &resource_names);
+        ResourceStorage_Type_ComboBox[loop] =
+            new LinkedComboBox(Units_Scroller, ResourceStorage_Type[loop], &resource_names);
         ResourceComboBoxList.push_back(ResourceStorage_Type_ComboBox[loop]);
         ResourceStorage_Amount[loop] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
         ResourceStorage_Mode[loop] = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-        ResourceStorage_Mode[loop]->SetToolTip("Attribute Flag\n0   Keep. Decayable resource.\n"
-        "1   Give. Stored after death also.\n2   Give and take. Resets on dying, enables instantly.\n"
-        "4   Building. Resets on dying, enables on completion.\nUP: 8   Stored on completion and stays after death.\n"
-        "AoE2DE: 32   Stored throughout dying animation.");
+        ResourceStorage_Mode[loop]->SetToolTip(
+            "Attribute Flag\n0   Keep. Decayable resource.\n"
+            "1   Give. Stored after death also.\n2   Give and take. Resets on dying, enables instantly.\n"
+            "4   Building. Resets on dying, enables on completion.\nUP: 8   Stored on completion and stays after "
+            "death.\nAoE2DE: 32   Stored throughout dying animation.");
     }
-    for(size_t loop = 0; loop < 3; ++loop)
+    for (size_t loop = 0; loop < 3; ++loop)
     {
         Units_CostType[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
         Units_CostType_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Units_CostType[loop], &resource_names);
@@ -4966,7 +5822,8 @@ void AGE_Frame::CreateUnitControls()
         Units_CostUsed_CheckBox[loop] = new LinkedCheckBox(Units_Scroller, "Paid", Units_CostUsed[loop]);
     }
     Units_StackUnitID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
-    Units_StackUnitID->SetToolTip("Second building to be placed directly on top of this building\nAdditional building gets added every time you load the scenario");
+    Units_StackUnitID->SetToolTip("Second building to be placed directly on top of this building\nAdditional building "
+                                  "gets added every time you load the scenario");
     Units_StackUnitID_ComboBox = new LinkedComboBox(Units_Scroller, Units_StackUnitID, &unit_names);
     UnitComboBoxList.push_back(Units_StackUnitID_ComboBox);
     Units_HeadUnit = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
@@ -4981,19 +5838,25 @@ void AGE_Frame::CreateUnitControls()
     Units_PileUnit->SetToolTip("Appears when the building dies\nDoes not appear with delete command");
     Units_PileUnit_ComboBox = new LinkedComboBox(Units_Scroller, Units_PileUnit, &unit_names);
     UnitComboBoxList.push_back(Units_PileUnit_ComboBox);
-    for(size_t loop = 0; loop < 4; ++loop)
+    for (size_t loop = 0; loop < 4; ++loop)
     {
         Units_AnnexUnit[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
         Units_AnnexUnit_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Units_AnnexUnit[loop], &unit_names);
         UnitComboBoxList.push_back(Units_AnnexUnit_ComboBox[loop]);
     }
-    for(size_t loop = 0; loop < 4; ++loop)
+    for (size_t loop = 0; loop < 4; ++loop)
     {
-        for(size_t loop2 = 0; loop2 < 2; ++loop2)
-        Units_AnnexUnitMisplacement[loop][loop2] = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit, false, AGETextCtrl::LARGE);
+        for (size_t loop2 = 0; loop2 < 2; ++loop2)
+        {
+            Units_AnnexUnitMisplacement[loop][loop2] =
+                new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit, false, AGETextCtrl::LARGE);
+        }
     }
-    for(size_t loop = 0; loop < Units_LootSwitch.size(); ++loop)
-    Units_LootSwitch[loop] = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
+    for (size_t loop = 0; loop < Units_LootSwitch.size(); ++loop)
+    {
+        Units_LootSwitch[loop] =
+            new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit, true, AGETextCtrl::SMALL);
+    }
     Units_LootSwitch[0]->SetToolTip("Stone Loot Switch");
     Units_LootSwitch[1]->SetToolTip("Wood Loot Switch");
     Units_LootSwitch[2]->SetToolTip("Ore Loot Switch");
@@ -5041,9 +5904,10 @@ void AGE_Frame::CreateUnitControls()
     Units_MultipleAttributeMode->SetToolTip("1 on more or less living things");
     Units_AttackReaction = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_AttackReaction->SetToolTip("0   None\n1   Run\n2   Run work\n"
-        "3   Fight\n4   Fight work\n5   Fight run\n6   Fight run work\n");
+                                     "3   Fight\n4   Fight work\n5   Fight run\n6   Fight run work\n");
     Units_ConvertTerrain = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_ConvertTerrain->SetToolTip("Some alpha feature that let units change terrain under them.\nSpecifically from passable to impassable.");
+    Units_ConvertTerrain->SetToolTip(
+        "Some alpha feature that let units change terrain under them.\nSpecifically from passable to impassable.");
 
     Units_SizeClass = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_MoveAlgorithm = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
@@ -5056,12 +5920,14 @@ void AGE_Frame::CreateUnitControls()
     Units_TowerMode = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
 
     Units_OldOverlayID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnit);
-    Units_OldOverlayID->SetToolTip("ES forgot to remove this before AoE was released.\nThis points to removed data block\nthat was like terrain borders.\nYou could build roads back in 1996.");
+    Units_OldOverlayID->SetToolTip("ES forgot to remove this before AoE was released.\nThis points to removed data "
+                                   "block\nthat was like terrain borders.\nYou could build roads back in 1996.");
 
     Units_RearAttackModifier = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_FlankAttackModifier = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
     Units_CreatableType = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
-    Units_CreatableType->SetToolTip("0   None\n1   Villager\n2   Infantry\n3   Cavalry\n4   Relic\n5   Archer\n6   Monk\n");
+    Units_CreatableType->SetToolTip(
+        "0   None\n1   Villager\n2   Infantry\n3   Cavalry\n4   Relic\n5   Archer\n6   Monk\n");
 
     Units_CanBurn = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnit);
     Units_GarrisonRepairRate = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnit);
@@ -5076,10 +5942,12 @@ void AGE_Frame::CreateUnitControls()
     Units_Tasks_Insert = new wxButton(Units_Scroller, wxID_ANY, "Ins New", wxDefaultPosition, wxSize(10, -1));
     Units_Tasks_Delete = new wxButton(Units_Scroller, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     Units_Tasks_Copy = new wxButton(Units_Scroller, wxID_ANY, "Copy *", wxDefaultPosition, wxSize(10, -1));
-    Units_Tasks_Copy->SetToolTip("When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
+    Units_Tasks_Copy->SetToolTip(
+        "When \"All civs\" is not selected,\nthis and pasting works only for current civilization");
     Units_Tasks_Paste = new wxButton(Units_Scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     Units_Tasks_PasteInsert = new wxButton(Units_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    Units_Tasks_CopyToUnits = new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
+    Units_Tasks_CopyToUnits =
+        new wxButton(Units_Scroller, wxID_ANY, "Copy all to selected units", wxDefaultPosition, wxSize(10, -1));
     TaskHolder_Data = new wxBoxSizer(wxVERTICAL);
     Tasks_Known1 = new wxBoxSizer(wxHORIZONTAL);
     Tasks_Known2 = new wxFlexGridSizer(3, 5, 5);
@@ -5093,7 +5961,8 @@ void AGE_Frame::CreateUnitControls()
     action_choices.Add("Proceed");
     action_choices.Add("Work");
     action_choices.Add("Carry");
-    slp_unit_actions = new wxRadioBox(Units_Scroller, wxID_ANY, "Sprite view", wxDefaultPosition, wxDefaultSize, action_choices, 0, wxVERTICAL);
+    slp_unit_actions = new wxRadioBox(
+        Units_Scroller, wxID_ANY, "Sprite view", wxDefaultPosition, wxDefaultSize, action_choices, 0, wxVERTICAL);
 
     Tasks_Type_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_Type_Text = new SolidText(Units_Scroller, " Task Type");
@@ -5103,12 +5972,14 @@ void AGE_Frame::CreateUnitControls()
     Tasks_ID = new NumberControl(CShort, Units_Scroller, this, nullptr, true, AGETextCtrl::MEDIUM);
     Tasks_IsDefault_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_IsDefault = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnitTask);
-    Tasks_IsDefault->SetToolTip("Basically useless\nUsed to setup task when discovered,\nbut you can directly set it in unit data above");
+    Tasks_IsDefault->SetToolTip(
+        "Basically useless\nUsed to setup task when discovered,\nbut you can directly set it in unit data above");
     Tasks_IsDefault_Text = new LinkedCheckBox(Units_Scroller, "Is Default *", Tasks_IsDefault);
     Tasks_ActionType_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_ActionType_Text = new SolidText(Units_Scroller, " Action Type");
     Tasks_ActionType = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnitTask, false);
-    Tasks_ActionType_ComboBox = new LinkedComboBox(Units_Scroller, Tasks_ActionType, &task_names, false, AGETextCtrl::GIANT);
+    Tasks_ActionType_ComboBox =
+        new LinkedComboBox(Units_Scroller, Tasks_ActionType, &task_names, false, AGETextCtrl::GIANT);
     Tasks_ClassID_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_ClassID_Text = new SolidText(Units_Scroller, " Class");
     Tasks_ClassID = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnitTask);
@@ -5157,17 +6028,18 @@ void AGE_Frame::CreateUnitControls()
     Tasks_WorkRange_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_WorkRange_Text = new SolidText(Units_Scroller, " Work Range");
     Tasks_WorkRange = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnitTask);
-    for(size_t loop = 0; loop < Tasks_Graphics.size(); ++loop)
+    for (size_t loop = 0; loop < Tasks_Graphics.size(); ++loop)
     {
         Tasks_Graphics_Holder[loop] = new wxBoxSizer(wxVERTICAL);
-        Tasks_Graphics[loop] = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnitTask, false, AGETextCtrl::SMALL);
+        Tasks_Graphics[loop] =
+            new NumberControl(CShort, Units_Scroller, this, &uiGroupUnitTask, false, AGETextCtrl::SMALL);
     }
-    for(size_t loop = 0; loop < 4; ++loop)
+    for (size_t loop = 0; loop < 4; ++loop)
     {
         Tasks_Graphics_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Tasks_Graphics[loop], &graphic_names, false);
         GraphicComboBoxList.push_back(Tasks_Graphics_ComboBox[loop]);
     }
-    for(size_t loop = 4; loop < 6; ++loop)
+    for (size_t loop = 4; loop < 6; ++loop)
     {
         Tasks_Graphics_ComboBox[loop] = new LinkedComboBox(Units_Scroller, Tasks_Graphics[loop], &sound_names);
         SoundComboBoxList.push_back(Tasks_Graphics_ComboBox[loop]);
@@ -5193,16 +6065,19 @@ void AGE_Frame::CreateUnitControls()
     Tasks_EnableTargeting_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_EnableTargeting_Text = new SolidText(Units_Scroller, " Enable Targeting *");
     Tasks_EnableTargeting = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnitTask);
-    Tasks_EnableTargeting->SetToolTip("AoE alphas: Target choosing based on combat level\n0   No targeting\n1   Allows units to select their targets");
+    Tasks_EnableTargeting->SetToolTip("AoE alphas: Target choosing based on combat level\n0   No targeting\n1   Allows "
+                                      "units to select their targets");
     Tasks_TargetDiplomacy_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_TargetDiplomacy_Text = new SolidText(Units_Scroller, " Target Diplomacy *");
     Tasks_TargetDiplomacy = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnitTask);
-    Tasks_TargetDiplomacy->SetToolTip("Owner Type\nDetermines what you can select as targets\n"
+    Tasks_TargetDiplomacy->SetToolTip(
+        "Owner Type\nDetermines what you can select as targets\n"
         "0, 7+ All objects\n1   Your objects only\n2   Neutral and enemy objects only\n3   Gaia only\n"
         "4   Gaia, your and ally objects only\n5   Gaia, neutral and enemy objects only\n6   All but your objects");
     Tasks_CarryCheck_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_CarryCheck = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnitTask);
-    Tasks_CarryCheck->SetToolTip("Holding Attribute\n0   Right-click target is defined by the target diplomacy.\n1   Preceding the above, checks if target has more than 0 resource.");
+    Tasks_CarryCheck->SetToolTip("Holding Attribute\n0   Right-click target is defined by the target diplomacy.\n1   "
+                                 "Preceding the above, checks if target has more than 0 resource.");
     Tasks_CarryCheck_Text = new LinkedCheckBox(Units_Scroller, "Carry Check *", Tasks_CarryCheck);
     Tasks_PickForConstruction_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_PickForConstruction = new NumberControl(CUByte, Units_Scroller, this, &uiGroupUnitTask);
@@ -5211,7 +6086,8 @@ void AGE_Frame::CreateUnitControls()
     Tasks_GatherType_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_GatherType_Text = new SolidText(Units_Scroller, " Gather Type *");
     Tasks_GatherType = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnitTask);
-    Tasks_GatherType->SetToolTip("Work Flag 1\nAoE 1: Used when farm is dead but still exists\n0   Plunder from resource\n1   Plunder from players\n2   Raider thing?");
+    Tasks_GatherType->SetToolTip("Work Flag 1\nAoE 1: Used when farm is dead but still exists\n0   Plunder from "
+                                 "resource\n1   Plunder from players\n2   Raider thing?");
     Tasks_SearchWaitTime_Holder = new wxBoxSizer(wxVERTICAL);
     Tasks_SearchWaitTime_Text = new SolidText(Units_Scroller, " Search Wait Time *");
     Tasks_SearchWaitTime = new NumberControl(CFloat, Units_Scroller, this, &uiGroupUnitTask);
@@ -5227,23 +6103,23 @@ void AGE_Frame::CreateUnitControls()
     Tasks_Enabled_Text = new SolidText(Units_Scroller, "Enabled *");
     Tasks_Enabled = new NumberControl(CShort, Units_Scroller, this, &uiGroupUnitTask);
     Tasks_Enabled->SetToolTip("If the value of this dropdown is -1, the task is enabled.\n"
-        "If the dropdown is set to a custom resource, the following applies:\n"
-        "If the value of this resource is <=0, disable the task, if >0, enable it.");
+                              "If the dropdown is set to a custom resource, the following applies:\n"
+                              "If the value of this resource is <=0, disable the task, if >0, enable it.");
     Tasks_Enabled_ComboBox = new LinkedComboBox(Units_Scroller, Tasks_Enabled, &resource_names);
     ResourceComboBoxList.push_back(Tasks_Enabled_ComboBox);
 
-//  UnitControls actual interface
+    //  UnitControls actual interface
 
     unit_type_names.Add("No Type/Invalid Type");
-    unit_type_names.Add("10 - Eye Candy");// Static
+    unit_type_names.Add("10 - Eye Candy"); // Static
     unit_type_names.Add("15 - Tree (AoK)");
     unit_type_names.Add("20 - Animated");
     unit_type_names.Add("25 - Doppelganger");
     unit_type_names.Add("30 - Moving");
-    unit_type_names.Add("40 - Actor");// Action
+    unit_type_names.Add("40 - Actor"); // Action
     unit_type_names.Add("50 - Superclass");
     unit_type_names.Add("60 - Projectile");
-    unit_type_names.Add("70 - Combatant");// Combat
+    unit_type_names.Add("70 - Combatant"); // Combat
     unit_type_names.Add("80 - Building");
     unit_type_names.Add("90 - Tree (AoE)");
     Units_Type_ComboBox->Flash();
@@ -5271,11 +6147,15 @@ void AGE_Frame::CreateUnitControls()
     Units_Searches[1]->Add(Units_UseAnd[1], 0, wxLEFT, 2);
 
     Units_Units->Add(Units_Civs_List, 0, wxEXPAND | wxBOTTOM, 2);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Units_Units->Add(Units_Searches[loop], 0, wxEXPAND);
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Units_Units->Add(Units_Searches[loop], 0, wxEXPAND);
+    }
     Units_Units->Add(Units_FilterSelector, 0, wxEXPAND);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Units_Units->Add(Units_SearchFilters[loop], 0, wxEXPAND);
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Units_Units->Add(Units_SearchFilters[loop], 0, wxEXPAND);
+    }
     Units_Units->Add(Units_ListV, 1, wxEXPAND | wxBOTTOM | wxTOP, 2);
     Units_Units->Add(Units_Buttons, 0, wxEXPAND);
     Units_Units->Add(Units_Buttons1, 0, wxEXPAND);
@@ -5289,7 +6169,7 @@ void AGE_Frame::CreateUnitControls()
     Units_Type_Holder->Add(Units_Class);
     Units_Type_Holder->Add(Units_Class_ComboBox[0]);
 
-//  Type 10+
+    //  Type 10+
 
     Units_ID1_Holder->Add(Units_ID1_Text);
     Units_HitPoints_Holder->Add(Units_HitPoints_Text);
@@ -5336,11 +6216,11 @@ void AGE_Frame::CreateUnitControls()
     Units_BaseID_Holder->Add(Units_BaseID_Text);
     Units_TelemetryID_Holder->Add(Units_TelemetryID_Text);
 
-//  Type 20+
+    //  Type 20+
 
     Units_Speed_Holder->Add(Units_Speed_Text);
 
-//  Type 30+
+    //  Type 30+
 
     Units_RotationSpeed_Holder->Add(Units_RotationSpeed_Text);
     Units_SizeClass_Holder->Add(Units_SizeClass_Text);
@@ -5350,7 +6230,7 @@ void AGE_Frame::CreateUnitControls()
     Units_MoveAlgorithm_Holder->Add(Units_MoveAlgorithm_Text);
     Units_RotationAngles_Holder->Add(Units_RotationAngles_Text);
 
-//  Type 40+
+    //  Type 40+
 
     Units_SearchRadius_Holder->Add(Units_SearchRadius_Text);
     Units_TaskSwapGroup_Holder->Add(Units_TaskSwapGroup_Text);
@@ -5358,7 +6238,7 @@ void AGE_Frame::CreateUnitControls()
     Units_MoveSound_Holder->Add(Units_MoveSound_Text);
     Units_Exists_Holder->Add(Units_Exists_Text);
 
-//  Type 50+
+    //  Type 50+
 
     Units_BaseArmor_Holder->Add(Units_BaseArmor_Text);
     Units_DefenseTerrainBonus_Holder->Add(Units_DefenseTerrainBonus_Text);
@@ -5383,7 +6263,7 @@ void AGE_Frame::CreateUnitControls()
     Units_DisplayedRange_Holder->Add(Units_DisplayedRange_Text);
     Units_DisplayedReloadTime_Holder->Add(Units_DisplayedReloadTime_Text);
 
-//  Type 60 only
+    //  Type 60 only
 
     Units_ProjectileType_Holder->Add(Units_ProjectileType_Text);
     Units_SmartMode_Holder->Add(Units_SmartMode_Text);
@@ -5392,7 +6272,7 @@ void AGE_Frame::CreateUnitControls()
     Units_AreaEffectSpecials_Holder->Add(Units_AreaEffectSpecials_Text);
     Units_ProjectileArc_Holder->Add(Units_ProjectileArc_Text);
 
-//  Type 70+
+    //  Type 70+
 
     Unit_Cost_Texts->Add(Units_CostType_Text);
     Unit_Cost_Texts->AddSpacer(35);
@@ -5418,7 +6298,7 @@ void AGE_Frame::CreateUnitControls()
     Units_HeroGlowGraphic_Holder->Add(Units_HeroGlowGraphic_Text);
     Units_IdleAttackGraphic_Holder->Add(Units_IdleAttackGraphic_Text);
 
-//  Type 80
+    //  Type 80
 
     Units_ConstructionGraphicID_Holder->Add(Units_ConstructionGraphicID_Text);
     Units_SnowGraphicID_Holder->Add(Units_SnowGraphicID_Text);
@@ -5442,15 +6322,17 @@ void AGE_Frame::CreateUnitControls()
     Units_PileUnit_Holder->Add(Units_PileUnit_Text);
     Units_LootSwitch_Holder->Add(Units_LootSwitch_Text);
 
-//  Type 10+
+    //  Type 10+
 
     Units_ID1_Holder->Add(Units_ID1);
     Units_UndeadMode_Holder->Add(Units_UndeadMode);
     Units_UndeadMode_Holder->Add(Units_UndeadMode_CheckBox, 0, wxLEFT, 2);
     Units_HitPoints_Holder->Add(Units_HitPoints);
     Units_LineOfSight_Holder->Add(Units_LineOfSight);
-    for(size_t loop = 0; loop < 3; ++loop)
-    Units_SizeRadius_Grid->Add(Units_SizeRadius[loop]);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Units_SizeRadius_Grid->Add(Units_SizeRadius[loop]);
+    }
     Units_MinCollisionSizeMultiplier_Holder->Add(Units_MinCollisionSizeMultiplier);
     Units_SizeRadius_Holder->Add(Units_SizeRadius_Grid);
     Units_DeadUnitID_Holder->Add(Units_DeadUnitID, 0, wxEXPAND);
@@ -5468,18 +6350,28 @@ void AGE_Frame::CreateUnitControls()
     Units_Enabled_Holder->Add(Units_Enabled_CheckBox, 0, wxLEFT, 2);
     Units_Disabled_Holder->Add(Units_Disabled);
     Units_Disabled_Holder->Add(Units_Disabled_CheckBox, 0, wxLEFT, 2);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Units_PlacementSideTerrainGrid_Holder->Add(Units_PlacementSideTerrain[loop], 0, wxEXPAND);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Units_PlacementSideTerrainGrid_Holder->Add(Units_PlacementSideTerrain_ComboBox[loop]);
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Units_PlacementSideTerrainGrid_Holder->Add(Units_PlacementSideTerrain[loop], 0, wxEXPAND);
+    }
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Units_PlacementSideTerrainGrid_Holder->Add(Units_PlacementSideTerrain_ComboBox[loop]);
+    }
     Units_PlacementSideTerrain_Holder->Add(Units_PlacementSideTerrainGrid_Holder);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Units_PlacementTerrainGrid_Holder->Add(Units_PlacementTerrain[loop], 0, wxEXPAND);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Units_PlacementTerrainGrid_Holder->Add(Units_PlacementTerrain_ComboBox[loop]);
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Units_PlacementTerrainGrid_Holder->Add(Units_PlacementTerrain[loop], 0, wxEXPAND);
+    }
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Units_PlacementTerrainGrid_Holder->Add(Units_PlacementTerrain_ComboBox[loop]);
+    }
     Units_PlacementTerrain_Holder->Add(Units_PlacementTerrainGrid_Holder);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Units_ClearanceSize_Grid->Add(Units_ClearanceSize[loop]);
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Units_ClearanceSize_Grid->Add(Units_ClearanceSize[loop]);
+    }
     Units_ClearanceSize_Holder->Add(Units_ClearanceSize_Grid);
     Units_HillMode_Holder->Add(Units_HillMode);
     Units_FogVisibility_Holder->Add(Units_FogVisibility_Text);
@@ -5504,7 +6396,7 @@ void AGE_Frame::CreateUnitControls()
     Units_OcclusionMode_Holder->Add(Units_OcclusionMode);
     Units_ObstructionType_Holder->Add(Units_ObstructionType);
     Units_ObstructionClass_Holder->Add(Units_ObstructionClass);
-    for (wxCheckBox* CheckBox : Units_Trait_CheckBox)
+    for (wxCheckBox *CheckBox : Units_Trait_CheckBox)
     {
         Units_Trait_Grid->Add(CheckBox);
     }
@@ -5515,8 +6407,10 @@ void AGE_Frame::CreateUnitControls()
     Units_Nothing_Holder->Add(Units_Nothing);
     Units_SelectionEffect_Holder->Add(Units_SelectionEffect);
     Units_EditorSelectionColour_Holder->Add(Units_EditorSelectionColour, 0, wxEXPAND);
-    for(size_t loop = 0; loop < 3; ++loop)
-    Units_SelectionRadiusBox->Add(Units_SelectionRadius[loop]);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Units_SelectionRadiusBox->Add(Units_SelectionRadius[loop]);
+    }
     Units_SelectionRadius_Holder->Add(Units_SelectionRadiusBox);
     Units_SelectionSound_Holder->Add(Units_WwiseSelectionSound, 0, wxEXPAND);
     Units_SelectionSound_Holder->Add(Units_SelectionSound, 0, wxEXPAND);
@@ -5536,11 +6430,11 @@ void AGE_Frame::CreateUnitControls()
     Units_BaseID_Holder->Add(Units_BaseID);
     Units_TelemetryID_Holder->Add(Units_TelemetryID);
 
-//  Type 20+
+    //  Type 20+
 
     Units_Speed_Holder->Add(Units_Speed);
 
-//  Type 30+
+    //  Type 30+
 
     Units_RotationSpeed_Holder->Add(Units_RotationSpeed);
     Units_SizeClass_Holder->Add(Units_SizeClass);
@@ -5549,13 +6443,17 @@ void AGE_Frame::CreateUnitControls()
     Units_TrackingUnitMode_Holder->Add(Units_TrackingUnitMode, 0, wxEXPAND);
     Units_TrackingUnitDensity_Holder->Add(Units_TrackingUnitDensity, 0, wxEXPAND);
     Units_MoveAlgorithm_Holder->Add(Units_MoveAlgorithm);
-    for(size_t loop = 0; loop < Units_RotationAngles.size(); ++loop)
-    Units_RotationAngles_Grid->Add(Units_TurnStats_Text[loop]);
-    for(size_t loop = 0; loop < Units_RotationAngles.size(); ++loop)
-    Units_RotationAngles_Grid->Add(Units_RotationAngles[loop]);
+    for (size_t loop = 0; loop < Units_RotationAngles.size(); ++loop)
+    {
+        Units_RotationAngles_Grid->Add(Units_TurnStats_Text[loop]);
+    }
+    for (size_t loop = 0; loop < Units_RotationAngles.size(); ++loop)
+    {
+        Units_RotationAngles_Grid->Add(Units_RotationAngles[loop]);
+    }
     Units_RotationAngles_Holder->Add(Units_RotationAngles_Grid);
 
-//  Type 40+
+    //  Type 40+
 
     Units_DefaultTaskID_Holder->Add(Units_DefaultTaskID_Text);
     Units_DefaultTaskID_Holder->Add(Units_DefaultTaskID, 0, wxEXPAND);
@@ -5572,7 +6470,7 @@ void AGE_Frame::CreateUnitControls()
     Units_RunPattern_Holder->Add(Units_RunPattern);
     Units_Exists_Holder->Add(Units_Exists);
 
-//  Type 50+
+    //  Type 50+
 
     Units_BaseArmor_Holder->Add(Units_BaseArmor);
     Units_DefenseTerrainBonus_Holder->Add(Units_DefenseTerrainBonus, 0, wxEXPAND);
@@ -5585,8 +6483,10 @@ void AGE_Frame::CreateUnitControls()
     Units_TowerMode_Holder->Add(Units_TowerMode_Text);
     Units_TowerMode_Holder->Add(Units_TowerMode);
     Units_Delay_Holder->Add(Units_Delay);
-    for(size_t loop = 0; loop < 3; ++loop)
-    Units_GraphicDisplacement_Grid->Add(Units_GraphicDisplacement[loop]);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Units_GraphicDisplacement_Grid->Add(Units_GraphicDisplacement[loop]);
+    }
     Units_GraphicDisplacement_Holder->Add(Units_GraphicDisplacement_Grid);
     Units_BlastAttackLevel_Holder->Add(Units_BlastAttackLevel);
     Units_BlastDamage_Holder->Add(Units_BlastDamage);
@@ -5604,8 +6504,7 @@ void AGE_Frame::CreateUnitControls()
     Units_AttackGraphic2_Holder->Add(Units_AttackGraphic2, 0, wxEXPAND);
     Units_AttackGraphic2_Holder->Add(Units_AttackGraphic2_ComboBox);
 
-
-//  Type 60 only
+    //  Type 60 only
 
     Units_ProjectileType_Holder->Add(Units_ProjectileType);
     Units_SmartMode_Holder->Add(Units_SmartMode);
@@ -5614,9 +6513,9 @@ void AGE_Frame::CreateUnitControls()
     Units_AreaEffectSpecials_Holder->Add(Units_AreaEffectSpecials);
     Units_ProjectileArc_Holder->Add(Units_ProjectileArc);
 
-//  Type 70+
+    //  Type 70+
 
-    for(size_t loop = 0; loop < 3; ++loop)
+    for (size_t loop = 0; loop < 3; ++loop)
     {
         wxBoxSizer *sizer_cost = new wxBoxSizer(wxHORIZONTAL);
         sizer_cost->Add(Units_CostUsed[loop]);
@@ -5633,8 +6532,10 @@ void AGE_Frame::CreateUnitControls()
     Units_HeroMode_Holder->Add(Units_HeroMode_CheckBox, 0, wxLEFT, 2);
     Units_MissileCount_Holder->Add(Units_MissileCount);
     Units_MissileDuplicationCount_Holder->Add(Units_MissileDuplicationCount, 0, wxEXPAND);
-    for(size_t loop = 0; loop < 3; ++loop)
-    Units_AttackMissileDuplicationSpawning_Grid->Add(Units_AttackMissileDuplicationSpawning[loop]);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Units_AttackMissileDuplicationSpawning_Grid->Add(Units_AttackMissileDuplicationSpawning[loop]);
+    }
     Units_AttackMissileDuplicationSpawning_Holder->Add(Units_AttackMissileDuplicationSpawning_Grid);
     Units_ChargingMode_Holder->Add(Units_ChargingMode);
     Units_AttackPriority_Holder->Add(Units_AttackPriority);
@@ -5653,7 +6554,7 @@ void AGE_Frame::CreateUnitControls()
     Units_IdleAttackGraphic_Holder->Add(Units_IdleAttackGraphic, 0, wxEXPAND);
     Units_IdleAttackGraphic_Holder->Add(Units_IdleAttackGraphic_ComboBox);
 
-//  Type 80
+    //  Type 80
 
     Units_ConstructionGraphicID_Holder->Add(Units_ConstructionGraphicID, 0, wxEXPAND);
     Units_ConstructionGraphicID_Holder->Add(Units_ConstructionGraphicID_ComboBox);
@@ -5680,15 +6581,23 @@ void AGE_Frame::CreateUnitControls()
     Units_ResearchID_Holder->Add(Units_ResearchID, 0, wxEXPAND);
     Units_ResearchID_Holder->Add(Units_ResearchID_ComboBox);
     Units_CanBurn_Holder->Add(Units_CanBurn);
-    for(size_t loop = 0; loop < 4; ++loop)
-    Units_AnnexUnit_Grid->Add(Units_AnnexUnit[loop], 0, wxEXPAND);
-    for(size_t loop = 0; loop < 4; ++loop)
-    Units_AnnexUnit_Grid->Add(Units_AnnexUnit_ComboBox[loop]);
+    for (size_t loop = 0; loop < 4; ++loop)
+    {
+        Units_AnnexUnit_Grid->Add(Units_AnnexUnit[loop], 0, wxEXPAND);
+    }
+    for (size_t loop = 0; loop < 4; ++loop)
+    {
+        Units_AnnexUnit_Grid->Add(Units_AnnexUnit_ComboBox[loop]);
+    }
     Units_AnnexUnit1_Holder->Add(Units_AnnexUnit_Grid);
-    for(size_t loop = 0; loop < 4; ++loop)
-    Units_AnnexUnitMisplacement_Grid->Add(Units_AnnexUnitMisplacement[loop][0]);
-    for(size_t loop = 0; loop < 4; ++loop)
-    Units_AnnexUnitMisplacement_Grid->Add(Units_AnnexUnitMisplacement[loop][1]);
+    for (size_t loop = 0; loop < 4; ++loop)
+    {
+        Units_AnnexUnitMisplacement_Grid->Add(Units_AnnexUnitMisplacement[loop][0]);
+    }
+    for (size_t loop = 0; loop < 4; ++loop)
+    {
+        Units_AnnexUnitMisplacement_Grid->Add(Units_AnnexUnitMisplacement[loop][1]);
+    }
     Units_AnnexUnitMisplacement1_Holder->Add(Units_AnnexUnitMisplacement_Grid);
     Units_HeadUnit_Holder->Add(Units_HeadUnit, 0, wxEXPAND);
     Units_HeadUnit_Holder->Add(Units_HeadUnit_ComboBox);
@@ -5703,8 +6612,10 @@ void AGE_Frame::CreateUnitControls()
     Units_GarrisonRepairRate_Holder->Add(Units_GarrisonRepairRate);
     Units_PileUnit_Holder->Add(Units_PileUnit, 0, wxEXPAND);
     Units_PileUnit_Holder->Add(Units_PileUnit_ComboBox);
-    for(size_t loop = 0; loop < Units_LootSwitch.size(); ++loop)
-    Units_LootSwitch_Grid->Add(Units_LootSwitch[loop]);
+    for (size_t loop = 0; loop < Units_LootSwitch.size(); ++loop)
+    {
+        Units_LootSwitch_Grid->Add(Units_LootSwitch[loop]);
+    }
     Units_LootSwitch_Holder->Add(Units_LootSwitch_Grid);
 
     Units_ResourceStorage_Texts->Add(ResourceStorage_Type_Text);
@@ -5712,7 +6623,7 @@ void AGE_Frame::CreateUnitControls()
     Units_ResourceStorage_Texts->Add(ResourceStorage_Amount_Text);
     Units_ResourceStorage_Texts->AddSpacer(15);
     Units_ResourceStorage_Texts->Add(ResourceStorage_Mode_Text);
-    for(size_t loop = 0; loop < 3; ++loop)
+    for (size_t loop = 0; loop < 3; ++loop)
     {
         Units_ResourceStorage_Holder[loop]->Add(ResourceStorage_Type[loop], 0, wxEXPAND);
         Units_ResourceStorage_Holder[loop]->Add(ResourceStorage_Type_ComboBox[loop]);
@@ -5931,7 +6842,7 @@ void AGE_Frame::CreateUnitControls()
     sizer_slp2->Add(slp_snow, 0, wxTOP, 10);
     sizer_slp2->Add(slp_garrison, 0, wxTOP, 5);
     sizer_slp->Add(sizer_slp2, 0, wxLEFT, 5);
-    Units_GraphicsArea_Holder->Add(autoCopyHelp);
+    Units_GraphicsArea_Holder->Add(AutoCopyHelp);
     Units_GraphicsArea_Holder->Add(sizer_slp);
     Units_GraphicsArea_Holder->Add(Units_GraphicsArea1_Holder, 0, wxTOP | wxEXPAND, 5);
     Units_GraphicsArea_Holder->Add(Units_GraphicsArea5_Holder, 0, wxTOP, 5);
@@ -5970,7 +6881,7 @@ void AGE_Frame::CreateUnitControls()
     Units_Armors_Holder_Data3->Add(Units_DisplayedMeleeArmour_Holder, 0, wxTOP, 5);
     Units_Armors_Holder_Data3->Add(Units_DisplayedPierceArmour_Holder, 0, wxTOP, 5);
 
-    for (wxCheckBox* CheckBox : Units_GarrisonType_CheckBox)
+    for (wxCheckBox *CheckBox : Units_GarrisonType_CheckBox)
     {
         Units_GarrisonType_Grid->Add(CheckBox);
     }
@@ -6007,7 +6918,7 @@ void AGE_Frame::CreateUnitControls()
     Units_Resource_Grid->Add(Units_MaxConversionTimeMod);
     Units_Resource_Grid->Add(Units_ConversionChanceMod);
 
-    for (wxCheckBox* CheckBox : Units_ChargeTarget_CheckBox)
+    for (wxCheckBox *CheckBox : Units_ChargeTarget_CheckBox)
     {
         Units_ChargeTarget_Grid->Add(CheckBox);
     }
@@ -6125,7 +7036,9 @@ void AGE_Frame::CreateUnitControls()
     Units_AS1_Grid->Add(Units_EditorSelectionColour_Holder);
     Units_ResourceStorageHeader_Holder->Add(Units_ResourceStorage_Texts);
     for (wxBoxSizer *&sizer : Units_ResourceStorage_Holder)
-    Units_ResourceStorageHeader_Holder->Add(sizer, 0, wxLEFT, 5);
+    {
+        Units_ResourceStorageHeader_Holder->Add(sizer, 0, wxLEFT, 5);
+    }
     Units_A2_Grid->Add(Units_Civ_Holder, 0, wxLEFT, 5);
     Units_A2_Grid->Add(Units_Nothing_Holder, 0, wxLEFT, 5);
     Units_A1_Grid->Add(Units_DeadUnitID_Holder);
@@ -6140,7 +7053,9 @@ void AGE_Frame::CreateUnitControls()
     Units_Tracking_Grid->Add(Units_TrackingUnitDensity_Holder, 0, wxLEFT, 5);
     Units_CostHeader_Holder->Add(Unit_Cost_Texts);
     for (wxBoxSizer *&sizer : Unit_Cost_Sizers)
-    Units_CostHeader_Holder->Add(sizer, 0, wxLEFT, 5);
+    {
+        Units_CostHeader_Holder->Add(sizer, 0, wxLEFT, 5);
+    }
 
     TrainLocations_UnitID_Holder->Add(TrainLocations_UnitID_Text);
     TrainLocations_UnitID_Holder->Add(TrainLocations_UnitID, 0, wxEXPAND);
@@ -6281,17 +7196,17 @@ void AGE_Frame::CreateUnitControls()
     Tasks_Known3->Add(Tasks_WorkValue2_Holder, 0, wxLEFT, 5);
     Tasks_Known3->Add(Tasks_WorkRange_Holder, 0, wxLEFT, 5);
 
-    for(size_t loop = 0; loop < Tasks_Graphics.size(); ++loop)
+    for (size_t loop = 0; loop < Tasks_Graphics.size(); ++loop)
     {
         Tasks_Graphics_Holder[loop]->Add(Tasks_Graphics_Text[loop]);
-        if(loop == 4)
+        if (loop == 4)
         {
             wxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
             sizer->Add(Tasks_Graphics[loop], 1, wxEXPAND);
             sizer->Add(Tasks_WwiseResourceGatheringSound, 2, wxEXPAND);
             Tasks_Graphics_Holder[loop]->Add(sizer, 0, wxEXPAND);
         }
-        else if(loop == 5)
+        else if (loop == 5)
         {
             wxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
             sizer->Add(Tasks_Graphics[loop], 1, wxEXPAND);
@@ -6368,7 +7283,7 @@ void AGE_Frame::CreateUnitControls()
 
     Units_Search->Bind(wxEVT_TEXT, &AGE_Frame::OnUnitsSearch, this);
     Units_Search_R->Bind(wxEVT_TEXT, &AGE_Frame::OnUnitsSearch, this);
-    Units_FilterSelector->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent&)
+    Units_FilterSelector->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &)
     {
         if (dataset != nullptr)
         {
@@ -6376,10 +7291,10 @@ void AGE_Frame::CreateUnitControls()
             Units_Search->SetFocus();
         }
     });
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Units_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnUnitsSearch, this);
-        Units_SearchFilters[loop]->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent&)
+        Units_SearchFilters[loop]->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &)
         {
             ListUnits(UnitCivID, false);
             Units_Search->SetFocus();
@@ -6388,12 +7303,16 @@ void AGE_Frame::CreateUnitControls()
     Units_Civs_List->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnUnitsSearch, this);
     Units_ListV->Bind(wxEVT_LISTBOX, &AGE_Frame::OnUnitSelect, this);
 
-    Units_Add->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_Add->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
-        if(!dataset) return;
+        if (!dataset)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
-        if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2)) // AoK, TC, SWGB or CC
+        if (GenieVersion >= genie::GV_AoK &&
+            (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2)) // AoK, TC, SWGB or CC
         {
             genie::UnitHeader Temp1;
             Temp1.setGameVersion(GenieVersion);
@@ -6402,28 +7321,40 @@ void AGE_Frame::CreateUnitControls()
 
         genie::Unit Temp2;
         Temp2.setGameVersion(GenieVersion);
-        for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
         {
             dataset->Civs[loop].Units.push_back(Temp2);
             dataset->Civs[loop].UnitPointers.push_back(1);
-            dataset->Civs[loop].Units[dataset->Civs.front().Units.size()-1].ID = (int16_t)(dataset->Civs.front().Units.size()-1); // ID Fix
-            dataset->Civs[loop].Units[dataset->Civs.front().Units.size()-1].CopyID = (int16_t)(dataset->Civs.front().Units.size()-1);
-            if(GenieVersion >= genie::GV_AoK)
-            dataset->Civs[loop].Units[dataset->Civs.front().Units.size()-1].BaseID = (int16_t)(dataset->Civs.front().Units.size()-1);
+            dataset->Civs[loop].Units[dataset->Civs.front().Units.size() - 1].ID =
+                (int16_t)(dataset->Civs.front().Units.size() - 1); // ID Fix
+            dataset->Civs[loop].Units[dataset->Civs.front().Units.size() - 1].CopyID =
+                (int16_t)(dataset->Civs.front().Units.size() - 1);
+            if (GenieVersion >= genie::GV_AoK)
+            {
+                dataset->Civs[loop].Units[dataset->Civs.front().Units.size() - 1].BaseID =
+                    (int16_t)(dataset->Civs.front().Units.size() - 1);
+            }
         }
         How2List = ListMode::ADD;
         ListUnits(UnitCivID);
 
-        if(GenieVersion < genie::GV_SWGB && dataset->Civs.front().Units.size() > 900) SetStatusText("Units between 900 and 1000 mess up the AI!", 0);
+        if (GenieVersion < genie::GV_SWGB && dataset->Civs.front().Units.size() > 900)
+        {
+            SetStatusText("Units between 900 and 1000 mess up the AI!", 0);
+        }
     });
 
-    Units_Insert->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_Insert->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
         size_t selections = Units_ListV->GetSelectedCount();
-        if (!selections) return;
+        if (!selections)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
-        if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))   // AoK, TC, SWGB or CC
+        if (GenieVersion >= genie::GV_AoK &&
+            (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2)) // AoK, TC, SWGB or CC
         {
             genie::UnitHeader Temp1;
             Temp1.setGameVersion(GenieVersion);
@@ -6432,29 +7363,34 @@ void AGE_Frame::CreateUnitControls()
 
         genie::Unit Temp2;
         Temp2.setGameVersion(GenieVersion);
-        for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+        for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
         {
             dataset->Civs[loop].Units.insert(dataset->Civs[loop].Units.begin() + UnitIDs.front(), Temp2);
             dataset->Civs[loop].UnitPointers.insert(dataset->Civs[loop].UnitPointers.begin() + UnitIDs.front(), 1);
-            for(size_t loop2 = UnitIDs.front();loop2 < dataset->Civs.front().Units.size(); ++loop2) // ID Fix
+            for (size_t loop2 = UnitIDs.front(); loop2 < dataset->Civs.front().Units.size(); ++loop2) // ID Fix
             {
                 dataset->Civs[loop].Units[loop2].ID = loop2;
                 dataset->Civs[loop].Units[loop2].CopyID = loop2;
-                if(GenieVersion >= genie::GV_AoK)
-                dataset->Civs[loop].Units[loop2].BaseID = loop2;
+                if (GenieVersion >= genie::GV_AoK)
+                {
+                    dataset->Civs[loop].Units[loop2].BaseID = loop2;
+                }
             }
         }
         How2List = ListMode::INSNEW;
         ListUnits(UnitCivID);
     });
 
-    Units_Delete->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_Delete->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
         size_t selections = Units_ListV->GetSelectedCount();
-        if (!selections) return;
+        if (!selections)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
-        if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+        if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
         {
             DeleteFromList(dataset->UnitHeaders, UnitIDs);
         }
@@ -6462,7 +7398,8 @@ void AGE_Frame::CreateUnitControls()
         for (size_t civ = 0; civ < dataset->Civs.size(); ++civ)
         {
             size_t baseId = 0;
-            for (size_t copyId = 0, rightId = 0, endId = dataset->Civs[civ].Units.size(), lastId = UnitIDs.size(); copyId < endId; ++copyId)
+            for (size_t copyId = 0, rightId = 0, endId = dataset->Civs[civ].Units.size(), lastId = UnitIDs.size();
+                copyId < endId; ++copyId)
             {
                 if (baseId != static_cast<size_t>(UnitIDs[rightId]))
                 {
@@ -6492,13 +7429,16 @@ void AGE_Frame::CreateUnitControls()
         ListUnits(UnitCivID);
     });
 
-    Units_Copy->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_Copy->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
         size_t selections = Units_ListV->GetSelectedCount();
-        if (!selections) return;
+        if (!selections)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
-        if(GenieVersion < genie::GV_AoK || GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2)
+        if (GenieVersion < genie::GV_AoK || GenieVersion >= genie::GV_C15 && GenieVersion <= genie::GV_LatestDE2)
         {
             copies.Dat.AllCivs |= 0x08;
         }
@@ -6506,8 +7446,10 @@ void AGE_Frame::CreateUnitControls()
         {
             copies.Dat.AllCivs &= ~0x08;
             copies.UnitHeader.resize(selections);
-            for(size_t loop = 0; loop < selections; ++loop)
-            copies.UnitHeader[loop] = dataset->UnitHeaders[UnitIDs[loop]];
+            for (size_t loop = 0; loop < selections; ++loop)
+            {
+                copies.UnitHeader[loop] = dataset->UnitHeaders[UnitIDs[loop]];
+            }
         }
 
         size_t CivCount = dataset->Civs.size();
@@ -6516,15 +7458,18 @@ void AGE_Frame::CreateUnitControls()
         {
             copies.Dat.AllCivs |= 0x01;
         }
-        else copies.Dat.AllCivs &= ~0x01;
-        if(copies.Dat.AllCivs & 0x01)
+        else
+        {
+            copies.Dat.AllCivs &= ~0x01;
+        }
+        if (copies.Dat.AllCivs & 0x01)
         {
             copies.Dat.UnitCopies.resize(CivCount);
-            for(size_t civ = 0; civ < CivCount; ++civ)
+            for (size_t civ = 0; civ < CivCount; ++civ)
             {
                 copies.Dat.UnitExists[civ].resize(selections);
                 copies.Dat.UnitCopies[civ].resize(selections);
-                for(size_t loop = 0; loop < selections; ++loop)
+                for (size_t loop = 0; loop < selections; ++loop)
                 {
                     copies.Dat.UnitExists[civ][loop] = (bool)dataset->Civs[civ].UnitPointers[UnitIDs[loop]];
                     copies.Dat.UnitCopies[civ][loop] = dataset->Civs[civ].Units[UnitIDs[loop]];
@@ -6534,106 +7479,134 @@ void AGE_Frame::CreateUnitControls()
         else
         {
             copies.Dat.UnitGraphics.resize(CivCount);
-            for(size_t civ = 0; civ < CivCount; ++civ)
+            for (size_t civ = 0; civ < CivCount; ++civ)
             {
                 copies.Dat.UnitExists[civ].resize(selections);
-                if(AutoCopy && !CopyGraphics)
-                copies.Dat.UnitGraphics[civ].resize(selections);
-                for(size_t loop = 0; loop < selections; ++loop)
+                if (AutoCopy && !CopyGraphics)
+                {
+                    copies.Dat.UnitGraphics[civ].resize(selections);
+                }
+                for (size_t loop = 0; loop < selections; ++loop)
                 {
                     copies.Dat.UnitExists[civ][loop] = (bool)dataset->Civs[civ].UnitPointers[UnitIDs[loop]];
-                    if(AutoCopy && !CopyGraphics)
-                    {// Let's copy graphics separately.
+                    if (AutoCopy && !CopyGraphics)
+                    { // Let's copy graphics separately.
                         // Collects only graphic data, not all data again.
                         UnitsGraphicsCopy(copies.Dat.UnitGraphics[civ][loop], civ, UnitIDs[loop]);
                     }
                 }
             }
             copies.Dat.UnitCopies.front().resize(selections);
-            for(size_t loop = 0; loop < selections; ++loop)
-            copies.Dat.UnitCopies.front()[loop] = dataset->Civs[UnitCivID].Units[UnitIDs[loop]];
+            for (size_t loop = 0; loop < selections; ++loop)
+            {
+                copies.Dat.UnitCopies.front()[loop] = dataset->Civs[UnitCivID].Units[UnitIDs[loop]];
+            }
         }
         Units_ListV->SetFocus();
     });
 
-    Units_SpecialCopy->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_SpecialCopy->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
         size_t selections = Units_ListV->GetSelectedCount();
-        if (!selections) return;
+        if (!selections)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         if (Units_SpecialCopy_Civs->GetValue())
         {
             copies.Dat.AllCivs |= 0x02;
         }
-        else copies.Dat.AllCivs &= ~0x02;
-        if(copies.Dat.AllCivs & 0x02)
+        else
+        {
+            copies.Dat.AllCivs &= ~0x02;
+        }
+        if (copies.Dat.AllCivs & 0x02)
         {
             size_t CivCount = dataset->Civs.size();
             copies.Dat.UnitGraphics.resize(CivCount);
-            for(size_t civ = 0; civ < CivCount; ++civ)
+            for (size_t civ = 0; civ < CivCount; ++civ)
             {
                 copies.Dat.UnitGraphics[civ].resize(selections);
-                for(size_t loop = 0; loop < selections; ++loop)
-                UnitsGraphicsCopy(copies.Dat.UnitGraphics[civ][loop], civ, UnitIDs[loop]);
+                for (size_t loop = 0; loop < selections; ++loop)
+                {
+                    UnitsGraphicsCopy(copies.Dat.UnitGraphics[civ][loop], civ, UnitIDs[loop]);
+                }
             }
         }
         else
         {
             copies.Dat.UnitGraphics.front().resize(selections);
-            for(size_t loop = 0; loop < selections; ++loop)
-            UnitsGraphicsCopy(copies.Dat.UnitGraphics.front()[loop], UnitCivID, UnitIDs[loop]);
+            for (size_t loop = 0; loop < selections; ++loop)
+            {
+                UnitsGraphicsCopy(copies.Dat.UnitGraphics.front()[loop], UnitCivID, UnitIDs[loop]);
+            }
         }
         Units_ListV->SetFocus();
     });
 
-    Units_SpecialPaste->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_SpecialPaste->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
         size_t CopyCount = copies.Dat.UnitGraphics.front().size();
-        if(!Units_ListV->GetSelectedCount() || CopyCount == 0) return;
+        if (!Units_ListV->GetSelectedCount() || CopyCount == 0)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
-        if(Paste11)
+        if (Paste11)
         {
-            if(Paste11Check(UnitIDs.size(), CopyCount))
+            if (Paste11Check(UnitIDs.size(), CopyCount))
             {
-                if(copies.Dat.AllCivs & 0x02)
+                if (copies.Dat.AllCivs & 0x02)
                 {
                     size_t CivCount = dataset->Civs.size();
                     size_t FillingCiv = (copies.Dat.UnitGraphics.size() > 1) ? 1 : 0;
                     copies.Dat.UnitGraphics.resize(CivCount, copies.Dat.UnitGraphics[FillingCiv]);
-                    for(size_t civ = 0; civ < CivCount; ++civ)
+                    for (size_t civ = 0; civ < CivCount; ++civ)
                     {
-                        for(size_t loop = 0; loop < CopyCount; ++loop)
-                        UnitsGraphicsPaste(copies.Dat.UnitGraphics[civ][loop], civ, UnitIDs[loop]);
+                        for (size_t loop = 0; loop < CopyCount; ++loop)
+                        {
+                            UnitsGraphicsPaste(copies.Dat.UnitGraphics[civ][loop], civ, UnitIDs[loop]);
+                        }
                     }
                 }
                 else
                 {
-                    for(size_t loop = 0; loop < CopyCount; ++loop)
-                    UnitsGraphicsPaste(copies.Dat.UnitGraphics.front()[loop], UnitCivID, UnitIDs[loop]);
+                    for (size_t loop = 0; loop < CopyCount; ++loop)
+                    {
+                        UnitsGraphicsPaste(copies.Dat.UnitGraphics.front()[loop], UnitCivID, UnitIDs[loop]);
+                    }
                 }
             }
         }
         else
         {
-            if(copies.Dat.UnitGraphics.front().size()+UnitIDs.front() > dataset->Civs.front().Units.size())
-            CopyCount -= copies.Dat.UnitGraphics.front().size()+UnitIDs.front() - dataset->Civs.front().Units.size();
-            if(copies.Dat.AllCivs & 0x02)
+            if (copies.Dat.UnitGraphics.front().size() + UnitIDs.front() > dataset->Civs.front().Units.size())
+            {
+                CopyCount -=
+                    copies.Dat.UnitGraphics.front().size() + UnitIDs.front() - dataset->Civs.front().Units.size();
+            }
+            if (copies.Dat.AllCivs & 0x02)
             {
                 size_t CivCount = dataset->Civs.size();
                 size_t FillingCiv = (copies.Dat.UnitGraphics.size() > 1) ? 1 : 0;
                 copies.Dat.UnitGraphics.resize(CivCount, copies.Dat.UnitGraphics[FillingCiv]);
-                for(size_t civ = 0; civ < CivCount; ++civ)
+                for (size_t civ = 0; civ < CivCount; ++civ)
                 {
-                    for(size_t loop = 0; loop < CopyCount; ++loop)
-                    UnitsGraphicsPaste(copies.Dat.UnitGraphics[civ][loop], civ, UnitIDs.front()+loop);
+                    for (size_t loop = 0; loop < CopyCount; ++loop)
+                    {
+                        UnitsGraphicsPaste(copies.Dat.UnitGraphics[civ][loop], civ, UnitIDs.front() + loop);
+                    }
                 }
             }
             else
             {
-                for(size_t loop = 0; loop < CopyCount; ++loop)
-                UnitsGraphicsPaste(copies.Dat.UnitGraphics.front()[loop], UnitCivID, UnitIDs.front()+loop);
+                for (size_t loop = 0; loop < CopyCount; ++loop)
+                {
+                    UnitsGraphicsPaste(copies.Dat.UnitGraphics.front()[loop], UnitCivID, UnitIDs.front() + loop);
+                }
             }
         }
         wxCommandEvent e;
@@ -6641,19 +7614,23 @@ void AGE_Frame::CreateUnitControls()
         Units_ListV->SetFocus();
     });
 
-    Units_Paste->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_Paste->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
-        if(!Units_ListV->GetSelectedCount() || copies.Dat.UnitExists.size() == 0) return;
+        if (!Units_ListV->GetSelectedCount() || copies.Dat.UnitExists.size() == 0)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         size_t numUnitCopies = copies.Dat.UnitCopies.front().size();
-        if(Paste11)
+        if (Paste11)
         {
-            if(Paste11Check(UnitIDs.size(), copies.Dat.UnitExists.front().size()))
+            if (Paste11Check(UnitIDs.size(), copies.Dat.UnitExists.front().size()))
             {
-                if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+                if (GenieVersion >= genie::GV_AoK &&
+                    (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
                 {
-                    for(size_t loop = 0; loop < copies.UnitHeader.size(); ++loop)
+                    for (size_t loop = 0; loop < copies.UnitHeader.size(); ++loop)
                     {
                         copies.UnitHeader[loop].setGameVersion(GenieVersion);
                         dataset->UnitHeaders[UnitIDs[loop]] = copies.UnitHeader[loop];
@@ -6661,51 +7638,62 @@ void AGE_Frame::CreateUnitControls()
                 }
 
                 PasteUnits(true);
-                for(size_t civ = 0; civ < dataset->Civs.size(); ++civ)
+                for (size_t civ = 0; civ < dataset->Civs.size(); ++civ)
                 {
-                    for(size_t loop = 0; loop < numUnitCopies; ++loop)
+                    for (size_t loop = 0; loop < numUnitCopies; ++loop)
                     {
                         size_t paste_pos = UnitIDs[loop];
                         dataset->Civs[civ].UnitPointers[paste_pos] = copies.Dat.UnitExists[civ][loop];
                         dataset->Civs[civ].Units[paste_pos].ID = paste_pos;
                         dataset->Civs[civ].Units[paste_pos].CopyID = paste_pos;
-                        if(GenieVersion >= genie::GV_AoK)
-                        dataset->Civs[civ].Units[paste_pos].BaseID = paste_pos;
+                        if (GenieVersion >= genie::GV_AoK)
+                        {
+                            dataset->Civs[civ].Units[paste_pos].BaseID = paste_pos;
+                        }
                     }
                 }
             }
-            else return;
+            else
+            {
+                return;
+            }
         }
         else
         {
-            if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+            if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
             {
-                if(copies.UnitHeader.size()+UnitIDs.front() > dataset->UnitHeaders.size())
-                dataset->UnitHeaders.resize(copies.UnitHeader.size()+UnitIDs.front());
-                for(size_t loop = 0; loop < copies.UnitHeader.size(); ++loop)
+                if (copies.UnitHeader.size() + UnitIDs.front() > dataset->UnitHeaders.size())
+                {
+                    dataset->UnitHeaders.resize(copies.UnitHeader.size() + UnitIDs.front());
+                }
+                for (size_t loop = 0; loop < copies.UnitHeader.size(); ++loop)
                 {
                     copies.UnitHeader[loop].setGameVersion(GenieVersion);
-                    dataset->UnitHeaders[UnitIDs.front()+loop] = copies.UnitHeader[loop];
+                    dataset->UnitHeaders[UnitIDs.front() + loop] = copies.UnitHeader[loop];
                 }
             }
 
-            if(numUnitCopies+UnitIDs.front() > dataset->Civs.front().Units.size())
-            for(size_t civ = 0; civ < dataset->Civs.size(); ++civ) // Resize if not enough room.
+            if (numUnitCopies + UnitIDs.front() > dataset->Civs.front().Units.size())
             {
-                dataset->Civs[civ].Units.resize(numUnitCopies+UnitIDs.front());
-                dataset->Civs[civ].UnitPointers.resize(numUnitCopies+UnitIDs.front());
+                for (size_t civ = 0; civ < dataset->Civs.size(); ++civ) // Resize if not enough room.
+                {
+                    dataset->Civs[civ].Units.resize(numUnitCopies + UnitIDs.front());
+                    dataset->Civs[civ].UnitPointers.resize(numUnitCopies + UnitIDs.front());
+                }
             }
             PasteUnits();
-            for(size_t civ = 0; civ < dataset->Civs.size(); ++civ)
+            for (size_t civ = 0; civ < dataset->Civs.size(); ++civ)
             {
-                for(size_t loop = 0; loop < numUnitCopies; ++loop)
+                for (size_t loop = 0; loop < numUnitCopies; ++loop)
                 {
                     size_t paste_pos = UnitIDs.front() + loop;
                     dataset->Civs[civ].UnitPointers[paste_pos] = copies.Dat.UnitExists[civ][loop];
                     dataset->Civs[civ].Units[paste_pos].ID = paste_pos;
                     dataset->Civs[civ].Units[paste_pos].CopyID = paste_pos;
-                    if(GenieVersion >= genie::GV_AoK)
-                    dataset->Civs[civ].Units[paste_pos].BaseID = paste_pos;
+                    if (GenieVersion >= genie::GV_AoK)
+                    {
+                        dataset->Civs[civ].Units[paste_pos].BaseID = paste_pos;
+                    }
                 }
             }
         }
@@ -6713,66 +7701,76 @@ void AGE_Frame::CreateUnitControls()
         ListUnits(UnitCivID);
 
         SetStatusText("Unit special paste", 2);
-        SetStatusText(wxString::Format("Edits: %zu + %zu", popUp.unSaved, numUnitCopies), 3);
+        SetStatusText(std::format("Edits: {} + {}", popUp.unSaved, numUnitCopies), 3);
         popUp.unSaved += numUnitCopies;
     });
 
-    Units_PasteInsert->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_PasteInsert->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
-        if(!Units_ListV->GetSelectedCount() || copies.Dat.UnitExists.size() == 0) return;
+        if (!Units_ListV->GetSelectedCount() || copies.Dat.UnitExists.size() == 0)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
-        if(GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
+        if (GenieVersion >= genie::GV_AoK && (GenieVersion < genie::GV_C15 || GenieVersion > genie::GV_LatestDE2))
         {
             genie::UnitHeader Temp1;
-            dataset->UnitHeaders.insert(dataset->UnitHeaders.begin() + UnitIDs.front(), copies.UnitHeader.size(), Temp1);
-            for(size_t loop = 0; loop < copies.UnitHeader.size(); ++loop)
+            dataset->UnitHeaders.insert(
+                dataset->UnitHeaders.begin() + UnitIDs.front(), copies.UnitHeader.size(), Temp1);
+            for (size_t loop = 0; loop < copies.UnitHeader.size(); ++loop)
             {
                 copies.UnitHeader[loop].setGameVersion(GenieVersion);
-                dataset->UnitHeaders[UnitIDs.front()+loop] = copies.UnitHeader[loop];
+                dataset->UnitHeaders[UnitIDs.front() + loop] = copies.UnitHeader[loop];
             }
         }
 
         genie::Unit Temp2;
         size_t numUnitCopies = copies.Dat.UnitCopies.front().size();
-        for(size_t civ = 0; civ < dataset->Civs.size(); ++civ)
+        for (size_t civ = 0; civ < dataset->Civs.size(); ++civ)
         {
             dataset->Civs[civ].Units.insert(dataset->Civs[civ].Units.begin() + UnitIDs.front(), numUnitCopies, Temp2);
-            dataset->Civs[civ].UnitPointers.insert(dataset->Civs[civ].UnitPointers.begin() + UnitIDs.front(), numUnitCopies, 0);
+            dataset->Civs[civ].UnitPointers.insert(
+                dataset->Civs[civ].UnitPointers.begin() + UnitIDs.front(), numUnitCopies, 0);
         }
         PasteUnits();
-        for(size_t civ = 0; civ < dataset->Civs.size(); ++civ)
+        for (size_t civ = 0; civ < dataset->Civs.size(); ++civ)
         {
-            for(size_t loop = 0; loop < numUnitCopies; ++loop)
+            for (size_t loop = 0; loop < numUnitCopies; ++loop)
             {
-                dataset->Civs[civ].UnitPointers[UnitIDs.front()+loop] = (int32_t)copies.Dat.UnitExists[civ][loop];
+                dataset->Civs[civ].UnitPointers[UnitIDs.front() + loop] = (int32_t)copies.Dat.UnitExists[civ][loop];
             }
-            for(size_t loop = UnitIDs.front();loop < dataset->Civs.front().Units.size(); ++loop)
+            for (size_t loop = UnitIDs.front(); loop < dataset->Civs.front().Units.size(); ++loop)
             {
                 dataset->Civs[civ].Units[loop].ID = loop;
                 dataset->Civs[civ].Units[loop].CopyID = loop;
-                if(GenieVersion >= genie::GV_AoK)
-                dataset->Civs[civ].Units[loop].BaseID = loop;
+                if (GenieVersion >= genie::GV_AoK)
+                {
+                    dataset->Civs[civ].Units[loop].BaseID = loop;
+                }
             }
         }
         How2List = ListMode::INSPASTE;
         ListUnits(UnitCivID);
     });
 
-    Units_Enable->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_Enable->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
         size_t selections = Units_ListV->GetSelectedCount();
-        if (!selections) return;
+        if (!selections)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         int UnitCivID = Units_Civs_List->GetSelection();
-        for(size_t sel = 0; sel < selections; ++sel)
+        for (size_t sel = 0; sel < selections; ++sel)
         {
             // Find the correct sizes for subvectors.
             short UnitType = 10, DamageGraphics = 0, DropSites = 0, Attacks = 0, Armors = 0, Commands = 0;
-            for(size_t civ = 0; civ < dataset->Civs.size(); ++civ)
+            for (size_t civ = 0; civ < dataset->Civs.size(); ++civ)
             {
-                if(dataset->Civs[civ].UnitPointers[UnitIDs[sel]] != 0)
+                if (dataset->Civs[civ].UnitPointers[UnitIDs[sel]] != 0)
                 {
                     UnitType = dataset->Civs[civ].Units[UnitIDs[sel]].Type;
                     DamageGraphics = dataset->Civs[civ].Units[UnitIDs[sel]].DamageGraphics.size();
@@ -6784,27 +7782,31 @@ void AGE_Frame::CreateUnitControls()
                 }
             }
             // All subvectors need to be resized!
-            if(Units_SpecialCopy_Civs->GetValue())
-            for(size_t civ = 0; civ < dataset->Civs.size(); ++civ)
+            if (Units_SpecialCopy_Civs->GetValue())
             {
-                if(dataset->Civs[civ].UnitPointers[UnitIDs[sel]] == 0)
+                for (size_t civ = 0; civ < dataset->Civs.size(); ++civ)
                 {
-                    dataset->Civs[civ].UnitPointers[UnitIDs[sel]] = 1;
-                    dataset->Civs[civ].Units[UnitIDs[sel]].Type = UnitType;
-                    dataset->Civs[civ].Units[UnitIDs[sel]].DamageGraphics.resize(DamageGraphics);
-                    dataset->Civs[civ].Units[UnitIDs[sel]].Type50.Attacks.resize(Attacks);
-                    dataset->Civs[civ].Units[UnitIDs[sel]].Type50.Armours.resize(Armors);
-                    dataset->Civs[civ].Units[UnitIDs[sel]].Bird.TaskList.resize(Commands);
-                    dataset->Civs[civ].Units[UnitIDs[sel]].Bird.DropSites.resize(DropSites);
-                    dataset->Civs[civ].Units[UnitIDs[sel]].ID = UnitIDs[sel]; // ID Fix
-                    dataset->Civs[civ].Units[UnitIDs[sel]].CopyID = UnitIDs[sel];
-                    if(GenieVersion >= genie::GV_AoKA)
-                    dataset->Civs[civ].Units[UnitIDs[sel]].BaseID = UnitIDs[sel];
+                    if (dataset->Civs[civ].UnitPointers[UnitIDs[sel]] == 0)
+                    {
+                        dataset->Civs[civ].UnitPointers[UnitIDs[sel]] = 1;
+                        dataset->Civs[civ].Units[UnitIDs[sel]].Type = UnitType;
+                        dataset->Civs[civ].Units[UnitIDs[sel]].DamageGraphics.resize(DamageGraphics);
+                        dataset->Civs[civ].Units[UnitIDs[sel]].Type50.Attacks.resize(Attacks);
+                        dataset->Civs[civ].Units[UnitIDs[sel]].Type50.Armours.resize(Armors);
+                        dataset->Civs[civ].Units[UnitIDs[sel]].Bird.TaskList.resize(Commands);
+                        dataset->Civs[civ].Units[UnitIDs[sel]].Bird.DropSites.resize(DropSites);
+                        dataset->Civs[civ].Units[UnitIDs[sel]].ID = UnitIDs[sel]; // ID Fix
+                        dataset->Civs[civ].Units[UnitIDs[sel]].CopyID = UnitIDs[sel];
+                        if (GenieVersion >= genie::GV_AoKA)
+                        {
+                            dataset->Civs[civ].Units[UnitIDs[sel]].BaseID = UnitIDs[sel];
+                        }
+                    }
                 }
             }
             else
             {
-                if(dataset->Civs[UnitCivID].UnitPointers[UnitIDs[sel]] == 0)
+                if (dataset->Civs[UnitCivID].UnitPointers[UnitIDs[sel]] == 0)
                 {
                     dataset->Civs[UnitCivID].UnitPointers[UnitIDs[sel]] = 1;
                     dataset->Civs[UnitCivID].Units[UnitIDs[sel]].Type = UnitType;
@@ -6815,8 +7817,10 @@ void AGE_Frame::CreateUnitControls()
                     dataset->Civs[UnitCivID].Units[UnitIDs[sel]].Bird.DropSites.resize(DropSites);
                     dataset->Civs[UnitCivID].Units[UnitIDs[sel]].ID = UnitIDs[sel]; // ID Fix
                     dataset->Civs[UnitCivID].Units[UnitIDs[sel]].CopyID = UnitIDs[sel];
-                    if(GenieVersion >= genie::GV_AoKA)
-                    dataset->Civs[UnitCivID].Units[UnitIDs[sel]].BaseID = UnitIDs[sel];
+                    if (GenieVersion >= genie::GV_AoKA)
+                    {
+                        dataset->Civs[UnitCivID].Units[UnitIDs[sel]].BaseID = UnitIDs[sel];
+                    }
                 }
             }
         }
@@ -6824,20 +7828,29 @@ void AGE_Frame::CreateUnitControls()
         ListUnits(UnitCivID);
     });
 
-    Units_Disable->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Units_Disable->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
         size_t selections = Units_ListV->GetSelectedCount();
-        if (!selections) return;
+        if (!selections)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         int UnitCivID = Units_Civs_List->GetSelection();
-        for(size_t sel = 0; sel < selections; ++sel)
+        for (size_t sel = 0; sel < selections; ++sel)
         {
-            if(Units_SpecialCopy_Civs->GetValue())
-            for(size_t civ = 0; civ < dataset->Civs.size(); ++civ)
-            dataset->Civs[civ].UnitPointers[UnitIDs[sel]] = 0;
+            if (Units_SpecialCopy_Civs->GetValue())
+            {
+                for (size_t civ = 0; civ < dataset->Civs.size(); ++civ)
+                {
+                    dataset->Civs[civ].UnitPointers[UnitIDs[sel]] = 0;
+                }
+            }
             else
-            dataset->Civs[UnitCivID].UnitPointers[UnitIDs[sel]] = 0;
+            {
+                dataset->Civs[UnitCivID].UnitPointers[UnitIDs[sel]] = 0;
+            }
         }
         How2List = ListMode::ENABLE;
         ListUnits(UnitCivID);
@@ -6868,26 +7881,37 @@ void AGE_Frame::CreateUnitControls()
     Units_DropSites_ListV->Bind(wxEVT_LISTBOX, &AGE_Frame::OnUnitDropSiteSelect, this);
     Units_DropSites_Add->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        if (!Units_ListV->GetSelectedCount()) return;
+        if (!Units_ListV->GetSelectedCount())
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
         {
             if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-            dataset->Civs[loop].Units[UnitIDs.front()].Bird.DropSites.push_back(-1);
+            {
+                dataset->Civs[loop].Units[UnitIDs.front()].Bird.DropSites.push_back(-1);
+            }
         }
         How2List = ListMode::ADD;
         ListUnitDropSites();
     });
     Units_DropSites_Insert->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        if (!Units_DropSites_ListV->GetSelectedCount()) return;
+        if (!Units_DropSites_ListV->GetSelectedCount())
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
         {
             if (dataset->Civs[loop].UnitPointers[UnitIDs.front()] != 0)
-            dataset->Civs[loop].Units[UnitIDs.front()].Bird.DropSites.insert(dataset->Civs[loop].Units[UnitIDs.front()].Bird.DropSites.begin() + DropSiteIDs.front(), -1);
+            {
+                dataset->Civs[loop].Units[UnitIDs.front()].Bird.DropSites.insert(
+                    dataset->Civs[loop].Units[UnitIDs.front()].Bird.DropSites.begin() + DropSiteIDs.front(), -1);
+            }
         }
         How2List = ListMode::INSNEW;
         ListUnitDropSites();
@@ -6895,27 +7919,40 @@ void AGE_Frame::CreateUnitControls()
     Units_DropSites_Delete->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
         size_t selections = Units_DropSites_ListV->GetSelectedCount();
-        if (!selections) return;
+        if (!selections)
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         for (short civ = 0; civ < dataset->Civs.size(); ++civ)
         {
             if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] != 0)
-            if (dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites.size())
-            DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs);
+            {
+                if (dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites.size())
+                {
+                    DeleteFromList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs);
+                }
+            }
         }
         ListUnitDropSites();
     });
     Units_DropSites_Copy->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        if (!Units_DropSites_ListV->GetSelectedCount()) return;
+        if (!Units_DropSites_ListV->GetSelectedCount())
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         if (Units_SpecialCopy_Civs->GetValue())
         {
             copies.Dat.AllCivs |= 0x100;
         }
-        else copies.Dat.AllCivs &= ~0x100;
+        else
+        {
+            copies.Dat.AllCivs &= ~0x100;
+        }
         if (copies.Dat.AllCivs & 0x100)
         {
             short CivCount = dataset->Civs.size();
@@ -6934,20 +7971,26 @@ void AGE_Frame::CreateUnitControls()
                     // Save info of graphic set to intelligently fill possible gaps when pasting.
                     copies.Dat.UnitDropSiteExists[civ] = 256 + dataset->Civs[civ].IconSet;
                     // Only copy drop sites from civs which have this unit enabled.
-                    CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs, copies.Dat.UnitDropSites[copy]); copy++;
+                    CopyFromList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs,
+                        copies.Dat.UnitDropSites[copy]);
+                    copy++;
                 }
             }
             copies.Dat.UnitDropSites.resize(CivCount);
         }
         else
         {
-            CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs, copies.Dat.UnitDropSites.front());
+            CopyFromList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs,
+                copies.Dat.UnitDropSites.front());
         }
         Units_DropSites_ListV->SetFocus();
     });
     Units_DropSites_Paste->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        if (!Units_DropSites_ListV->GetSelectedCount()) return;
+        if (!Units_DropSites_ListV->GetSelectedCount())
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         if (copies.Dat.AllCivs & 0x100)
@@ -6957,29 +8000,39 @@ void AGE_Frame::CreateUnitControls()
                 if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
                 {
                     // Consume copies.
-                    if (copies.Dat.UnitDropSiteExists[civ] > 255) ++copy;
+                    if (copies.Dat.UnitDropSiteExists[civ] > 255)
+                    {
+                        ++copy;
+                    }
                     continue;
                 }
                 // If the target unit exists then choose from following.
                 if (copies.Dat.UnitDropSiteExists[civ] > 255 && copy < copies.Dat.UnitDropSites.size())
                 {
-                    PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs, copies.Dat.UnitDropSites[copy]); ++copy;
+                    PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs,
+                        copies.Dat.UnitDropSites[copy]);
+                    ++copy;
                 }
                 else
                 {
-                    PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs, copies.Dat.UnitDropSites.front());
+                    PasteToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs,
+                        copies.Dat.UnitDropSites.front());
                 }
             }
         }
         else
         {
-            PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs, copies.Dat.UnitDropSites.front());
+            PasteToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs,
+                copies.Dat.UnitDropSites.front());
         }
         ListUnitDropSites();
     });
     Units_DropSites_PasteInsert->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        if (!Units_DropSites_ListV->GetSelectedCount()) return;
+        if (!Units_DropSites_ListV->GetSelectedCount())
+        {
+            return;
+        }
 
         wxBusyCursor WaitCursor;
         if (copies.Dat.AllCivs & 0x100)
@@ -6989,32 +8042,42 @@ void AGE_Frame::CreateUnitControls()
                 if (dataset->Civs[civ].UnitPointers[UnitIDs.front()] == 0)
                 {
                     // Consume copies.
-                    if (copies.Dat.UnitDropSiteExists[civ] > 255) ++copy;
+                    if (copies.Dat.UnitDropSiteExists[civ] > 255)
+                    {
+                        ++copy;
+                    }
                     continue;
                 }
                 // If the target unit exists then choose from following.
                 if (copies.Dat.UnitDropSiteExists[civ] > 255 && copy < copies.Dat.UnitDropSites.size())
                 {
-                    PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs.front(), copies.Dat.UnitDropSites[copy]); copy++;
+                    PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs.front(),
+                        copies.Dat.UnitDropSites[copy]);
+                    copy++;
                 }
                 else
                 {
-                    PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs.front(), copies.Dat.UnitDropSites.front());
+                    PasteInsertToList(dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs.front(),
+                        copies.Dat.UnitDropSites.front());
                 }
             }
         }
         else
         {
-            PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs.front(), copies.Dat.UnitDropSites.front());
+            PasteInsertToList(dataset->Civs[UnitCivID].Units[UnitIDs.front()].Bird.DropSites, DropSiteIDs.front(),
+                copies.Dat.UnitDropSites.front());
         }
         ListUnitDropSites();
     });
     Units_DropSites_CopyToUnits->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
         for (short civ = 0; civ < dataset->Civs.size(); ++civ)
-        for (size_t loop = 1; loop < UnitIDs.size(); ++loop)
         {
-            dataset->Civs[civ].Units[UnitIDs[loop]].Bird.DropSites = dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites;
+            for (size_t loop = 1; loop < UnitIDs.size(); ++loop)
+            {
+                dataset->Civs[civ].Units[UnitIDs[loop]].Bird.DropSites =
+                    dataset->Civs[civ].Units[UnitIDs.front()].Bird.DropSites;
+            }
         }
     });
 
@@ -7063,18 +8126,18 @@ void AGE_Frame::CreateUnitControls()
     Units_DLL_LanguageHelp->Bind(wxEVT_KILL_FOCUS, &AGE_Frame::OnKillFocus_LangDLL, this);
     Units_DLL_LanguageHKText->Bind(wxEVT_KILL_FOCUS, &AGE_Frame::OnKillFocus_LangDLL, this);
 
-//  Listing and Auto-Copy
+    //  Listing and Auto-Copy
 
-    auto SaveThenSelectUnit = [this](wxCommandEvent& event)
+    auto SaveThenSelectUnit = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         wxCommandEvent e;
         OnUnitSelect(e);
     };
-    auto TrySaveThenSelectUnit = [this](wxFocusEvent& event)
+    auto TrySaveThenSelectUnit = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             wxCommandEvent e;
             OnUnitSelect(e);
@@ -7082,19 +8145,19 @@ void AGE_Frame::CreateUnitControls()
     };
     Units_Type->Bind(wxEVT_KILL_FOCUS, TrySaveThenSelectUnit);
     Units_Type->Bind(wxEVT_TEXT_ENTER, SaveThenSelectUnit);
-    Units_Type_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    Units_Type_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
         switch (event.GetSelection())
         {
-            case 1: Units_Type->ChangeValue("10"); break;
-            case 2: Units_Type->ChangeValue("15"); break;
-            case 3: Units_Type->ChangeValue("20"); break;
-            case 4: Units_Type->ChangeValue("25"); break;
-            case 5: Units_Type->ChangeValue("30"); break;
-            case 6: Units_Type->ChangeValue("40"); break;
-            case 7: Units_Type->ChangeValue("50"); break;
-            case 8: Units_Type->ChangeValue("60"); break;
-            case 9: Units_Type->ChangeValue("70"); break;
+            case 1:  Units_Type->ChangeValue("10"); break;
+            case 2:  Units_Type->ChangeValue("15"); break;
+            case 3:  Units_Type->ChangeValue("20"); break;
+            case 4:  Units_Type->ChangeValue("25"); break;
+            case 5:  Units_Type->ChangeValue("30"); break;
+            case 6:  Units_Type->ChangeValue("40"); break;
+            case 7:  Units_Type->ChangeValue("50"); break;
+            case 8:  Units_Type->ChangeValue("60"); break;
+            case 9:  Units_Type->ChangeValue("70"); break;
             case 10: Units_Type->ChangeValue("80"); break;
             case 11: Units_Type->ChangeValue("90"); break;
         }
@@ -7103,15 +8166,15 @@ void AGE_Frame::CreateUnitControls()
         OnUnitSelect(e);
     });
 
-    auto SaveThenListUnits = [this](wxCommandEvent& event)
+    auto SaveThenListUnits = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnits(UnitCivID);
     };
-    auto TrySaveThenListUnits = [this](wxFocusEvent& event)
+    auto TrySaveThenListUnits = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnits(UnitCivID);
         }
@@ -7133,127 +8196,127 @@ void AGE_Frame::CreateUnitControls()
     Units_GarrisonType->Bind(wxEVT_KILL_FOCUS, TrySaveThenSelectUnit);
     Units_GarrisonType->Bind(wxEVT_TEXT_ENTER, SaveThenSelectUnit);
 
-    auto SaveThenListDamageGraphics = [this](wxCommandEvent& event)
+    auto SaveThenListDamageGraphics = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitDamageGraphics();
     };
-    auto TrySaveThenListDamageGraphics = [this](wxFocusEvent& event)
+    auto TrySaveThenListDamageGraphics = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitDamageGraphics();
         }
     };
     DamageGraphics_GraphicID->Bind(wxEVT_KILL_FOCUS, TrySaveThenListDamageGraphics);
     DamageGraphics_GraphicID->Bind(wxEVT_TEXT_ENTER, SaveThenListDamageGraphics);
-    DamageGraphics_GraphicID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    DamageGraphics_GraphicID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListUnitDamageGraphics();
     });
     DamageGraphics_DamagePercent->Bind(wxEVT_KILL_FOCUS, TrySaveThenListDamageGraphics);
     DamageGraphics_DamagePercent->Bind(wxEVT_TEXT_ENTER, SaveThenListDamageGraphics);
-    auto SaveThenRenderUnit = [this](wxCommandEvent& event)
+    auto SaveThenRenderUnit = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         wxCommandEvent E;
         OnChooseGraphic(E);
     };
-    auto TrySaveThenRenderUnit = [this](wxFocusEvent& event)
+    auto TrySaveThenRenderUnit = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             wxCommandEvent E;
             OnChooseGraphic(E);
         }
     };
-    DropSites_UnitID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    DropSites_UnitID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitDropSites();
         }
     });
-    DropSites_UnitID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    DropSites_UnitID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitDropSites();
     });
-    DropSites_UnitID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    DropSites_UnitID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListUnitDropSites();
     });
     TrainLocations_UnitID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitTrainLocations();
         }
     });
     TrainLocations_UnitID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitTrainLocations();
     });
     TrainLocations_UnitID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListUnitTrainLocations();
     });
     TrainLocations_TrainTime->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitTrainLocations();
         }
     });
     TrainLocations_TrainTime->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitTrainLocations();
     });
     TrainLocations_ButtonID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitTrainLocations();
         }
     });
     TrainLocations_ButtonID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitTrainLocations();
     });
     TrainLocations_HotkeyID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitTrainLocations();
         }
     });
     TrainLocations_HotkeyID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitTrainLocations();
     });
-    auto SaveThenListAttacks = [this](wxCommandEvent& event)
+    auto SaveThenListAttacks = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitAttacks();
     };
-    auto TrySaveThenListAttacks = [this](wxFocusEvent& event)
+    auto TrySaveThenListAttacks = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitAttacks();
         }
@@ -7262,15 +8325,15 @@ void AGE_Frame::CreateUnitControls()
     Attacks_Class->Bind(wxEVT_TEXT_ENTER, SaveThenListAttacks);
     Attacks_Amount->Bind(wxEVT_KILL_FOCUS, TrySaveThenListAttacks);
     Attacks_Amount->Bind(wxEVT_TEXT_ENTER, SaveThenListAttacks);
-    auto SaveThenListArmors = [this](wxCommandEvent& event)
+    auto SaveThenListArmors = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitArmors();
     };
-    auto TrySaveThenListArmors = [this](wxFocusEvent& event)
+    auto TrySaveThenListArmors = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitArmors();
         }
@@ -7279,26 +8342,26 @@ void AGE_Frame::CreateUnitControls()
     Armors_Class->Bind(wxEVT_TEXT_ENTER, SaveThenListArmors);
     Armors_Amount->Bind(wxEVT_KILL_FOCUS, TrySaveThenListArmors);
     Armors_Amount->Bind(wxEVT_TEXT_ENTER, SaveThenListArmors);
-    Attacks_Class_ComboBox[0]->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    Attacks_Class_ComboBox[0]->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListUnitAttacks();
     });
-    Attacks_Class_ComboBox[1]->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    Attacks_Class_ComboBox[1]->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         ListUnitArmors();
     });
 
-    auto SaveThenListTasks = [this](wxCommandEvent& event)
+    auto SaveThenListTasks = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListUnitCommands();
     };
-    auto TrySaveThenListTasks = [this](wxFocusEvent& event)
+    auto TrySaveThenListTasks = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListUnitCommands();
         }
@@ -7307,7 +8370,7 @@ void AGE_Frame::CreateUnitControls()
     Tasks_ActionType->Bind(wxEVT_TEXT_ENTER, SaveThenListTasks);
     Tasks_ProdResource->Bind(wxEVT_KILL_FOCUS, TrySaveThenListTasks);
     Tasks_ProdResource->Bind(wxEVT_TEXT_ENTER, SaveThenListTasks);
-    Tasks_ActionType_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    Tasks_ActionType_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
         unsigned selection = static_cast<unsigned>(event.GetSelection() - 1);
         if (selection < 15)
@@ -7441,7 +8504,9 @@ void AGE_Frame::CreateUnitControls()
     Units_IconAngle->Bind(wxEVT_KILL_FOCUS, TrySaveThenSelectUnit);
     Units_IconAngle->Bind(wxEVT_TEXT_ENTER, SaveThenSelectUnit);
     Units_IconID_SLP->Bind(wxEVT_PAINT, &AGE_Frame::OnDrawIconSLP, this);
-    Units_IconID_SLP->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent&){});
+    Units_IconID_SLP->Bind(wxEVT_ERASE_BACKGROUND, [](wxEraseEvent &)
+    {
+    });
 
     // To make SLP view refresh.
     Units_ConstructionGraphicID->Bind(wxEVT_KILL_FOCUS, TrySaveThenRenderUnit);
@@ -7528,7 +8593,7 @@ void AGE_Frame::CreateUnitControls()
     Units_SelectionRadius[0]->Bind(wxEVT_TEXT_ENTER, SaveThenRenderUnit);
     Units_SelectionRadius[1]->Bind(wxEVT_KILL_FOCUS, TrySaveThenRenderUnit);
     Units_SelectionRadius[1]->Bind(wxEVT_TEXT_ENTER, SaveThenRenderUnit);
-    for(size_t loop = 0; loop < 4; ++loop)
+    for (size_t loop = 0; loop < 4; ++loop)
     {
         Units_AnnexUnitMisplacement[loop][0]->Bind(wxEVT_KILL_FOCUS, TrySaveThenRenderUnit);
         Units_AnnexUnitMisplacement[loop][0]->Bind(wxEVT_TEXT_ENTER, SaveThenRenderUnit);
@@ -7537,9 +8602,9 @@ void AGE_Frame::CreateUnitControls()
     }
 }
 
-void AGE_Frame::OnUpdateCombo_Units(wxCommandEvent& event)
+void AGE_Frame::OnUpdateCombo_Units(wxCommandEvent &event)
 {
-    static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+    static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
     wxCommandEvent E;
     OnChooseGraphic(E);
 }

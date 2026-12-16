@@ -9,7 +9,9 @@ void AGE_Frame::OnCivsSearch(wxCommandEvent &event)
 
 std::string AGE_Frame::GetCivName(int index) const
 {
-    return std::format("{} ({})", (GenieVersion < genie::GV_SWGB ? dataset->Civs[index].Name : dataset->Civs[index].Name2), dataset->Civs[index].IconSet);
+    return std::format("{} ({})",
+        (GenieVersion < genie::GV_SWGB ? dataset->Civs[index].Name : dataset->Civs[index].Name2),
+        dataset->Civs[index].IconSet);
 }
 
 void AGE_Frame::ListCivs(bool all)
@@ -65,46 +67,58 @@ void AGE_Frame::OnCivSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, Civs_Civs_ListV, CivIDs);
 
-    for (AGETextCtrl *box : uiGroupCiv) box->clear();
+    for (AGETextCtrl *box : uiGroupCiv)
+    {
+        box->clear();
+    }
 
-    genie::Civ * CivPointer;
-    for(size_t sel = selections; sel--> 0;)
+    genie::Civ *CivPointer;
+    for (size_t sel = selections; sel-- > 0;)
     {
         CivPointer = &dataset->Civs[CivIDs[sel]];
 
         Civs_One->prepend(&CivPointer->PlayerType);
         Civs_Name[0]->prepend(&CivPointer->Name);
-        if(GenieVersion >= genie::GV_MIK)
+        if (GenieVersion >= genie::GV_MIK)
         {
             Civs_TechTree->prepend(&CivPointer->TechTreeID);
-            if(GenieVersion >= genie::GV_AoKB)
+            if (GenieVersion >= genie::GV_AoKB)
             {
                 Civs_TeamBonus->prepend(&CivPointer->TeamBonusID);
-                if(GenieVersion >= genie::GV_SWGB)
+                if (GenieVersion >= genie::GV_SWGB)
                 {
                     Civs_Name[1]->prepend(&CivPointer->Name2);
-                    for(size_t loop = 0; loop < 4; ++loop)
-                    Civs_SUnknown1[loop]->prepend(&CivPointer->UniqueUnitsTechs[loop]);
+                    for (size_t loop = 0; loop < 4; ++loop)
+                    {
+                        Civs_SUnknown1[loop]->prepend(&CivPointer->UniqueUnitsTechs[loop]);
+                    }
                 }
             }
         }
         Civs_GraphicSet->prepend(&CivPointer->IconSet);
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected civilization: %d",
-        selections, selections > 0 ? CivIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected civilization: {}", selections, selections > 0 ? CivIDs.front() : -1),
+        0);
 
-    for (AGETextCtrl *box : uiGroupCiv) box->update();
+    for (AGETextCtrl *box : uiGroupCiv)
+    {
+        box->update();
+    }
     ListResources();
 }
 
 void AGE_Frame::OnCivsAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::Civ Temp;
     Temp.setGameVersion(GenieVersion);
-    if(dataset->Civs.size() > 0)
+    if (dataset->Civs.size() > 0)
     {
         short FillingCiv = (dataset->Civs.size() > 1) ? 1 : 0;
         Temp.Resources = dataset->Civs[FillingCiv].Resources;
@@ -120,12 +134,15 @@ void AGE_Frame::OnCivsAdd(wxCommandEvent &event)
 void AGE_Frame::OnCivsInsert(wxCommandEvent &event)
 {
     size_t selections = Civs_Civs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::Civ Temp;
     Temp.setGameVersion(GenieVersion);
-    if(dataset->Civs.size() > 0)
+    if (dataset->Civs.size() > 0)
     {
         short FillingCiv = (dataset->Civs.size() > 1) ? 1 : 0;
         Temp.Resources = dataset->Civs[FillingCiv].Resources;
@@ -141,7 +158,10 @@ void AGE_Frame::OnCivsInsert(wxCommandEvent &event)
 void AGE_Frame::OnCivsDelete(wxCommandEvent &event)
 {
     size_t selections = Civs_Civs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->Civs, CivIDs);
@@ -152,7 +172,10 @@ void AGE_Frame::OnCivsDelete(wxCommandEvent &event)
 void AGE_Frame::OnCivsCopy(wxCommandEvent &event)
 {
     size_t selections = Civs_Civs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->Civs, CivIDs, copies.Civ);
@@ -162,7 +185,10 @@ void AGE_Frame::OnCivsCopy(wxCommandEvent &event)
 void AGE_Frame::OnCivsPaste(wxCommandEvent &event)
 {
     size_t selections = Civs_Civs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->Civs, CivIDs, copies.Civ);
@@ -173,7 +199,10 @@ void AGE_Frame::OnCivsPaste(wxCommandEvent &event)
 void AGE_Frame::OnCivsPasteInsert(wxCommandEvent &event)
 {
     size_t selections = Civs_Civs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->Civs, CivIDs.front(), copies.Civ);
@@ -184,14 +213,14 @@ void AGE_Frame::OnCivsPasteInsert(wxCommandEvent &event)
 void AGE_Frame::OnCivCountChange()
 {
     size_t CivCount = dataset->Civs.size();
-//  Unit copying fixes.
-//  This messes copying if more than one window is opened!
-//  copies.Dat.Civs.resize(CivCount);
+    //  Unit copying fixes.
+    //  This messes copying if more than one window is opened!
+    //  copies.Dat.Civs.resize(CivCount);
 
-    if(Units_CivBoxes.size() < CivCount)
+    if (Units_CivBoxes.size() < CivCount)
     {
         Units_CivBoxes.reserve(CivCount);
-        for(size_t loop = Units_CivBoxes.size(); loop < CivCount; ++loop)
+        for (size_t loop = Units_CivBoxes.size(); loop < CivCount; ++loop)
         {
             Units_CivBoxes.push_back(new wxCheckBox(Tab_Units, wxID_ANY, "", wxDefaultPosition, wxSize(36, -1)));
             Units_CivBoxes[loop]->SetValue(true);
@@ -199,17 +228,17 @@ void AGE_Frame::OnCivCountChange()
             Units_CivBoxes[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnAutoCopy, this);
         }
     }
-    else if(Units_CivBoxes.size() > CivCount)
+    else if (Units_CivBoxes.size() > CivCount)
     {
-        for(size_t loop = Units_CivBoxes.size(); loop--> CivCount;)
+        for (size_t loop = Units_CivBoxes.size(); loop-- > CivCount;)
         {
             Units_CivBoxes[loop]->Destroy();
         }
         Units_CivBoxes.resize(CivCount);
     }
-    for(size_t loop = 0; loop < CivCount; ++loop)
+    for (size_t loop = 0; loop < CivCount; ++loop)
     {
-        if(GenieVersion < genie::GV_SWGB)
+        if (GenieVersion < genie::GV_SWGB)
         {
             Units_CivBoxes[loop]->SetLabel(dataset->Civs[loop].Name.substr(0, 2));
             Units_CivBoxes[loop]->SetToolTip(dataset->Civs[loop].Name);
@@ -256,7 +285,8 @@ void AGE_Frame::ListResources(bool all)
     {
         for (size_t loop = 0; loop < dataset->Civs[CivIDs.front()].Resources.size(); ++loop)
         {
-            std::string Name = std::format("{} - Value: {} - {}", FormatInt(loop), FormatFloat(dataset->Civs[CivIDs.front()].Resources[loop]), GetResourceName(loop));
+            std::string Name = std::format("{} - Value: {} - {}", FormatInt(loop),
+                FormatFloat(dataset->Civs[CivIDs.front()].Resources[loop]), GetResourceName(loop));
             if (SearchMatches(Name))
             {
                 Civs_Resources_ListV->names.Add(Name);
@@ -291,8 +321,8 @@ void AGE_Frame::OnResourceSelect(wxCommandEvent &event)
 
     Civs_ResourceValue->clear();
 
-    float * CivResourcePointer;
-    for(size_t loop = selections; loop--> 0;)
+    float *CivResourcePointer;
+    for (size_t loop = selections; loop-- > 0;)
     {
         CivResourcePointer = &dataset->Civs[CivIDs.front()].Resources[ResourceIDs[loop]];
         Civs_ResourceValue->prepend(CivResourcePointer);
@@ -304,11 +334,16 @@ void AGE_Frame::OnResourceSelect(wxCommandEvent &event)
 void AGE_Frame::OnResourcesAdd(wxCommandEvent &event)
 {
     size_t selections = Civs_Civs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
-    dataset->Civs[loop].Resources.push_back(0);
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    {
+        dataset->Civs[loop].Resources.push_back(0);
+    }
     How2List = ListMode::ADD;
     ListResources();
 }
@@ -316,11 +351,16 @@ void AGE_Frame::OnResourcesAdd(wxCommandEvent &event)
 void AGE_Frame::OnResourcesInsert(wxCommandEvent &event)
 {
     size_t selections = Civs_Resources_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(size_t loop = 0; loop < dataset->Civs.size(); ++loop)
-    dataset->Civs[loop].Resources.insert(dataset->Civs[loop].Resources.begin() + ResourceIDs.front(), 0);
+    for (size_t loop = 0; loop < dataset->Civs.size(); ++loop)
+    {
+        dataset->Civs[loop].Resources.insert(dataset->Civs[loop].Resources.begin() + ResourceIDs.front(), 0);
+    }
     How2List = ListMode::INSNEW;
     ListResources();
 }
@@ -328,10 +368,13 @@ void AGE_Frame::OnResourcesInsert(wxCommandEvent &event)
 void AGE_Frame::OnResourcesDelete(wxCommandEvent &event)
 {
     size_t selections = Civs_Resources_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(size_t loop2 = 0; loop2 < dataset->Civs.size(); ++loop2)
+    for (size_t loop2 = 0; loop2 < dataset->Civs.size(); ++loop2)
     {
         DeleteFromList(dataset->Civs[loop2].Resources, ResourceIDs);
     }
@@ -341,7 +384,10 @@ void AGE_Frame::OnResourcesDelete(wxCommandEvent &event)
 void AGE_Frame::OnResourcesCopy(wxCommandEvent &event)
 {
     size_t selections = Civs_Resources_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->Civs[CivIDs.front()].Resources, ResourceIDs, copies.Resource);
@@ -351,7 +397,10 @@ void AGE_Frame::OnResourcesCopy(wxCommandEvent &event)
 void AGE_Frame::OnResourcesPaste(wxCommandEvent &event)
 {
     size_t selections = Civs_Resources_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->Civs[CivIDs.front()].Resources, ResourceIDs, copies.Resource, false);
@@ -361,7 +410,10 @@ void AGE_Frame::OnResourcesPaste(wxCommandEvent &event)
 void AGE_Frame::OnResourcesPasteInsert(wxCommandEvent &event)
 {
     size_t selections = Civs_Resources_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->Civs[CivIDs.front()].Resources, ResourceIDs.front(), copies.Resource);
@@ -371,14 +423,19 @@ void AGE_Frame::OnResourcesPasteInsert(wxCommandEvent &event)
 void AGE_Frame::OnResourcesCopyToAll(wxCommandEvent &event)
 {
     size_t selections = Civs_Resources_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(size_t loop = 0; loop < selections; ++loop)
+    for (size_t loop = 0; loop < selections; ++loop)
     {
         float Copy = dataset->Civs[CivIDs.front()].Resources[ResourceIDs[loop]];
-        for(size_t loop2 = 0; loop2 < dataset->Civs.size(); ++loop2)
-        dataset->Civs[loop2].Resources[ResourceIDs[loop]] = Copy;
+        for (size_t loop2 = 0; loop2 < dataset->Civs.size(); ++loop2)
+        {
+            dataset->Civs[loop2].Resources[ResourceIDs[loop]] = Copy;
+        }
     }
 }
 
@@ -393,7 +450,9 @@ void AGE_Frame::CreateCivControls()
     Civs_Civs_Search_R = new wxTextCtrl(Tab_Civs, wxID_ANY);
     Civs_Civs_ListV = new ProperList(Tab_Civs, ASize(200, 100));
     Civs_Add = new wxButton(Tab_Civs, wxID_ANY, "Add *", wxDefaultPosition, wxSize(10, -1));
-    Civs_Add->SetToolTip("I highly recommend you to download UserPatch\nfrom xOmicron, if you play The Conquerors.\nWith it you can use added civilizations.\nStar Wars versions can already have more civilizations.");
+    Civs_Add->SetToolTip(
+        "I highly recommend you to download UserPatch\nfrom xOmicron, if you play The Conquerors.\nWith it you can use "
+        "added civilizations.\nStar Wars versions can already have more civilizations.");
     Civs_Insert = new wxButton(Tab_Civs, wxID_ANY, "Insert New", wxDefaultPosition, wxSize(10, -1));
     Civs_Delete = new wxButton(Tab_Civs, wxID_ANY, "Delete", wxDefaultPosition, wxSize(10, -1));
     Civs_Copy = new wxButton(Tab_Civs, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
@@ -417,7 +476,9 @@ void AGE_Frame::CreateCivControls()
     Civs_GraphicSet_Holder = new wxBoxSizer(wxVERTICAL);
     Civs_GraphicSet_Text = new SolidText(Tab_Civs, " Icon Set *");
     Civs_GraphicSet = new NumberControl(CUByte, Tab_Civs, this, &uiGroupCiv, false);
-    Civs_GraphicSet->SetToolTip("Building icon set (and trade cart graphics?)\nThis is actually an offset used to look up SLPs inside the DRS file\nAoE 1: also determines the interface graphics used\nStar Wars: also determines unit and tech icons");
+    Civs_GraphicSet->SetToolTip(
+        "Building icon set (and trade cart graphics?)\nThis is actually an offset used to look up SLPs inside the DRS "
+        "file\nAoE 1: also determines the interface graphics used\nStar Wars: also determines unit and tech icons");
     Civs_TechTree_Holder = new wxBoxSizer(wxVERTICAL);
     Civs_TechTree_Text = new SolidText(Tab_Civs, " Technology Tree");
     Civs_TechTree = new NumberControl(CShort, Tab_Civs, this, &uiGroupCiv);
@@ -430,8 +491,10 @@ void AGE_Frame::CreateCivControls()
     TechComboBoxList.push_back(Civs_TeamBonus_ComboBox);
     Civs_SUnknown1_Holder = new wxBoxSizer(wxVERTICAL);
     Civs_SUnknown1_Text = new SolidText(Tab_Civs, " Unique Units / Techs");
-    for(size_t loop = 0; loop < 4; ++loop)
-    Civs_SUnknown1[loop] = new NumberControl(CShort, Tab_Civs, this, &uiGroupCiv);
+    for (size_t loop = 0; loop < 4; ++loop)
+    {
+        Civs_SUnknown1[loop] = new NumberControl(CShort, Tab_Civs, this, &uiGroupCiv);
+    }
 
     Civs_Resources = new wxStaticBoxSizer(wxVERTICAL, Tab_Civs, "Initial Resources");
     Civs_Resources_Search = new wxTextCtrl(Tab_Civs, wxID_ANY);
@@ -464,15 +527,17 @@ void AGE_Frame::CreateCivControls()
 
     Civs_One_Holder->Add(Civs_One_Text);
     Civs_One_Holder->Add(Civs_One);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Civs_Name_Holder[loop]->Add(Civs_Name_Text[loop]);
         Civs_Name_Holder[loop]->Add(Civs_Name[loop], 0, wxEXPAND);
     }
     Civs_SUnknown1_Holder->Add(Civs_SUnknown1_Text);
     Civs_SUnknown1_Holder->Add(Civs_DataGrid3);
-    for(size_t loop = 0; loop < 4; ++loop)
-    Civs_DataGrid3->Add(Civs_SUnknown1[loop]);
+    for (size_t loop = 0; loop < 4; ++loop)
+    {
+        Civs_DataGrid3->Add(Civs_SUnknown1[loop]);
+    }
     Civs_TechTree_Holder->Add(Civs_TechTree_Text);
     Civs_TechTree_Holder->Add(Civs_TechTree, 0, wxEXPAND);
     Civs_TechTree_Holder->Add(Civs_TechTree_ComboBox);
@@ -538,60 +603,68 @@ void AGE_Frame::CreateCivControls()
     Resources_Delete->Bind(wxEVT_BUTTON, &AGE_Frame::OnResourcesDelete, this);
     Resources_CopyToAll->Bind(wxEVT_BUTTON, &AGE_Frame::OnResourcesCopyToAll, this);
 
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
-        Civs_Name[loop]->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+        Civs_Name[loop]->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
         {
             event.Skip();
-            if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+            if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
             {
                 for (int ID : CivIDs)
                 {
                     if (GenieVersion < genie::GV_SWGB)
+                    {
                         Units_CivBoxes[ID]->SetLabel(dataset->Civs[ID].Name.substr(0, 2));
+                    }
                     else
+                    {
                         Units_CivBoxes[ID]->SetLabel(dataset->Civs[ID].Name2.substr(0, 2));
+                    }
                 }
                 ListCivs();
             }
         });
-        Civs_Name[loop]->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+        Civs_Name[loop]->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
         {
-            static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+            static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
             for (int ID : CivIDs)
             {
                 if (GenieVersion < genie::GV_SWGB)
+                {
                     Units_CivBoxes[ID]->SetLabel(dataset->Civs[ID].Name.substr(0, 2));
+                }
                 else
+                {
                     Units_CivBoxes[ID]->SetLabel(dataset->Civs[ID].Name2.substr(0, 2));
+                }
             }
             ListCivs();
         });
     }
-    Civs_GraphicSet->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    Civs_GraphicSet->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListCivs();
         }
     });
-    Civs_GraphicSet->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    Civs_GraphicSet->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListCivs();
     });
-    Civs_ResourceValue->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    Civs_ResourceValue->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListResources();
         }
     });
-    Civs_ResourceValue->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    Civs_ResourceValue->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListResources();
     });
 }

@@ -7,9 +7,8 @@
 class GraphicCopies
 {
 public:
-
     int16_t IconID = -1;
-    std::pair<int16_t, int16_t> StandingGraphic = { -1, -1 };
+    std::pair<int16_t, int16_t> StandingGraphic = {-1, -1};
     int16_t DyingGraphic = -1;
     int16_t UndeadGraphic = -1;
     uint8_t DamageGraphicCount = 0;
@@ -39,7 +38,6 @@ public:
 class AdvCopies // Used to copy units with various settings.
 {
 public:
-
     // AllCivs is used as follows
     // 0x01 = normal copy
     // 0x02 = special copy
@@ -70,13 +68,14 @@ public:
 
     AdvCopies()
     {
-        UnitCopies.resize(1); // Civs
-        UnitGraphics.resize(1); // Civs
-        UnitDamageGraphics.resize(1); // Civs
-        UnitDropSites.resize(1); // Civs
-        UnitAttacks.resize(1); // Civs
-        UnitArmors.resize(1); // Civs
-        UnitCommands.resize(1); // Civs
+        // Civs
+        UnitCopies.resize(1);
+        UnitGraphics.resize(1);
+        UnitDamageGraphics.resize(1);
+        UnitDropSites.resize(1);
+        UnitAttacks.resize(1);
+        UnitArmors.resize(1);
+        UnitCommands.resize(1);
         UnitTrainLocations.resize(1);
         UnitGraphics[0].resize(1);
     }
@@ -86,7 +85,6 @@ public:
 class Copies
 {
 public:
-
     Copies() {}
     ~Copies() {}
 

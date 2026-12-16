@@ -39,7 +39,10 @@ void AGE_Frame::PrepTerrainSearch()
     for (size_t loop = 0; loop < 2; ++loop)
     {
         int selection = Terrains_SearchFilters[loop]->GetSelection();
-        if (selection < 1) continue;
+        if (selection < 1)
+        {
+            continue;
+        }
         wxString label = terrain_filters[selection];
 
         if (label.compare("Internal Name") == 0)
@@ -48,132 +51,176 @@ void AGE_Frame::PrepTerrainSearch()
             continue;
         }
         else if (label.compare("Sprite Name") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "FN " + terrain_ptr->Name2;
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "FN " + terrain_ptr->Name2;
+            });
+        }
         else if (label.compare("Sprite") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "SLP " + FormatInt(terrain_ptr->SLP);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "SLP " + FormatInt(terrain_ptr->SLP);
+            });
+        }
         else if (label.compare("Enabled") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "E " + FormatInt(terrain_ptr->Enabled);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "E " + FormatInt(terrain_ptr->Enabled);
+            });
+        }
         else if (label.compare("Random") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "R " + FormatInt(terrain_ptr->Random);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "R " + FormatInt(terrain_ptr->Random);
+            });
+        }
         else if (label.compare("Shape Pointer") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "SP " + FormatInt(terrain_ptr->ShapePtr);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "SP " + FormatInt(terrain_ptr->ShapePtr);
+            });
+        }
         else if (label.compare("Sound") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "S " + FormatInt(terrain_ptr->SoundID);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "S " + FormatInt(terrain_ptr->SoundID);
+            });
+        }
         else if (label.compare("Blend Priority") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "BP " + FormatInt(terrain_ptr->BlendPriority);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "BP " + FormatInt(terrain_ptr->BlendPriority);
+            });
+        }
         else if (label.compare("Blend Type") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "BT " + FormatInt(terrain_ptr->BlendType);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "BT " + FormatInt(terrain_ptr->BlendType);
+            });
+        }
         else if (label.compare("Colors") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return std::format("H{} M{} L{}",
-                FormatInt(terrain_ptr->Colors[0]),
-                FormatInt(terrain_ptr->Colors[1]),
-                FormatInt(terrain_ptr->Colors[2]));
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return std::format("H{} M{} L{}", FormatInt(terrain_ptr->Colors[0]), FormatInt(terrain_ptr->Colors[1]),
+                    FormatInt(terrain_ptr->Colors[2]));
+            });
+        }
         else if (label.compare("Cliff Colors") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return std::format("LT{} RT{}",
-                FormatInt(terrain_ptr->CliffColors.first),
-                FormatInt(terrain_ptr->CliffColors.second));
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return std::format(
+                    "LT{} RT{}", FormatInt(terrain_ptr->CliffColors.first), FormatInt(terrain_ptr->CliffColors.second));
+            });
+        }
         else if (label.compare("Passable Terrain") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "PT " + FormatInt(terrain_ptr->PassableTerrain);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "PT " + FormatInt(terrain_ptr->PassableTerrain);
+            });
+        }
         else if (label.compare("Impassable Terrain") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "IT " + FormatInt(terrain_ptr->ImpassableTerrain);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "IT " + FormatInt(terrain_ptr->ImpassableTerrain);
+            });
+        }
         else if (label.compare("Frame Count") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "FC " + FormatInt(terrain_ptr->ElevationGraphics.front().FrameCount);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "FC " + FormatInt(terrain_ptr->ElevationGraphics.front().FrameCount);
+            });
+        }
         else if (label.compare("Angle Count") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "AC " + FormatInt(terrain_ptr->ElevationGraphics.front().AngleCount);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "AC " + FormatInt(terrain_ptr->ElevationGraphics.front().AngleCount);
+            });
+        }
         else if (label.compare("Terrain to Draw") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "TD " + FormatInt(terrain_ptr->TerrainToDraw);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "TD " + FormatInt(terrain_ptr->TerrainToDraw);
+            });
+        }
         else if (label.compare("Terrain Dimensions") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return std::format("R{} C{}",
-                FormatInt(terrain_ptr->TerrainDimensions.first),
-                FormatInt(terrain_ptr->TerrainDimensions.second));
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return std::format("R{} C{}", FormatInt(terrain_ptr->TerrainDimensions.first),
+                    FormatInt(terrain_ptr->TerrainDimensions.second));
+            });
+        }
         else if (label.compare("Terrain Units Used") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "TU " + FormatInt(terrain_ptr->NumberOfTerrainUnitsUsed);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "TU " + FormatInt(terrain_ptr->NumberOfTerrainUnitsUsed);
+            });
+        }
         else if (label.compare("Phantom Variable") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "U1 " + FormatInt(terrain_ptr->Phantom);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "U1 " + FormatInt(terrain_ptr->Phantom);
+            });
+        }
         else if (label.compare("Water") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "IW " + FormatInt(terrain_ptr->IsWater);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "IW " + FormatInt(terrain_ptr->IsWater);
+            });
+        }
         else if (label.compare("Hide in Editor") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "HE " + FormatInt(terrain_ptr->HideInEditor);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "HE " + FormatInt(terrain_ptr->HideInEditor);
+            });
+        }
         else if (label.compare("Name String") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "NS " + FormatInt(terrain_ptr->StringID);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "NS " + FormatInt(terrain_ptr->StringID);
+            });
+        }
         else if (label.compare("Overlay Mask") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "OM " + terrain_ptr->OverlayMaskName;
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "OM " + terrain_ptr->OverlayMaskName;
+            });
+        }
         else if (label.compare("Wave Works Stop Sound") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "WSS " + FormatInt(terrain_ptr->WwiseSoundStopID);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "WSS " + FormatInt(terrain_ptr->WwiseSoundStopID);
+            });
+        }
         else if (label.compare("Wave Works Sound") == 0)
-            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
         {
-            return "WS " + FormatInt(terrain_ptr->WwiseSoundID);
-        });
+            TerrainFilterFunctions.push_back([this](genie::Terrain *terrain_ptr)
+            {
+                return "WS " + FormatInt(terrain_ptr->WwiseSoundID);
+            });
+        }
     }
 }
 
@@ -288,7 +335,8 @@ void AGE_Frame::InitTerrains2()
         for (size_t loop = 0; loop < dataset->TerrainRestrictions.front().PassableBuildableDmgMultiplier.size(); ++loop)
         {
             float val = dataset->TerrainRestrictions[TerRestrictIDs.front()].PassableBuildableDmgMultiplier[loop];
-            std::string Name = std::format("{} - M{} P{} B{} - {}", FormatInt(loop), FormatFloat(val), (val > 0.f ? "1" : "0"), (val > 0.05f ? "1" : "0"), GetTerrainName(loop));
+            std::string Name = std::format("{} - M{} P{} B{} - {}", FormatInt(loop), FormatFloat(val),
+                (val > 0.f ? "1" : "0"), (val > 0.05f ? "1" : "0"), GetTerrainName(loop));
             if (SearchMatches(Name))
             {
                 TerRestrict_Terrains_ListV->names.Add(Name);
@@ -305,24 +353,31 @@ void AGE_Frame::OnTerrainSelect(wxCommandEvent &event)
     wxBusyCursor WaitCursor;
     getSelectedItems(selections, Terrains_Terrains_ListV, TerrainIDs);
 
-    for (AGETextCtrl *box : uiGroupTerrain) box->clear();
+    for (AGETextCtrl *box : uiGroupTerrain)
+    {
+        box->clear();
+    }
 
-    genie::Terrain * TerrainPointer = 0;
-    for(size_t sel = selections; sel--> 0;)
+    genie::Terrain *TerrainPointer = 0;
+    for (size_t sel = selections; sel-- > 0;)
     {
         TerrainPointer = &dataset->TerrainBlock.Terrains[TerrainIDs[sel]];
 
-        if(GenieVersion < genie::GV_SWGB)
-        Terrains_Phantom->prepend(&TerrainPointer->Phantom);
+        if (GenieVersion < genie::GV_SWGB)
+        {
+            Terrains_Phantom->prepend(&TerrainPointer->Phantom);
+        }
         Terrains_Enabled->prepend(&TerrainPointer->Enabled);
         Terrains_Random->prepend(&TerrainPointer->Random);
         Terrains_Name->prepend(&TerrainPointer->Name);
         Terrains_FileName->prepend(&TerrainPointer->Name2);
-        if(GenieVersion >= genie::GV_AoEB)
-        Terrains_SLP->prepend(&TerrainPointer->SLP);
+        if (GenieVersion >= genie::GV_AoEB)
+        {
+            Terrains_SLP->prepend(&TerrainPointer->SLP);
+        }
         Terrains_ShapePtr->prepend(&TerrainPointer->ShapePtr);
         Terrains_SoundID->prepend(&TerrainPointer->SoundID);
-        if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+        if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
         {
             Terrains_WwiseSoundID->prepend(&TerrainPointer->WwiseSoundID);
             Terrains_SoundStopID->prepend(&TerrainPointer->WwiseSoundStopID);
@@ -331,25 +386,27 @@ void AGE_Frame::OnTerrainSelect(wxCommandEvent &event)
             Terrains_HideInEditor->prepend(&TerrainPointer->HideInEditor);
             Terrains_StringID->prepend(&TerrainPointer->StringID);
         }
-        if(GenieVersion >= genie::GV_AoKB)
+        if (GenieVersion >= genie::GV_AoKB)
         {
-            BLENDS:
+        BLENDS:
             Terrains_BlendPriority->prepend(&TerrainPointer->BlendPriority);
             Terrains_BlendType->prepend(&TerrainPointer->BlendType);
         }
-        else if(GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
+        else if (GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
         {
             Terrains_IsWater->prepend(&TerrainPointer->IsWater);
             Terrains_HideInEditor->prepend(&TerrainPointer->HideInEditor);
             Terrains_StringID->prepend(&TerrainPointer->StringID);
             goto BLENDS;
         }
-        for(size_t loop = 0; loop < 3; ++loop)
+        for (size_t loop = 0; loop < 3; ++loop)
         {
             Terrains_Colors[loop]->prepend(&TerrainPointer->Colors[loop]);
         }
-        for(size_t loop = 0; loop < Terrains_CliffColors.size(); ++loop)
-        Terrains_CliffColors[0]->prepend(&TerrainPointer->CliffColors.first);
+        for (size_t loop = 0; loop < Terrains_CliffColors.size(); ++loop)
+        {
+            Terrains_CliffColors[0]->prepend(&TerrainPointer->CliffColors.first);
+        }
         Terrains_CliffColors[1]->prepend(&TerrainPointer->CliffColors.second);
         Terrains_PassableTerrain->prepend(&TerrainPointer->PassableTerrain);
         Terrains_ImpassableTerrain->prepend(&TerrainPointer->ImpassableTerrain);
@@ -363,7 +420,7 @@ void AGE_Frame::OnTerrainSelect(wxCommandEvent &event)
         Terrains_AnimateLast->prepend(&TerrainPointer->AnimateLast);
         Terrains_FrameChanged->prepend(&TerrainPointer->FrameChanged);
         Terrains_Drawn->prepend(&TerrainPointer->Drawn);
-        for(size_t loop = 0, slot = 0; loop < genie::SharedTerrain::TILE_TYPE_COUNT; ++loop)
+        for (size_t loop = 0, slot = 0; loop < genie::SharedTerrain::TILE_TYPE_COUNT; ++loop)
         {
             Terrains_ElevationGraphics[slot++]->prepend(&TerrainPointer->ElevationGraphics[loop].FrameCount);
             Terrains_ElevationGraphics[slot++]->prepend(&TerrainPointer->ElevationGraphics[loop].AngleCount);
@@ -372,7 +429,7 @@ void AGE_Frame::OnTerrainSelect(wxCommandEvent &event)
         Terrains_TerrainReplacementID->prepend(&TerrainPointer->TerrainToDraw);
         Terrains_TerrainDimensions[0]->prepend(&TerrainPointer->TerrainDimensions.first);
         Terrains_TerrainDimensions[1]->prepend(&TerrainPointer->TerrainDimensions.second);
-        for(size_t loop = 0; loop < TerrainPointer->TERRAIN_UNITS_SIZE; ++loop)
+        for (size_t loop = 0; loop < TerrainPointer->TERRAIN_UNITS_SIZE; ++loop)
         {
             Terrains_TerrainUnitID[loop]->prepend(&TerrainPointer->TerrainUnitID[loop]);
             Terrains_TerrainUnitDensity[loop]->prepend(&TerrainPointer->TerrainUnitDensity[loop]);
@@ -381,11 +438,14 @@ void AGE_Frame::OnTerrainSelect(wxCommandEvent &event)
         }
         Terrains_UsedTerrainUnits->prepend(&TerrainPointer->NumberOfTerrainUnitsUsed);
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected terrain: %d",
-        selections, selections > 0 ? TerrainIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected terrain: {}", selections, selections > 0 ? TerrainIDs.front() : -1), 0);
 
-    for (AGETextCtrl *box : uiGroupTerrain) box->update();
-    if(TerrainPointer && !palettes.empty() && !palettes.front().empty())
+    for (AGETextCtrl *box : uiGroupTerrain)
+    {
+        box->update();
+    }
+    if (TerrainPointer && !palettes.empty() && !palettes.front().empty())
     {
         genie::Color high = palettes.front()[(uint8_t)TerrainPointer->Colors[0]];
         genie::Color med = palettes.front()[(uint8_t)TerrainPointer->Colors[1]];
@@ -398,28 +458,31 @@ void AGE_Frame::OnTerrainSelect(wxCommandEvent &event)
         setForeAndBackColors(Terrains_CliffColors[0], wxColour(left.r, left.g, left.b));
         setForeAndBackColors(Terrains_CliffColors[1], wxColour(right.r, right.g, right.b));
 
-        if(DrawTerrain && slp_window)
+        if (DrawTerrain && slp_window)
         {
             wxString folder = FolderDRS;
             if (TerrainPointer->TerrainToDraw < dataset->TerrainBlock.Terrains.size())
             {
                 TerrainPointer = &dataset->TerrainBlock.Terrains[TerrainPointer->TerrainToDraw];
             }
-            if(LooseHD)
+            if (LooseHD)
             {
                 wxString resname;
                 folder.Replace("drs", "terrain\\textures", false);
-                if(!wxFileName(resname).FileExists())
+                if (!wxFileName(resname).FileExists())
                 {
                     resname = folder + "\\" + TerrainPointer->Name2 + "_00_color.png";
                 }
-                if(wxFileName(resname).FileExists())
+                if (wxFileName(resname).FileExists())
                 {
                     wxLogNull suppresser;
                     wxImage img(resname, wxBITMAP_TYPE_PNG);
-                    if(img.IsOk())
+                    if (img.IsOk())
                     {
-                        if(!img.HasAlpha()) img.InitAlpha();
+                        if (!img.HasAlpha())
+                        {
+                            img.InitAlpha();
+                        }
                         int half_width = img.GetWidth() / 2;
                         int half_height = img.GetHeight() / 2;
                         wxPoint center(half_width, half_height);
@@ -440,7 +503,7 @@ void AGE_Frame::OnTerrainSelect(wxCommandEvent &event)
         }
     }
 
-    if(GenieVersion < genie::GV_C2 || GenieVersion > genie::GV_LatestDE2)
+    if (GenieVersion < genie::GV_C2 || GenieVersion > genie::GV_LatestDE2)
     {
         ListTerrainsBorders();
     }
@@ -449,79 +512,89 @@ void AGE_Frame::OnTerrainSelect(wxCommandEvent &event)
 wxThread::ExitCode Loader::Entry()
 {
     const std::vector<genie::Color> *pal = &HostFrame->palettes.front();
-    if(pal->empty()) return (wxThread::ExitCode)0;
+    if (pal->empty())
+    {
+        return (wxThread::ExitCode)0;
+    }
     size_t TileHalfWidth = HostFrame->dataset->TerrainBlock.TileHalfWidth;
     size_t TileHalfHeight = HostFrame->dataset->TerrainBlock.TileHalfHeight;
     AGE_SLP tileSLP;
     if (TerrainPointer->SLP != -1)
-    for (genie::DrsFile *file : HostFrame->datafiles)
     {
-        tileSLP.slp = GG::LoadSLP(*file, TerrainPointer->SLP);
-        if (tileSLP.slp && tileSLP.slp->isSLP())
+        for (genie::DrsFile *file : HostFrame->datafiles)
         {
-            tileSLP.frames = tileSLP.slp->getFrameCount();
-            int rows = TerrainPointer->TerrainDimensions.first;
-            int cols = TerrainPointer->TerrainDimensions.second;
-            size_t wwidth = (rows + cols) * TileHalfWidth;
-            size_t wheight = (rows + cols) * TileHalfHeight;
-            size_t warea = wwidth * wheight + 1;
-            std::vector<uint8_t> wrgbdata(warea * 4, 0);
-
-            std::vector<std::pair<size_t, size_t>> corners(rows * cols);
-            for(int c = 0; c < cols; ++c)
-            for(int r = 0; r < rows; ++r)
+            tileSLP.slp = GG::LoadSLP(*file, TerrainPointer->SLP);
+            if (tileSLP.slp && tileSLP.slp->isSLP())
             {
-                int i = rows * c + r;
-                corners[i].first = (r + c) * TileHalfWidth;
-                corners[i].second = (rows - r + c - 1) * TileHalfHeight;
-            }
+                tileSLP.frames = tileSLP.slp->getFrameCount();
+                int rows = TerrainPointer->TerrainDimensions.first;
+                int cols = TerrainPointer->TerrainDimensions.second;
+                size_t wwidth = (rows + cols) * TileHalfWidth;
+                size_t wheight = (rows + cols) * TileHalfHeight;
+                size_t warea = wwidth * wheight + 1;
+                std::vector<uint8_t> wrgbdata(warea * 4, 0);
 
-            for(size_t f = 0; f < tileSLP.frames && f < rows * cols; ++f)
-            {
-                genie::SlpFramePtr frame;
-                try
+                std::vector<std::pair<size_t, size_t>> corners(rows * cols);
+                for (int c = 0; c < cols; ++c)
                 {
-                    genie::SlpFile *slp = static_cast<genie::SlpFile *>(tileSLP.slp.get());
-                    frame = slp->getFrame(f);
-                }
-                catch (const std::out_of_range &) {}
-                if (frame)
-                {
-                    int width = frame->getWidth();
-                    int height = frame->getHeight();
-                    uint8_t *val = wrgbdata.data() + (3 * (wwidth * corners[f].second + corners[f].first));
-                    uint8_t *alpha = wrgbdata.data() + (3 * warea) + (wwidth * corners[f].second + corners[f].first);
-                    const genie::SlpFrameData *imgdata = &frame->img_data;
-                    for(int h = 0; h < height; ++h)
+                    for (int r = 0; r < rows; ++r)
                     {
-                        for(int w = 0; w < width; ++w)
-                        {
-                            int i = width * h + w;
-                            genie::Color rgba = (*pal)[imgdata->pixel_indexes[i]];
-                            if(*alpha == 0)
-                            {
-                                *val++ = rgba.r;
-                                *val++ = rgba.g;
-                                *val++ = rgba.b;
-                                *alpha++ = imgdata->alpha_channel[i];
-                            }
-                            else
-                            {
-                                val += 3;
-                                ++alpha;
-                            }
-                        }
-                        val += 3 * (wwidth - width);
-                        alpha += wwidth - width;
+                        int i = rows * c + r;
+                        corners[i].first = (r + c) * TileHalfWidth;
+                        corners[i].second = (rows - r + c - 1) * TileHalfHeight;
                     }
                 }
+
+                for (size_t f = 0; f < tileSLP.frames && f < rows * cols; ++f)
+                {
+                    genie::SlpFramePtr frame;
+                    try
+                    {
+                        genie::SlpFile *slp = static_cast<genie::SlpFile *>(tileSLP.slp.get());
+                        frame = slp->getFrame(f);
+                    }
+                    catch (const std::out_of_range &)
+                    {
+                    }
+                    if (frame)
+                    {
+                        int width = frame->getWidth();
+                        int height = frame->getHeight();
+                        uint8_t *val = wrgbdata.data() + (3 * (wwidth * corners[f].second + corners[f].first));
+                        uint8_t *alpha =
+                            wrgbdata.data() + (3 * warea) + (wwidth * corners[f].second + corners[f].first);
+                        const genie::SlpFrameData *imgdata = &frame->img_data;
+                        for (int h = 0; h < height; ++h)
+                        {
+                            for (int w = 0; w < width; ++w)
+                            {
+                                int i = width * h + w;
+                                genie::Color rgba = (*pal)[imgdata->pixel_indexes[i]];
+                                if (*alpha == 0)
+                                {
+                                    *val++ = rgba.r;
+                                    *val++ = rgba.g;
+                                    *val++ = rgba.b;
+                                    *alpha++ = imgdata->alpha_channel[i];
+                                }
+                                else
+                                {
+                                    val += 3;
+                                    ++alpha;
+                                }
+                            }
+                            val += 3 * (wwidth - width);
+                            alpha += wwidth - width;
+                        }
+                    }
+                }
+                tileSLP.xpos = wwidth / 2;
+                tileSLP.ypos = wheight / 2;
+                unsigned char *pic = (unsigned char *)wrgbdata.data();
+                unsigned char *trans = pic + warea * 3;
+                tileSLP.bitmap = wxBitmap(wxImage(wwidth, wheight, pic, trans, true), 32);
+                break;
             }
-            tileSLP.xpos = wwidth / 2;
-            tileSLP.ypos = wheight / 2;
-            unsigned char *pic = (unsigned char*)wrgbdata.data();
-            unsigned char *trans = pic + warea * 3;
-            tileSLP.bitmap = wxBitmap(wxImage(wwidth, wheight, pic, trans, true), 32);
-            break;
         }
     }
     HostFrame->tileSLP = std::move(tileSLP);
@@ -532,36 +605,52 @@ Loader::~Loader()
 {
     wxCriticalSectionLocker enter(HostFrame->TerrainLoaderCS);
     HostFrame->TerrainLoader = 0;
-    if(HostFrame->slp_window) HostFrame->slp_view->Refresh();
+    if (HostFrame->slp_window)
+    {
+        HostFrame->slp_view->Refresh();
+    }
 }
 
 void AGE_Frame::OnTerrainsAdd(wxCommandEvent &event) // Their count is hardcoded.
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::Terrain::setTerrainCount(++CustomTerrains);
-    for(size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
-    dataset->TerrainBlock.Terrains[loop].setGameVersion(GenieVersion);
+    for (size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
+    {
+        dataset->TerrainBlock.Terrains[loop].setGameVersion(GenieVersion);
+    }
     AddToList(dataset->TerrainBlock.Terrains);
     ListTerrains1();
 }
 
 void AGE_Frame::OnTerrainsDelete(wxCommandEvent &event) // Their count is hardcoded.
 {
-    if(!Terrains_Terrains_ListV->GetSelectedCount()) return;
+    if (!Terrains_Terrains_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::Terrain::setTerrainCount(CustomTerrains -= TerrainIDs.size());
     DeleteFromList(dataset->TerrainBlock.Terrains, TerrainIDs);
-    for(size_t loop = dataset->TerrainBlock.Terrains.size(); loop--> 0;)
-    DeleteFromList(dataset->TerrainBlock.Terrains[loop].Borders, TerrainIDs);
+    for (size_t loop = dataset->TerrainBlock.Terrains.size(); loop-- > 0;)
+    {
+        DeleteFromList(dataset->TerrainBlock.Terrains[loop].Borders, TerrainIDs);
+    }
     ListTerrains1();
 }
 
 void AGE_Frame::OnTerrainsCopy(wxCommandEvent &event)
 {
-    if(!Terrains_Terrains_ListV->GetSelectedCount()) return;
+    if (!Terrains_Terrains_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TerrainBlock.Terrains, TerrainIDs, copies.Terrain);
@@ -570,7 +659,10 @@ void AGE_Frame::OnTerrainsCopy(wxCommandEvent &event)
 
 void AGE_Frame::OnTerrainsPaste(wxCommandEvent &event)
 {
-    if(!Terrains_Terrains_ListV->GetSelectedCount()) return;
+    if (!Terrains_Terrains_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::Terrain::setTerrainCount(ResizeTerrains ? CustomTerrains : 0); // Since it is static variable.
@@ -587,7 +679,9 @@ void AGE_Frame::OnTerrainsBorderSearch(wxCommandEvent &event)
 void AGE_Frame::ListTerrainsBorders()
 {
     if (GenieVersion == genie::GV_TCV || GenieVersion == genie::GV_CCV || GenieVersion == genie::GV_CCV2)
+    {
         return;
+    }
 
     InitSearch(Terrains_Borders_Search, Terrains_Borders_Search_R);
 
@@ -597,9 +691,7 @@ void AGE_Frame::ListTerrainsBorders()
     {
         for (size_t loop = 0; loop < dataset->TerrainBlock.Terrains.size(); ++loop)
         {
-            std::string Name = std::format("{} {} - {} {}",
-                FormatInt(loop),
-                GetTerrainName(loop),
+            std::string Name = std::format("{} {} - {} {}", FormatInt(loop), GetTerrainName(loop),
                 FormatInt(dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders[loop]),
                 GetTerrainBorderName(dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders[loop]));
             if (SearchMatches(Name))
@@ -622,8 +714,8 @@ void AGE_Frame::OnTerrainsBorderSelect(wxCommandEvent &event)
     getSelectedItems(selections, Terrains_Borders_ListV, TerBorderIDs);
     Terrains_Border->clear();
 
-    int16_t * BorderPointer;
-    for(size_t loop = selections; loop--> 0;)
+    int16_t *BorderPointer;
+    for (size_t loop = selections; loop-- > 0;)
     {
         BorderPointer = &dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders[TerBorderIDs[loop]];
         Terrains_Border->prepend(BorderPointer);
@@ -635,7 +727,10 @@ void AGE_Frame::OnTerrainsBorderSelect(wxCommandEvent &event)
 void AGE_Frame::OnTerrainsBorderCopy(wxCommandEvent &event)
 {
     size_t selections = Terrains_Borders_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders, TerBorderIDs, copies.TerBorder);
@@ -645,7 +740,10 @@ void AGE_Frame::OnTerrainsBorderCopy(wxCommandEvent &event)
 void AGE_Frame::OnTerrainsBorderPaste(wxCommandEvent &event)
 {
     size_t selections = Terrains_Borders_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders, TerBorderIDs, copies.TerBorder);
@@ -654,9 +752,10 @@ void AGE_Frame::OnTerrainsBorderPaste(wxCommandEvent &event)
 
 void AGE_Frame::OnTerrainsBorderCopyToBuildings(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TerrainIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TerrainIDs.size(); ++loop)
     {
-        dataset->TerrainBlock.Terrains[TerrainIDs[loop]].Borders = dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders;
+        dataset->TerrainBlock.Terrains[TerrainIDs[loop]].Borders =
+            dataset->TerrainBlock.Terrains[TerrainIDs.front()].Borders;
     }
 }
 
@@ -670,7 +769,7 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_Terrains_UseAnd[0] = new wxCheckBox(Tab_Terrains, wxID_ANY, "And");
     Terrains_Terrains_Search_R = new wxTextCtrl(Tab_Terrains, wxID_ANY);
     Terrains_Terrains_UseAnd[1] = new wxCheckBox(Tab_Terrains, wxID_ANY, "And");
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Terrains_Terrains_Searches[loop] = new wxBoxSizer(wxHORIZONTAL);
         Terrains_SearchFilters[loop] = new AGEComboBox(Tab_Terrains, &terrain_filters);
@@ -700,10 +799,10 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_Random = new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
     Terrains_Name_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_Name_Text = new SolidText(Terrains_Scroller, " Internal Name");
-    Terrains_Name = new StringControl(Terrains_Scroller,  this, &uiGroupTerrain, false);
+    Terrains_Name = new StringControl(Terrains_Scroller, this, &uiGroupTerrain, false);
     Terrains_FileName_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_FileName_Text = new SolidText(Terrains_Scroller, " Texture Filename");
-    Terrains_FileName = new StringControl(Terrains_Scroller,  this, &uiGroupTerrain, false);
+    Terrains_FileName = new StringControl(Terrains_Scroller, this, &uiGroupTerrain, false);
     Terrains_SLP_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_SLP_Text = new SolidText(Terrains_Scroller, " SLP");
     Terrains_SLP = new NumberControl(CLong, Terrains_Scroller, this, &uiGroupTerrain);
@@ -729,13 +828,19 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_Colors_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_Colors_Grid = new wxGridSizer(3, 0, 0);
     Terrains_Colors_Text = new SolidText(Terrains_Scroller, " Minimap Colors");
-    for(size_t loop = 0; loop < 3; ++loop)
-    Terrains_Colors[loop] = new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Terrains_Colors[loop] =
+            new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
+    }
     Terrains_CliffColors_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_CliffColors_Grid = new wxGridSizer(2, 0, 0);
     Terrains_CliffColors_Text = new SolidText(Terrains_Scroller, " Minimap Cliff Colors");
-    for(size_t loop = 0; loop < Terrains_CliffColors.size(); ++loop)
-    Terrains_CliffColors[loop] = new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
+    for (size_t loop = 0; loop < Terrains_CliffColors.size(); ++loop)
+    {
+        Terrains_CliffColors[loop] =
+            new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
+    }
 
     Terrains_PassableTerrain_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_PassableTerrain_Text = new SolidText(Terrains_Scroller, " Passable Terrain");
@@ -745,12 +850,14 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_ImpassableTerrain_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_ImpassableTerrain_Text = new SolidText(Terrains_Scroller, " Impassable Terrain");
     Terrains_ImpassableTerrain = new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain);
-    Terrains_ImpassableTerrain_ComboBox = new LinkedComboBox(Terrains_Scroller, Terrains_ImpassableTerrain, &terrain_names);
+    Terrains_ImpassableTerrain_ComboBox =
+        new LinkedComboBox(Terrains_Scroller, Terrains_ImpassableTerrain, &terrain_names);
     TerrainComboBoxList.push_back(Terrains_ImpassableTerrain_ComboBox);
     Terrains_TerrainReplacementID_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_TerrainReplacementID_Text = new SolidText(Terrains_Scroller, " Terrain to Draw");
     Terrains_TerrainReplacementID = new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain);
-    Terrains_TerrainReplacementID_ComboBox = new LinkedComboBox(Terrains_Scroller, Terrains_TerrainReplacementID, &terrain_names);
+    Terrains_TerrainReplacementID_ComboBox =
+        new LinkedComboBox(Terrains_Scroller, Terrains_TerrainReplacementID, &terrain_names);
     TerrainComboBoxList.push_back(Terrains_TerrainReplacementID_ComboBox);
     Terrains_TerrainDimensions_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_TerrainDimensions_Text = new SolidText(Terrains_Scroller, " Terrain Dimensions");
@@ -764,7 +871,8 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_IsWater_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_IsWater_Text = new SolidText(Terrains_Scroller, " Type *");
     Terrains_IsWater = new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain);
-    Terrains_IsWater->SetToolTip("0   None\n1   Water\n2   Deep water\n4   Shallow water\n8   Walkable shallow\n16   Beach\n32   Land\n64   Ice\n128   Snow");
+    Terrains_IsWater->SetToolTip("0   None\n1   Water\n2   Deep water\n4   Shallow water\n8   Walkable shallow\n16   "
+                                 "Beach\n32   Land\n64   Ice\n128   Snow");
     Terrains_HideInEditor_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_HideInEditor_Text = new SolidText(Terrains_Scroller, " Hide in Editor");
     Terrains_HideInEditor = new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain);
@@ -788,7 +896,8 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_Borders_Buttons = new wxGridSizer(2, 0, 0);
     Terrains_Borders_Copy = new wxButton(Terrains_Scroller, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     Terrains_Borders_Paste = new wxButton(Terrains_Scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
-    Terrains_Borders_CopyToTerrains = new wxButton(Terrains_Scroller, wxID_ANY, "Copy all to selected terrains", wxDefaultPosition, wxSize(10, -1));
+    Terrains_Borders_CopyToTerrains =
+        new wxButton(Terrains_Scroller, wxID_ANY, "Copy all to selected terrains", wxDefaultPosition, wxSize(10, -1));
 
     Terrains_UsedTerrainUnits_Holder = new wxBoxSizer(wxVERTICAL);
     Terrains_UsedTerrainUnits_Text = new SolidText(Terrains_Scroller, " Terrain Units Used");
@@ -805,23 +914,34 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_TerrainUnitID_Text = new SolidText(Terrains_Scroller, " Terrain Unit");
     Terrains_TerrainUnitDensity_Text = new SolidText(Terrains_Scroller, " Unit Density");
     Terrains_TerrainUnitPriority_Text = new SolidText(Terrains_Scroller, " Centralize *");
-    for(size_t loop = 0; loop < TERRAINUNITS; ++loop)
+    for (size_t loop = 0; loop < TERRAINUNITS; ++loop)
     {
-        Terrains_TerrainUnitID[loop] = new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
-        Terrains_TerrainUnitID_ComboBox[loop] = new LinkedComboBox(Terrains_Scroller, Terrains_TerrainUnitID[loop], &unit_names);
+        Terrains_TerrainUnitID[loop] =
+            new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
+        Terrains_TerrainUnitID_ComboBox[loop] =
+            new LinkedComboBox(Terrains_Scroller, Terrains_TerrainUnitID[loop], &unit_names);
         UnitComboBoxList.push_back(Terrains_TerrainUnitID_ComboBox[loop]);
-        Terrains_TerrainUnitDensity[loop] = new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
-        Terrains_TerrainUnitMaskedDensity[loop] = new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
-        Terrains_TerrainUnitPriority[loop] = new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
-        Terrains_TerrainUnitPriority[loop]->SetToolTip("0   Place randomly on the tile\n1   Place in middle of the tile");
+        Terrains_TerrainUnitDensity[loop] =
+            new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
+        Terrains_TerrainUnitMaskedDensity[loop] =
+            new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
+        Terrains_TerrainUnitPriority[loop] =
+            new NumberControl(CUByte, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::SMALL);
+        Terrains_TerrainUnitPriority[loop]->SetToolTip(
+            "0   Place randomly on the tile\n1   Place in middle of the tile");
     }
     Terrains_ElevationGraphics_Holder = new wxBoxSizer(wxVERTICAL);
     Terrain_TileGraphics_Sizer = new wxBoxSizer(wxVERTICAL);
-    Terrains_ElevationGraphics_Text = new SolidText(Terrains_Scroller, " Tile Graphics: flat, 2 x 8 elevation, 2 x 1:1\n Frame Count, Animations, Frame Index");
+    Terrains_ElevationGraphics_Text = new SolidText(
+        Terrains_Scroller, " Tile Graphics: flat, 2 x 8 elevation, 2 x 1:1\n Frame Count, Animations, Frame Index");
     for (wxBoxSizer *&sizer : Terrain_TileGraphics_Sizers)
-    sizer = new wxBoxSizer(wxHORIZONTAL);
+    {
+        sizer = new wxBoxSizer(wxHORIZONTAL);
+    }
     for (AGETextCtrl *&box : Terrains_ElevationGraphics)
-    box = new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::MEDIUM);
+    {
+        box = new NumberControl(CShort, Terrains_Scroller, this, &uiGroupTerrain, true, AGETextCtrl::MEDIUM);
+    }
 
     Terrains_Animation_Grid1 = new wxBoxSizer(wxHORIZONTAL);
     Terrains_Animation_Grid2 = new wxBoxSizer(wxHORIZONTAL);
@@ -876,10 +996,14 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_Terrains_Searches[0]->Add(Terrains_Terrains_UseAnd[0], 0, wxLEFT, 2);
     Terrains_Terrains_Searches[1]->Add(Terrains_Terrains_Search_R, 1, wxEXPAND);
     Terrains_Terrains_Searches[1]->Add(Terrains_Terrains_UseAnd[1], 0, wxLEFT, 2);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Terrains_Terrains->Add(Terrains_Terrains_Searches[loop], 0, wxEXPAND);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Terrains_Terrains->Add(Terrains_SearchFilters[loop], 0, wxEXPAND);
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Terrains_Terrains->Add(Terrains_Terrains_Searches[loop], 0, wxEXPAND);
+    }
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Terrains_Terrains->Add(Terrains_SearchFilters[loop], 0, wxEXPAND);
+    }
     Terrains_Terrains->Add(Terrains_Terrains_ListV, 1, wxEXPAND | wxBOTTOM | wxTOP, 2);
     Terrains_Terrains->Add(Terrains_UsedCountHolder, 0, wxEXPAND);
     Terrains_Terrains->Add(Terrains_Terrains_Buttons, 0, wxEXPAND | wxTOP, 2);
@@ -920,13 +1044,17 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_HideInEditor_Holder->Add(Terrains_HideInEditor);
     Terrains_StringID_Holder->Add(Terrains_StringID_Text);
     Terrains_StringID_Holder->Add(Terrains_StringID);
-    for(size_t loop = 0; loop < 3; ++loop)
-    Terrains_Colors_Grid->Add(Terrains_Colors[loop]);
+    for (size_t loop = 0; loop < 3; ++loop)
+    {
+        Terrains_Colors_Grid->Add(Terrains_Colors[loop]);
+    }
     Terrains_Colors_Holder->Add(Terrains_Colors_Text);
     Terrains_Colors_Holder->Add(Terrains_Colors_Grid);
     Terrains_CliffColors_Holder->Add(Terrains_CliffColors_Text);
-    for(size_t loop = 0; loop < Terrains_CliffColors.size(); ++loop)
-    Terrains_CliffColors_Grid->Add(Terrains_CliffColors[loop], 0, wxEXPAND);
+    for (size_t loop = 0; loop < Terrains_CliffColors.size(); ++loop)
+    {
+        Terrains_CliffColors_Grid->Add(Terrains_CliffColors[loop], 0, wxEXPAND);
+    }
     Terrains_CliffColors_Holder->Add(Terrains_CliffColors_Grid, 0, wxEXPAND);
     Terrains_PassableTerrain_Holder->Add(Terrains_PassableTerrain_Text);
     Terrains_PassableTerrain_Holder->Add(Terrains_PassableTerrain, 0, wxEXPAND);
@@ -968,14 +1096,16 @@ void AGE_Frame::CreateTerrainControls()
 
     Terrains_ElevationGraphics_Holder->Add(Terrains_ElevationGraphics_Text);
     Terrains_ElevationGraphics_Holder->Add(Terrain_TileGraphics_Sizer);
-    for(size_t loop = 0, tile = 0; loop < Terrains_ElevationGraphics.size();)
+    for (size_t loop = 0, tile = 0; loop < Terrains_ElevationGraphics.size();)
     {
         Terrain_TileGraphics_Sizers[tile]->Add(Terrains_ElevationGraphics[loop++]);
         Terrain_TileGraphics_Sizers[tile]->Add(Terrains_ElevationGraphics[loop++]);
         Terrain_TileGraphics_Sizers[tile++]->Add(Terrains_ElevationGraphics[loop++]);
     }
     for (wxBoxSizer *&innerSizer : Terrain_TileGraphics_Sizers)
-    Terrain_TileGraphics_Sizer->Add(innerSizer);
+    {
+        Terrain_TileGraphics_Sizer->Add(innerSizer);
+    }
     Terrains_TerrainReplacementID_Holder->Add(Terrains_TerrainReplacementID_Text);
     Terrains_TerrainReplacementID_Holder->Add(Terrains_TerrainReplacementID, 0, wxEXPAND);
     Terrains_TerrainReplacementID_Holder->Add(Terrains_TerrainReplacementID_ComboBox);
@@ -988,7 +1118,7 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_TerrainUnitDensity_Holder->Add(Terrains_TerrainUnitDensity_Text);
     Terrains_TerrainUnitMaskedDensity_Holder->Add(new SolidText(Terrains_Scroller, " Masked"));
     Terrains_TerrainUnitPriority_Holder->Add(Terrains_TerrainUnitPriority_Text);
-    for(size_t loop = 0; loop < TERRAINUNITS; ++loop)
+    for (size_t loop = 0; loop < TERRAINUNITS; ++loop)
     {
         Terrains_TerrainUnitID_Holder->Add(Terrains_TerrainUnitID[loop], 0, wxEXPAND);
         Terrains_TerrainUnitID_Holder1->Add(Terrains_TerrainUnitID_ComboBox[loop]);
@@ -1070,7 +1200,7 @@ void AGE_Frame::CreateTerrainControls()
 
     Terrains_Terrains_Search->Bind(wxEVT_TEXT, &AGE_Frame::OnTerrainsSearch, this);
     Terrains_Terrains_Search_R->Bind(wxEVT_TEXT, &AGE_Frame::OnTerrainsSearch, this);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Terrains_Terrains_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnTerrainsSearch, this);
         Terrains_SearchFilters[loop]->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnSelection_SearchFilters, this);
@@ -1081,36 +1211,36 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_Copy->Bind(wxEVT_BUTTON, &AGE_Frame::OnTerrainsCopy, this);
     Terrains_Paste->Bind(wxEVT_BUTTON, &AGE_Frame::OnTerrainsPaste, this);
 
-    Terrains_Name->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    Terrains_Name->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTerrains1();
         }
     });
-    Terrains_Name->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    Terrains_Name->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTerrains1();
     });
-    Terrains_FileName->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    Terrains_FileName->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             wxCommandEvent e;
             OnTerrainSelect(e);
         }
     });
-    Terrains_FileName->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    Terrains_FileName->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         wxCommandEvent e;
         OnTerrainSelect(e);
     });
     Terrains_UsedCount->Bind(wxEVT_KILL_FOCUS, &AGE_Frame::OnTerrainCountChange, this);
-    Terrains_UsedCount->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&)
+    Terrains_UsedCount->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &)
     {
         TabBar_Main->ChangeSelection(10);
         TerRestrict_Terrains_Search->SetFocus();
@@ -1118,7 +1248,7 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_OverlayMaskName_Browse->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
         wxFileDialog md(this, "Select overlay mask file", "", "", "", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-        if(md.ShowModal() == wxID_OK)
+        if (md.ShowModal() == wxID_OK)
         {
             Terrains_OverlayMaskName->ChangeValue(md.GetFilename());
             Terrains_OverlayMaskName->SaveEdits(true);
@@ -1131,17 +1261,17 @@ void AGE_Frame::CreateTerrainControls()
     Terrains_Borders_Copy->Bind(wxEVT_BUTTON, &AGE_Frame::OnTerrainsBorderCopy, this);
     Terrains_Borders_Paste->Bind(wxEVT_BUTTON, &AGE_Frame::OnTerrainsBorderPaste, this);
     Terrains_Borders_CopyToTerrains->Bind(wxEVT_BUTTON, &AGE_Frame::OnTerrainsBorderCopyToBuildings, this);
-    Terrains_Border->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    Terrains_Border->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListTerrainsBorders();
         }
     });
-    Terrains_Border->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    Terrains_Border->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListTerrainsBorders();
     });
     Terrains_Border_ComboBox->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnUpdateCombo_Terrains, this);
@@ -1149,6 +1279,6 @@ void AGE_Frame::CreateTerrainControls()
 
 void AGE_Frame::OnUpdateCombo_Terrains(wxCommandEvent &event)
 {
-    static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+    static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
     ListTerrainsBorders();
 }

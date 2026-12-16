@@ -18,7 +18,8 @@ wxColour AGETextCtrl::FloatColor(255, 225, 255);
 
 AGETextCtrl::AGETextCtrl(wxWindow *parent, int width) :
     wxTextCtrl(parent, wxID_ANY, "", wxDefaultPosition, wxSize(width, -1), wxTE_PROCESS_ENTER),
-    numEdits(0), LinkedBox(nullptr)
+    numEdits(0),
+    LinkedBox(nullptr)
 {
 }
 
@@ -62,14 +63,13 @@ void AGETextCtrl::HandleResults(int casted)
     {
         LinkedBox->SetChoice(casted);
     }
-    frame->SetStatusText(wxString::Format("Edits: %zu + %zu", frame->popUp.unSaved, numEdits), 3);
+    frame->SetStatusText(std::format("Edits: {} + {}", frame->popUp.unSaved, numEdits), 3);
     frame->popUp.unSaved += numEdits;
     numEdits = 0;
 }
 
 TextIndexControl::TextIndexControl(wxWindow *parent, wxSize dimensions) :
-    wxTextCtrl(parent, wxID_ANY, "", wxDefaultPosition, dimensions, wxTE_MULTILINE),
-    index(0)
+    wxTextCtrl(parent, wxID_ANY, "", wxDefaultPosition, dimensions, wxTE_MULTILINE), index(0)
 {
     Bind(wxEVT_MOUSEWHEEL, [this](wxMouseEvent &event)
     {
@@ -126,8 +126,7 @@ void NumberControl::SetCastType(const ContainerType type)
     }
 }
 
-template <typename T>
-int NumberControl::SaveChangesAs(bool force)
+template <typename T> int NumberControl::SaveChangesAs(bool force)
 {
     if (frame->popUp.hexMode || container.empty())
     {
@@ -182,9 +181,7 @@ int NumberControl::SaveChangesAs(bool force)
                     text = text.substr(2);
                     break;
                 }
-            default:
-                frame->popUp.post(BATCHWARNING, BWTITLE, this);
-                return 2;
+            default: frame->popUp.post(BATCHWARNING, BWTITLE, this); return 2;
         }
     }
 
@@ -199,7 +196,9 @@ int NumberControl::SaveChangesAs(bool force)
     }
     else if (!TryParse(text, casted))
     {
-        frame->popUp.post(std::format("Please enter a number from {} to {}", std::numeric_limits<T>::min(), std::numeric_limits<T>::max()), IETITLE, this);
+        frame->popUp.post(std::format("Please enter a number from {} to {}", std::numeric_limits<T>::min(),
+                              std::numeric_limits<T>::max()),
+            IETITLE, this);
         return 2;
     }
 
@@ -210,18 +209,10 @@ int NumberControl::SaveChangesAs(bool force)
             std::memcpy(&value, pointer, sizeof(T));
             switch (batchMode)
             {
-                case 1:
-                    value += casted;
-                    break;
-                case 2:
-                    value -= casted;
-                    break;
-                case 3:
-                    value *= casted;
-                    break;
-                case 4:
-                    value /= casted;
-                    break;
+                case 1: value += casted; break;
+                case 2: value -= casted; break;
+                case 3: value *= casted; break;
+                case 4: value /= casted; break;
                 case 5:
                     if constexpr (std::is_integral_v<T>)
                     {
@@ -252,8 +243,7 @@ int NumberControl::SaveChangesAs(bool force)
     return 1;
 }
 
-template <typename T>
-void NumberControl::ShowNumberAs()
+template <typename T> void NumberControl::ShowNumberAs()
 {
     T value;
     std::memcpy(&value, container.back(), sizeof(T));
@@ -313,8 +303,8 @@ void NumberControl::ShowNumberAsFloat()
     }
 }
 
-StringControl::StringControl(wxWindow *parent, BaseMainFrame *frame, std::vector<AGETextCtrl *> *group,
-    unsigned length, bool connect) :
+StringControl::StringControl(
+    wxWindow *parent, BaseMainFrame *frame, std::vector<AGETextCtrl *> *group, unsigned length, bool connect) :
     AGETextCtrl(parent, AGETextCtrl::GIANT), maxSize(length)
 {
     this->frame = frame;

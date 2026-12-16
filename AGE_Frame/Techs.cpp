@@ -4,14 +4,19 @@
 
 std::string AGE_Frame::GetEffectName(int index) const
 {
-    if(!dataset->Effects[index].Name.empty())
+    if (!dataset->Effects[index].Name.empty())
+    {
         return dataset->Effects[index].Name;
+    }
     return "New Effect";
 }
 
 void AGE_Frame::OnEffectRenameGE2(wxCommandEvent &event)
 {
-    if (!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     for (genie::Effect &tech : dataset->Effects)
     {
@@ -22,11 +27,14 @@ void AGE_Frame::OnEffectRenameGE2(wxCommandEvent &event)
 
 void AGE_Frame::OnEffectRename(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     for (genie::Effect &tech : dataset->Effects)
     {
-        if(tech.EffectCommands.size()) // Other than empty techs, not researches if research loop doesn't rename them.
+        if (tech.EffectCommands.size()) // Other than empty techs, not researches if research loop doesn't rename them.
         {
             tech.Name = "Non-Tech";
         }
@@ -36,10 +44,10 @@ void AGE_Frame::OnEffectRename(wxCommandEvent &event)
         }
     }
     short ResearchTechID = 0;
-    for(size_t loop=dataset->Techs.size(); loop--> 0;) // Rename of techs. Make it reverse loop.
+    for (size_t loop = dataset->Techs.size(); loop-- > 0;) // Rename of techs. Make it reverse loop.
     {
         ResearchTechID = dataset->Techs[loop].EffectID;
-        if(ResearchTechID >= 0) // Only researches which have techs.
+        if (ResearchTechID >= 0) // Only researches which have techs.
         {
             wxString DynamicName = GetLocalizedString(dataset->Techs[loop].LanguageDLLName, 31);
             if (!DynamicName.empty())
@@ -52,19 +60,19 @@ void AGE_Frame::OnEffectRename(wxCommandEvent &event)
             }
         }
     }
-    short CivTechTreeID=0, CivTeamBonusID = 0;
-    for(size_t loop2=dataset->Civs.size(); loop2--> 0;) // Rename of techs. Make it reverse loop.
+    short CivTechTreeID = 0, CivTeamBonusID = 0;
+    for (size_t loop2 = dataset->Civs.size(); loop2-- > 0;) // Rename of techs. Make it reverse loop.
     {
         std::string CivName = dataset->Civs[loop2].Name; // Civ internal name.
         CivTechTreeID = dataset->Civs[loop2].TechTreeID;
         CivTeamBonusID = dataset->Civs[loop2].TeamBonusID;
-        if(CivTechTreeID >= 0)
+        if (CivTechTreeID >= 0)
         {
-            dataset->Effects[CivTechTreeID].Name = CivName+" Tech Tree"; // Under 31 chars.
+            dataset->Effects[CivTechTreeID].Name = CivName + " Tech Tree"; // Under 31 chars.
         }
-        if(CivTeamBonusID >= 0)
+        if (CivTeamBonusID >= 0)
         {
-            dataset->Effects[CivTeamBonusID].Name = CivName+" Team Bonus"; // Under 31 chars.
+            dataset->Effects[CivTeamBonusID].Name = CivName + " Team Bonus"; // Under 31 chars.
         }
     }
     ListEffects();
@@ -132,22 +140,25 @@ void AGE_Frame::OnEffectSelect(wxCommandEvent &event)
 
     Techs_Name->clear();
 
-    genie::Effect * TechPointer;
-    for(size_t loop = selections; loop--> 0;)
+    genie::Effect *TechPointer;
+    for (size_t loop = selections; loop-- > 0;)
     {
         TechPointer = &dataset->Effects[TechIDs[loop]];
         Techs_Name->prepend(&TechPointer->Name);
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected effect: %d",
-        selections, selections > 0 ? TechIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected effect: {}", selections, selections > 0 ? TechIDs.front() : -1), 0);
 
     Techs_Name->update();
     ListEffectCmds();
 }
 
-void AGE_Frame::OnEffectAdd(wxCommandEvent &event)    // Works.
+void AGE_Frame::OnEffectAdd(wxCommandEvent &event) // Works.
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->Effects);
@@ -157,7 +168,10 @@ void AGE_Frame::OnEffectAdd(wxCommandEvent &event)    // Works.
 void AGE_Frame::OnEffectInsert(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->Effects, TechIDs.front());
@@ -167,37 +181,49 @@ void AGE_Frame::OnEffectInsert(wxCommandEvent &event) // Works.
 void AGE_Frame::OnEffectDelete(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->Effects, TechIDs);
     ListEffects();
 }
 
-void AGE_Frame::OnEffectCopy(wxCommandEvent &event)   // Works.
+void AGE_Frame::OnEffectCopy(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->Effects, TechIDs, copies.Effect);
     Techs_ListV->SetFocus();
 }
 
-void AGE_Frame::OnEffectPaste(wxCommandEvent &event)  // Works.
+void AGE_Frame::OnEffectPaste(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->Effects, TechIDs, copies.Effect);
     ListEffects();
 }
 
-void AGE_Frame::OnEffectPasteInsert(wxCommandEvent &event)    // Works.
+void AGE_Frame::OnEffectPasteInsert(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->Effects, TechIDs.front(), copies.Effect);
@@ -206,7 +232,10 @@ void AGE_Frame::OnEffectPasteInsert(wxCommandEvent &event)    // Works.
 
 void AGE_Frame::UpdateEffectResearchLocations(int techId)
 {
-    if (techId < 0) return;
+    if (techId < 0)
+    {
+        return;
+    }
 
     research_locations.Clear();
     research_locations.Alloc(dataset->Techs[techId].ResearchLocations.size() + 1);
@@ -214,24 +243,22 @@ void AGE_Frame::UpdateEffectResearchLocations(int techId)
 
     for (genie::ResearchLocation &location : dataset->Techs[techId].ResearchLocations)
     {
-        wxString locationName = (location.LocationID == -1) ? wxString("-1 None ") : unit_names[location.LocationID + 1];
+        wxString locationName =
+            (location.LocationID == -1) ? wxString("-1 None ") : unit_names[location.LocationID + 1];
         research_locations.Add(locationName);
     }
 }
 
 std::string AGE_Frame::GetAttributeModifierDescription(const genie::EffectCommand &Command, std::string how) const
 {
-    return ((Command.C == 8 || Command.C == 9) ?
-        (Command.C == 8 ? "armor type " : "attack type ") +
-        (Command.D >= 0 ?
-            FormatInt(static_cast<uint16_t>(Command.D) >> 8) + how +
-            FormatInt(static_cast<int16_t>(Command.D) & 0xFF) :
-            (GameVersion != EV_UP ?
-                FormatInt(static_cast<uint16_t>(-Command.D) >> 8) + how +
-                FormatInt(-(static_cast<int16_t>(-Command.D) & 0xFF)) :
-                FormatInt(static_cast<uint16_t>(Command.D) >> 8) + how +
-                FormatInt(static_cast<int16_t>(Command.D) | -256))) :
-        "attr " + FormatInt(Command.C) + how + FormatFloat(Command.D)) +
+    return ((Command.C == 8 || Command.C == 9) ? (Command.C == 8 ? "armor type " : "attack type ") +
+                       (Command.D >= 0 ? FormatInt(static_cast<uint16_t>(Command.D) >> 8) + how +
+                                   FormatInt(static_cast<int16_t>(Command.D) & 0xFF)
+                                       : (GameVersion != EV_UP ? FormatInt(static_cast<uint16_t>(-Command.D) >> 8) +
+                                                     how + FormatInt(-(static_cast<int16_t>(-Command.D) & 0xFF))
+                                                               : FormatInt(static_cast<uint16_t>(Command.D) >> 8) +
+                                                     how + FormatInt(static_cast<int16_t>(Command.D) | -256)))
+                                               : "attr " + FormatInt(Command.C) + how + FormatFloat(Command.D)) +
         ((Command.B == -1) ? " for unit " + FormatInt(Command.A) : " for class " + FormatInt(Command.B));
 }
 
@@ -247,42 +274,34 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
                 Name = "Selected Unit ";
                 goto AttributeModifierSet;
             }
-            else goto Nothing;
+            else
+            {
+                goto Nothing;
+            }
         case 200:
             if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
             {
                 Name = "Own Master Objects ";
                 goto AttributeModifierSet;
             }
-            else goto Nothing;
-        case 40:
-            Name = "Gaia ";
-            goto AttributeModifierSet;
-        case 30:
-            Name = "Neutral ";
-            goto AttributeModifierSet;
-        case 20:
-            Name = "Enemy ";
-            goto AttributeModifierSet;
-        case 10:
-            Name = "Team ";
+            else
+            {
+                goto Nothing;
+            }
+        case 40: Name = "Gaia "; goto AttributeModifierSet;
+        case 30: Name = "Neutral "; goto AttributeModifierSet;
+        case 20: Name = "Enemy "; goto AttributeModifierSet;
+        case 10: Name = "Team ";
         case 0:
         AttributeModifierSet:
         {
             Name += "Set " + GetAttributeModifierDescription(Command, " to ");
             break;
         }
-        case 41:
-            Name = "Gaia ";
-            goto ResourceModifierSet;
-        case 31:
-            Name = "Neutral ";
-            goto ResourceModifierSet;
-        case 21:
-            Name = "Enemy ";
-            goto ResourceModifierSet;
-        case 11:
-            Name = "Team ";
+        case 41: Name = "Gaia "; goto ResourceModifierSet;
+        case 31: Name = "Neutral "; goto ResourceModifierSet;
+        case 21: Name = "Enemy "; goto ResourceModifierSet;
+        case 11: Name = "Team ";
         case 1:
         ResourceModifierSet:
             if (Command.B == 0)
@@ -302,17 +321,10 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
                 }
             }
             break;
-        case 42:
-            Name = "Gaia ";
-            goto DisableEnable;
-        case 32:
-            Name = "Neutral ";
-            goto DisableEnable;
-        case 22:
-            Name = "Enemy ";
-            goto DisableEnable;
-        case 12:
-            Name = "Team ";
+        case 42: Name = "Gaia "; goto DisableEnable;
+        case 32: Name = "Neutral "; goto DisableEnable;
+        case 22: Name = "Enemy "; goto DisableEnable;
+        case 12: Name = "Team ";
         case 2:
         DisableEnable:
             if (Command.B == 0)
@@ -325,17 +337,10 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
             }
             Name += " unit " + FormatInt(Command.A);
             break;
-        case 43:
-            Name = "Gaia ";
-            goto UpgradeUnit;
-        case 33:
-            Name = "Neutral ";
-            goto UpgradeUnit;
-        case 23:
-            Name = "Enemy ";
-            goto UpgradeUnit;
-        case 13:
-            Name = "Team ";
+        case 43: Name = "Gaia "; goto UpgradeUnit;
+        case 33: Name = "Neutral "; goto UpgradeUnit;
+        case 23: Name = "Enemy "; goto UpgradeUnit;
+        case 13: Name = "Team ";
         case 3:
         UpgradeUnit:
             Name += std::format("Upgrade unit {} to {}", FormatInt(Command.A), FormatInt(Command.B));
@@ -372,25 +377,24 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
                 Name = "Selected Unit ";
                 goto AttributeModifier;
             }
-            else goto Nothing;
+            else
+            {
+                goto Nothing;
+            }
         case 201:
             if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
             {
                 Name = "Own Master Objects ";
                 goto AttributeModifier;
             }
-            else goto Nothing;
-        case 44:
-            Name = "Gaia ";
-            goto AttributeModifier;
-        case 34:
-            Name = "Neutral ";
-            goto AttributeModifier;
-        case 24:
-            Name = "Enemy ";
-            goto AttributeModifier;
-        case 14:
-            Name = "Team ";
+            else
+            {
+                goto Nothing;
+            }
+        case 44: Name = "Gaia "; goto AttributeModifier;
+        case 34: Name = "Neutral "; goto AttributeModifier;
+        case 24: Name = "Enemy "; goto AttributeModifier;
+        case 14: Name = "Team ";
         case 4:
         AttributeModifier:
         {
@@ -403,62 +407,48 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
                 Name = "Selected Unit ";
                 goto AttributeModifierMultiply;
             }
-            else goto Nothing;
+            else
+            {
+                goto Nothing;
+            }
         case 202:
             if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
             {
                 Name = "Own Master Objects ";
                 goto AttributeModifierMultiply;
             }
-            else goto Nothing;
-        case 45:
-            Name = "Gaia ";
-            goto AttributeModifierMultiply;
-        case 35:
-            Name = "Neutral ";
-            goto AttributeModifierMultiply;
-        case 25:
-            Name = "Enemy ";
-            goto AttributeModifierMultiply;
-        case 15:
-            Name = "Team ";
+            else
+            {
+                goto Nothing;
+            }
+        case 45: Name = "Gaia "; goto AttributeModifierMultiply;
+        case 35: Name = "Neutral "; goto AttributeModifierMultiply;
+        case 25: Name = "Enemy "; goto AttributeModifierMultiply;
+        case 15: Name = "Team ";
         case 5:
         AttributeModifierMultiply:
         {
             Name += "Multiply " + GetAttributeModifierDescription(Command, " by ");
             break;
         }
-        case 46:
-            Name = "Gaia ";
-            goto ResourceModifierMultiply;
-        case 36:
-            Name = "Neutral ";
-            goto ResourceModifierMultiply;
-        case 26:
-            Name = "Enemy ";
-            goto ResourceModifierMultiply;
-        case 16:
-            Name = "Team ";
+        case 46: Name = "Gaia "; goto ResourceModifierMultiply;
+        case 36: Name = "Neutral "; goto ResourceModifierMultiply;
+        case 26: Name = "Enemy "; goto ResourceModifierMultiply;
+        case 16: Name = "Team ";
         case 6:
         ResourceModifierMultiply:
             Name += std::format("Multiply resource {} by {}", FormatInt(Command.A), FormatFloat(Command.D));
             break;
-        case 47:
-            Name = "Gaia ";
-            goto SpawnUnit;
-        case 37:
-            Name = "Neutral ";
-            goto SpawnUnit;
-        case 27:
-            Name = "Enemy ";
-            goto SpawnUnit;
-        case 17:
-            Name = "Team ";
+        case 47: Name = "Gaia "; goto SpawnUnit;
+        case 37: Name = "Neutral "; goto SpawnUnit;
+        case 27: Name = "Enemy "; goto SpawnUnit;
+        case 17: Name = "Team ";
         case 7:
         SpawnUnit:
             if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
             {
-                Name += std::format("Spawn unit {} from {}, {} times", FormatInt(Command.A), FormatInt(Command.B), FormatInt(Command.C));
+                Name += std::format("Spawn unit {} from {}, {} times", FormatInt(Command.A), FormatInt(Command.B),
+                    FormatInt(Command.C));
             }
 
             if (GameVersion == EV_UP)
@@ -477,17 +467,10 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
                 }
             }
             break;
-        case 48:
-            Name = "Gaia ";
-            goto ModifyTech;
-        case 38:
-            Name = "Neutral ";
-            goto ModifyTech;
-        case 28:
-            Name = "Enemy ";
-            goto ModifyTech;
-        case 18:
-            Name = "Team ";
+        case 48: Name = "Gaia "; goto ModifyTech;
+        case 38: Name = "Neutral "; goto ModifyTech;
+        case 28: Name = "Enemy "; goto ModifyTech;
+        case 18: Name = "Team ";
         case 8:
         ModifyTech:
         {
@@ -501,15 +484,18 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
             }
             else if (Command.B >= 0 && Command.B <= 3)
             {
-                Name += std::format("Set tech {} cost type {} to {}", FormatInt(Command.A), FormatInt(Command.B), FormatFloat(Command.D));
+                Name += std::format("Set tech {} cost type {} to {}", FormatInt(Command.A), FormatInt(Command.B),
+                    FormatFloat(Command.D));
             }
             else if (Command.B >= 16384 && Command.B <= 16387)
             {
-                Name += std::format("Modify tech {} cost type {} by {}", FormatInt(Command.A), FormatInt(Command.B - 16384), FormatFloat(Command.D));
+                Name += std::format("Modify tech {} cost type {} by {}", FormatInt(Command.A),
+                    FormatInt(Command.B - 16384), FormatFloat(Command.D));
             }
             else if (Command.B == 4)
             {
-                Name += std::format("Set tech {} research location to {}", FormatInt(Command.A), FormatFloat(Command.D));
+                Name +=
+                    std::format("Set tech {} research location to {}", FormatInt(Command.A), FormatFloat(Command.D));
             }
             else if (Command.B == 5)
             {
@@ -579,14 +565,9 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
             Name += std::format(" LocationIndex[{}]", FormatInt(Command.C));
             break;
         }
-        case 39:
-            Name = "Neutral ";
-            goto SetPlayerCivName;
-        case 29:
-            Name = "Enemy ";
-            goto SetPlayerCivName;
-        case 19:
-            Name = "Team ";
+        case 39: Name = "Neutral "; goto SetPlayerCivName;
+        case 29: Name = "Enemy "; goto SetPlayerCivName;
+        case 19: Name = "Team ";
         case 9:
         SetPlayerCivName:
             Name += "Set player civ name to lang id " + FormatFloat(Command.D);
@@ -595,16 +576,16 @@ std::string AGE_Frame::GetEffectCmdName(int effect, int tech) const
             //Name = "Tech Cost Modifier (Set/+/-)";
             if (Command.C == 0)
             {
-                Name = std::format("Set tech {} cost type {} to {}", FormatInt(Command.A), FormatInt(Command.B), FormatFloat(Command.D));
+                Name = std::format("Set tech {} cost type {} to {}", FormatInt(Command.A), FormatInt(Command.B),
+                    FormatFloat(Command.D));
             }
             else
             {
-                Name = std::format("Change tech {} cost type {} by {}", FormatInt(Command.A), FormatInt(Command.B), FormatFloat(Command.D));
+                Name = std::format("Change tech {} cost type {} by {}", FormatInt(Command.A), FormatInt(Command.B),
+                    FormatFloat(Command.D));
             }
             break;
-        case 102:
-            Name = "Disable tech " + FormatFloat(Command.D);
-            break;
+        case 102: Name = "Disable tech " + FormatFloat(Command.D); break;
         case 103:
             //Name = "Tech Time Modifier (Set/+/-)";
             if (Command.C == 0)
@@ -675,8 +656,10 @@ void AGE_Frame::ListEffectCmds()
 
 std::string AGE_Frame::CombineEffects89(uint16_t type, int16_t amount) const
 {
-    int32_t combination = (type < 0xFF ? type : 0xFF) << 8 | (GameVersion != EV_UP ?
-        std::min(std::abs(amount), 0xFF) : amount < 0xFF ? amount > -256 ? amount & 0xFF : 0 : 0xFF);
+    int32_t combination = (type < 0xFF ? type : 0xFF) << 8 |
+        (GameVersion != EV_UP   ? std::min(std::abs(amount), 0xFF)
+                : amount < 0xFF ? amount > -256 ? amount & 0xFF : 0
+                                : 0xFF);
     return std::to_string(amount >= 0 ? combination : GameVersion != EV_UP ? -combination : combination | -65536);
 }
 
@@ -713,7 +696,8 @@ void AGE_Frame::OnEffectCmdSelect(wxCommandEvent &event)
         auto Populate89 = [this](float data)
         {
             int16_t amount = static_cast<int16_t>(data >= 0 || GameVersion == EV_UP ? data : -data);
-            uint16_t type = static_cast<uint16_t>(amount) >> 8; amount &= 0xFF;
+            uint16_t type = static_cast<uint16_t>(amount) >> 8;
+            amount &= 0xFF;
             if (data < 0)
             {
                 amount = GameVersion != EV_UP ? -amount : amount | -256;
@@ -861,7 +845,8 @@ void AGE_Frame::OnEffectCmdSelect(wxCommandEvent &event)
             Effects_89_Type_Text->SetLabel("");
 
             Effects_Info_B->SetLabel("");
-            Effects_Info_C->SetLabel(DE2 ? " [-1] = All, \n [2] = Selected, \n [3] All including Own Master, \n [else] = On map" : "");
+            Effects_Info_C->SetLabel(
+                DE2 ? " [-1] = All, \n [2] = Selected, \n [3] All including Own Master, \n [else] = On map" : "");
         };
 
         auto ShowChangeAttributeModifier = [&]()
@@ -1293,7 +1278,8 @@ void AGE_Frame::OnEffectCmdSelect(wxCommandEvent &event)
             }
             case 6:
             {
-                if (GenieVersion >= genie::GV_AoKA || GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
+                if (GenieVersion >= genie::GV_AoKA ||
+                    GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
                 {
                     ShowMultiplyResourceModifier();
                 }
@@ -1673,7 +1659,8 @@ void AGE_Frame::OnEffectCmdSelect(wxCommandEvent &event)
             }
             case 101:
             {
-                if (GenieVersion >= genie::GV_AoKA || GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
+                if (GenieVersion >= genie::GV_AoKA ||
+                    GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
                 {
                     ShowTechCostModifier();
                 }
@@ -1690,7 +1677,8 @@ void AGE_Frame::OnEffectCmdSelect(wxCommandEvent &event)
             }
             case 103:
             {
-                if (GenieVersion >= genie::GV_AoKA || GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
+                if (GenieVersion >= genie::GV_AoKA ||
+                    GenieVersion >= genie::GV_Tapsa && GenieVersion <= genie::GV_LatestTap)
                 {
                     ShowTechTimeModifier();
                 }
@@ -1798,53 +1786,68 @@ void AGE_Frame::OnEffectCmdSelect(wxCommandEvent &event)
             }
         }
     }
-//  Refresh(); // Too much lag.
+    //  Refresh(); // Too much lag.
 }
 
 void AGE_Frame::OnEffectCmdAdd(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->Effects[TechIDs.front()].EffectCommands);
     ListEffectCmds();
 }
 
-void AGE_Frame::OnEffectCmdInsert(wxCommandEvent &event)  // Works.
+void AGE_Frame::OnEffectCmdInsert(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_Effects_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->Effects[TechIDs.front()].EffectCommands, EffectIDs.front());
     ListEffectCmds();
 }
 
-void AGE_Frame::OnEffectCmdDelete(wxCommandEvent &event)  // Works.
+void AGE_Frame::OnEffectCmdDelete(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_Effects_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->Effects[TechIDs.front()].EffectCommands, EffectIDs);
     ListEffectCmds();
 }
 
-void AGE_Frame::OnEffectCmdCopy(wxCommandEvent &event)    // Works.
+void AGE_Frame::OnEffectCmdCopy(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_Effects_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->Effects[TechIDs.front()].EffectCommands, EffectIDs, copies.EffectCmd);
     Techs_Effects_ListV->SetFocus();
 }
 
-void AGE_Frame::OnEffectCmdPaste(wxCommandEvent &event)   // Works.
+void AGE_Frame::OnEffectCmdPaste(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_Effects_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->Effects[TechIDs.front()].EffectCommands, EffectIDs, copies.EffectCmd);
@@ -1854,7 +1857,10 @@ void AGE_Frame::OnEffectCmdPaste(wxCommandEvent &event)   // Works.
 void AGE_Frame::OnEffectCmdPasteInsert(wxCommandEvent &event) // Works.
 {
     size_t selections = Techs_Effects_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->Effects[TechIDs.front()].EffectCommands, EffectIDs.front(), copies.EffectCmd);
@@ -1863,7 +1869,7 @@ void AGE_Frame::OnEffectCmdPasteInsert(wxCommandEvent &event) // Works.
 
 void AGE_Frame::OnEffectCmdCopyToTechs(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < TechIDs.size(); ++loop)
+    for (size_t loop = 1; loop < TechIDs.size(); ++loop)
     {
         dataset->Effects[TechIDs[loop]].EffectCommands = dataset->Effects[TechIDs.front()].EffectCommands;
     }
@@ -1952,15 +1958,16 @@ void AGE_Frame::CreateTechControls()
     Techs_Effects_Copy = new wxButton(Tab_Techs, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     Techs_Effects_Paste = new wxButton(Tab_Techs, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     Techs_Effects_PasteInsert = new wxButton(Tab_Techs, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    Techs_Effects_CopyToTechs = new wxButton(Tab_Techs, wxID_ANY, "Copy all to selected effects", wxDefaultPosition, wxSize(10, -1));
+    Techs_Effects_CopyToTechs =
+        new wxButton(Tab_Techs, wxID_ANY, "Copy all to selected effects", wxDefaultPosition, wxSize(10, -1));
 
     Effects_Type_Holder = new wxBoxSizer(wxVERTICAL);
     Effects_Type2_Holder = new wxBoxSizer(wxHORIZONTAL);
     Effects_Type_Text = new SolidText(Tab_Techs, " Command Type *");
     Effects_Type = new NumberControl(CUByte, Tab_Techs, this, &uiGroupTechEffect, false);
     Effects_Type->SetToolTip("101 and 103 are only for\ntech tree and team bonus"
-        "\n101-103 only work at start of a game\n7-39 are only available with UserPatch 1.5"
-        "\n10-16 are also available with AoK HD");
+                             "\n101-103 only work at start of a game\n7-39 are only available with UserPatch 1.5"
+                             "\n10-16 are also available with AoK HD");
     Effects_Type_ComboBox = new LinkedComboBox(Tab_Techs, Effects_Type, &effect_type_names, false, AGETextCtrl::GIANT);
     Effects_Data_Holder = new wxStaticBoxSizer(wxVERTICAL, Tab_Techs, "Effect Attributes");
     Effects_NeverHide = new wxCheckBox(Tab_Techs, wxID_ANY, "Never hide attributes", wxDefaultPosition, wxDefaultSize);
@@ -2127,7 +2134,7 @@ void AGE_Frame::CreateTechControls()
     Effects_DataArea->Add(Effects_Data_Holder, 0, wxEXPAND | wxTOP, 5);
     Effects_DataArea->Add(Techs_AllEffects, 1, wxEXPAND | wxTOP, 5);
 
-    Techs_Main->Add(Techs_Techs, 21, wxEXPAND | wxALL, 5); // 3
+    Techs_Main->Add(Techs_Techs, 21, wxEXPAND | wxALL, 5);                           // 3
     Techs_Main->Add(Effects_ListArea, 29, wxEXPAND | wxTOP | wxBOTTOM | wxRIGHT, 5); // 3+1
     Techs_Main->Add(Effects_DataArea, 31, wxEXPAND | wxTOP | wxBOTTOM | wxRIGHT, 5); // 6-1
 
@@ -2143,7 +2150,7 @@ void AGE_Frame::CreateTechControls()
 
     Tab_Techs->SetSizer(Techs_Main);
 
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Techs_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnEffectSearch, this);
         Techs_Effects_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnEffectCmdSearch, this);
@@ -2180,17 +2187,17 @@ void AGE_Frame::CreateTechControls()
     Techs_AllEffects_Load->Bind(wxEVT_BUTTON, &AGE_Frame::LoadAllEffects, this);
     Techs_AllEffects_Clear->Bind(wxEVT_BUTTON, &AGE_Frame::ClearAllEffects, this);
 
-    Techs_Name->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    Techs_Name->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListEffects();
         }
     });
-    Techs_Name->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    Techs_Name->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListEffects();
     });
     Effects_Type->Bind(wxEVT_KILL_FOCUS, &AGE_Frame::OnKillFocus_Techs, this);
@@ -2212,7 +2219,7 @@ void AGE_Frame::CreateTechControls()
     Effects_D->Bind(wxEVT_TEXT_ENTER, &AGE_Frame::OnEnter_Techs, this);
     Effects_A_ComboBox->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnUpdateCombo_Techs, this);
     Effects_B_CheckBox->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnUpdateCheck_Techs, this);
-    Effects_B_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    Effects_B_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
         if (techResearchNameId != plainId)
         {
@@ -2271,7 +2278,7 @@ void AGE_Frame::CreateTechControls()
         ListEffectCmds();
     });
     Effects_C_CheckBox->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnUpdateCheck_Techs, this);
-    Effects_C_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    Effects_C_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
         if (techAttributeNameId != plainId)
         {
@@ -2307,14 +2314,14 @@ void AGE_Frame::CreateTechControls()
 
 void AGE_Frame::OnEnter_Techs(wxCommandEvent &event)
 {
-    static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+    static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
     ListEffectCmds();
 }
 
 void AGE_Frame::OnKillFocus_Techs(wxFocusEvent &event)
 {
     event.Skip();
-    if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+    if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
     {
         ListEffectCmds();
     }
@@ -2343,7 +2350,10 @@ void AGE_Frame::UpdateEffects89(bool forced)
             Effects_D->ChangeValue(newValue);
             Effects_D->SaveEdits(forced);
         }
-        else return;
+        else
+        {
+            return;
+        }
     }
     ListEffectCmds();
 }
@@ -2361,13 +2371,13 @@ void AGE_Frame::OnKillFocus_Effects89(wxFocusEvent &event)
 
 void AGE_Frame::OnUpdateCheck_Techs(wxCommandEvent &event)
 {
-    static_cast<LinkedCheckBox*>(event.GetEventObject())->OnChoose(event);
+    static_cast<LinkedCheckBox *>(event.GetEventObject())->OnChoose(event);
     ListEffectCmds();
 }
 
 void AGE_Frame::OnUpdateCombo_Techs(wxCommandEvent &event)
 {
-    static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+    static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
     if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
     {
         UpdateEffectResearchLocations(event.GetSelection());

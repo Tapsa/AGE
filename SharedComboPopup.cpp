@@ -54,12 +54,14 @@
 // SharedComboPopup is a wxVListBox customized to act as a popup control
 // ----------------------------------------------------------------------------
 
+// clang-format off
 wxBEGIN_EVENT_TABLE(SharedComboPopup, wxVListBox)
     EVT_MOTION(SharedComboPopup::OnMouseMove)
     EVT_KEY_DOWN(SharedComboPopup::OnKey)
     EVT_CHAR(SharedComboPopup::OnChar)
     EVT_LEFT_UP(SharedComboPopup::OnLeftClick)
-wxEND_EVENT_TABLE()
+wxEND_EVENT_TABLE();
+// clang-format on
 
 void SharedComboPopup::Init()
 {
@@ -75,12 +77,11 @@ void SharedComboPopup::Init()
 
 bool SharedComboPopup::Create(wxWindow *parent)
 {
-    if(!wxVListBox::Create(parent,
-                             wxID_ANY,
-                             wxDefaultPosition,
-                             wxDefaultSize,
-                             wxBORDER_SIMPLE | wxLB_INT_HEIGHT | wxWANTS_CHARS))
+    if (!wxVListBox::Create(
+            parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_SIMPLE | wxLB_INT_HEIGHT | wxWANTS_CHARS))
+    {
         return false;
+    }
 
     wxVListBox::SetItemCount(s_strings->GetCount());
 
@@ -118,16 +119,18 @@ bool SharedComboPopup::LazyCreate()
 // paint the control itself
 void SharedComboPopup::PaintComboControl(wxDC &dc, const wxRect &rect)
 {
-    if(!(m_combo->GetWindowStyle() & SCB_STD_CONTROL_PAINT))
+    if (!(m_combo->GetWindowStyle() & SCB_STD_CONTROL_PAINT))
     {
         int flags = SCB_PAINTING_CONTROL;
 
-        if(m_combo->ShouldDrawFocus())
+        if (m_combo->ShouldDrawFocus())
+        {
             flags |= SCB_PAINTING_SELECTED;
+        }
 
         OnDrawBg(dc, rect, m_value, flags);
 
-        if(m_value >= 0)
+        if (m_value >= 0)
         {
             OnDrawItem(dc, rect, m_value, flags);
             return;
@@ -142,7 +145,7 @@ void SharedComboPopup::OnDrawItem(wxDC &dc, const wxRect &rect, size_t n) const
     int flags = 0;
 
     // Set correct text colour for selected items
-    if(wxVListBox::GetSelection() == (int)n)
+    if (wxVListBox::GetSelection() == (int)n)
     {
         dc.SetTextForeground(wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHTTEXT));
         flags |= SCB_PAINTING_SELECTED;
@@ -166,12 +169,14 @@ void SharedComboPopup::OnDrawBg(wxDC &dc, const wxRect &rect, int item, int flag
     // that should have selected background. Also, call PrepareBackground
     // always when painting the control so that clipping is done properly.
 
-    if((flags & SCB_PAINTING_SELECTED) || IsCurrent(item))
+    if ((flags & SCB_PAINTING_SELECTED) || IsCurrent(item))
     {
         int bgFlags = wxCONTROL_SELECTED;
 
-        if(!(flags & SCB_PAINTING_CONTROL))
+        if (!(flags & SCB_PAINTING_CONTROL))
+        {
             bgFlags |= wxCONTROL_ISSUBMENU;
+        }
 
         m_combo->PrepareBackground(dc, rect, bgFlags);
     }
@@ -185,9 +190,10 @@ void SharedComboPopup::OnDrawBackground(wxDC &dc, const wxRect &rect, size_t n) 
 // This is called from SharedComboPopup::OnDrawItem, with text colour and font prepared
 void SharedComboPopup::OnDrawItem(wxDC &dc, const wxRect &rect, int item, int flags) const
 {
-    if(flags & SCB_PAINTING_CONTROL)
+    if (flags & SCB_PAINTING_CONTROL)
     {
-        dc.DrawText(m_combo->GetValue(), rect.x + m_combo->GetMargins().x, (rect.height-dc.GetCharHeight())/2 + rect.y);
+        dc.DrawText(
+            m_combo->GetValue(), rect.x + m_combo->GetMargins().x, (rect.height - dc.GetCharHeight()) / 2 + rect.y);
     }
     else
     {
@@ -203,13 +209,19 @@ void SharedComboPopup::DismissWithEvent()
 
     Dismiss();
 
-    if(selection != wxNOT_FOUND)
+    if (selection != wxNOT_FOUND)
+    {
         m_stringValue = (*s_strings)[selection];
+    }
     else
+    {
         m_stringValue = wxEmptyString;
+    }
 
-    if(m_stringValue != m_combo->GetValue())
+    if (m_stringValue != m_combo->GetValue())
+    {
         m_combo->SetValueByUser(m_stringValue);
+    }
 
     m_value = selection;
 
@@ -218,7 +230,7 @@ void SharedComboPopup::DismissWithEvent()
 
 void SharedComboPopup::SendComboBoxEvent(int selection)
 {
-    wxCommandEvent evt(wxEVT_COMBOBOX,m_combo->GetId());
+    wxCommandEvent evt(wxEVT_COMBOBOX, m_combo->GetId());
 
     evt.SetEventObject(m_combo);
 
@@ -234,78 +246,86 @@ bool SharedComboPopup::HandleKey(int keycode, bool saturate, wxChar keychar)
 
     // keys do nothing in the empty control and returning immediately avoids
     // using invalid indices below
-    if(!itemCount)
+    if (!itemCount)
+    {
         return false;
+    }
 
     int value = m_value;
     int comboStyle = m_combo->GetWindowStyle();
 
-    if(keychar > 0)
+    if (keychar > 0)
     {
         // we have character equivalent of the keycode; filter out these that
         // are not printable characters
-        if(!wxIsprint(keychar))
+        if (!wxIsprint(keychar))
+        {
             keychar = 0;
+        }
     }
 
     const bool readOnly = (comboStyle & wxCB_READONLY) != 0;
 
-    if(keycode == WXK_DOWN || keycode == WXK_NUMPAD_DOWN || (keycode == WXK_RIGHT && readOnly))
+    if (keycode == WXK_DOWN || keycode == WXK_NUMPAD_DOWN || (keycode == WXK_RIGHT && readOnly))
     {
         ++value;
         StopPartialCompletion();
     }
-    else if(keycode == WXK_UP || keycode == WXK_NUMPAD_UP || (keycode == WXK_LEFT && readOnly))
+    else if (keycode == WXK_UP || keycode == WXK_NUMPAD_UP || (keycode == WXK_LEFT && readOnly))
     {
         --value;
         StopPartialCompletion();
     }
-    else if(keycode == WXK_PAGEDOWN || keycode == WXK_NUMPAD_PAGEDOWN)
+    else if (keycode == WXK_PAGEDOWN || keycode == WXK_NUMPAD_PAGEDOWN)
     {
-        value+=10;
+        value += 10;
         StopPartialCompletion();
     }
-    else if(keycode == WXK_PAGEUP || keycode == WXK_NUMPAD_PAGEUP)
+    else if (keycode == WXK_PAGEUP || keycode == WXK_NUMPAD_PAGEUP)
     {
-        value-=10;
+        value -= 10;
         StopPartialCompletion();
     }
-    else if((keycode == WXK_HOME || keycode == WXK_NUMPAD_HOME) && readOnly)
+    else if ((keycode == WXK_HOME || keycode == WXK_NUMPAD_HOME) && readOnly)
     {
-        value=0;
+        value = 0;
         StopPartialCompletion();
     }
-    else if((keycode == WXK_END || keycode == WXK_NUMPAD_END) && readOnly)
+    else if ((keycode == WXK_END || keycode == WXK_NUMPAD_END) && readOnly)
     {
-        value=itemCount-1;
+        value = itemCount - 1;
         StopPartialCompletion();
     }
-    else if(keychar && readOnly)
+    else if (keychar && readOnly)
     {
         // Try partial completion
 
         // find the new partial completion string
 #if wxUSE_TIMER
-        if(m_partialCompletionTimer.IsRunning())
-            m_partialCompletionString+=wxString(keychar);
+        if (m_partialCompletionTimer.IsRunning())
+        {
+            m_partialCompletionString += wxString(keychar);
+        }
         else
-#endif// wxUSE_TIMER
-            m_partialCompletionString=wxString(keychar);
+#endif // wxUSE_TIMER
+        {
+            m_partialCompletionString = wxString(keychar);
+        }
 
         // now search through the values to see if this is found
         int i, found = -1;
-        unsigned int length=m_partialCompletionString.length();
-        for(i=0; i<itemCount; ++i)
+        unsigned int length = m_partialCompletionString.length();
+        for (i = 0; i < itemCount; ++i)
         {
-            wxString item=GetString(i);
-            if((item.length() >= length) && (!m_partialCompletionString.CmpNoCase(item.Left(length))))
+            wxString item = GetString(i);
+            if ((item.length() >= length) && (!m_partialCompletionString.CmpNoCase(item.Left(length))))
             {
-                found=i;
+                found = i;
                 break;
             }
         }
 
-        if(found<0)
+        if (found < 0)
         {
             StopPartialCompletion();
             ::wxBell();
@@ -313,37 +333,51 @@ bool SharedComboPopup::HandleKey(int keycode, bool saturate, wxChar keychar)
         }
         else
         {
-            value=i;
+            value = i;
 #if wxUSE_TIMER
             m_partialCompletionTimer.Start(SCB_PARTIAL_COMPLETION_TIME, true);
-#endif// wxUSE_TIMER
+#endif // wxUSE_TIMER
         }
     }
     else
-        return false;
-
-    if(saturate)
     {
-        if(value >= itemCount)
+        return false;
+    }
+
+    if (saturate)
+    {
+        if (value >= itemCount)
+        {
             value = itemCount - 1;
-        else if(value < 0)
+        }
+        else if (value < 0)
+        {
             value = 0;
+        }
     }
     else
     {
-        if(value >= itemCount)
+        if (value >= itemCount)
+        {
             value -= itemCount;
-        else if(value < 0)
+        }
+        else if (value < 0)
+        {
             value += itemCount;
+        }
     }
 
-    if(value == m_value)
+    if (value == m_value)
+    {
         // Even if value was same, don't skip the event
         // (good for consistency)
         return true;
+    }
 
-    if(value >= 0)
+    if (value >= 0)
+    {
         m_combo->ChangeValue((*s_strings)[value]);
+    }
 
     // The m_combo->SetValue() call above sets m_value to the index of this
     // string. But if there are more identical string, the index is of the
@@ -362,23 +396,29 @@ void SharedComboPopup::StopPartialCompletion()
     m_partialCompletionString = wxEmptyString;
 #if wxUSE_TIMER
     m_partialCompletionTimer.Stop();
-#endif// wxUSE_TIMER
+#endif // wxUSE_TIMER
 }
 
 void SharedComboPopup::OnComboDoubleClick()
 {
     // Cycle on dclick (disable saturation to allow true cycling).
-    if(!::wxGetKeyState(WXK_SHIFT))
-        HandleKey(WXK_DOWN,false);
+    if (!::wxGetKeyState(WXK_SHIFT))
+    {
+        HandleKey(WXK_DOWN, false);
+    }
     else
-        HandleKey(WXK_UP,false);
+    {
+        HandleKey(WXK_UP, false);
+    }
 }
 
 void SharedComboPopup::OnComboKeyEvent(wxKeyEvent &event)
 {
     // Saturated key movement on
-    if(!HandleKey(event.GetKeyCode(), true))
+    if (!HandleKey(event.GetKeyCode(), true))
+    {
         event.Skip();
+    }
 }
 
 void SharedComboPopup::OnComboCharEvent(wxKeyEvent &event)
@@ -391,8 +431,10 @@ void SharedComboPopup::OnComboCharEvent(wxKeyEvent &event)
     const wxChar charcode = (wxChar)event.GetKeyCode();
 #endif
 
-    if(!HandleKey(event.GetKeyCode(), true, charcode))
+    if (!HandleKey(event.GetKeyCode(), true, charcode))
+    {
         event.Skip();
+    }
 }
 
 void SharedComboPopup::OnPopup()
@@ -414,13 +456,13 @@ void SharedComboPopup::OnMouseMove(wxMouseEvent &event)
     // partially visible, we might just as well replicate the HitTest
     // loop here.
     const size_t lineMax = GetVisibleEnd();
-    for(size_t line = GetVisibleBegin(); line < lineMax; ++line)
+    for (size_t line = GetVisibleBegin(); line < lineMax; ++line)
     {
         y -= OnGetRowHeight(line);
-        if(y < 0)
+        if (y < 0)
         {
             // Only change selection if item is fully visible
-            if((y + fromBottom) >= 0)
+            if ((y + fromBottom) >= 0)
             {
                 wxVListBox::SetSelection((int)line);
                 return;
@@ -432,12 +474,12 @@ void SharedComboPopup::OnMouseMove(wxMouseEvent &event)
 void SharedComboPopup::OnKey(wxKeyEvent &event)
 {
     // Hide popup if certain key or key combination was pressed
-    if(m_combo->IsKeyPopupToggle(event))
+    if (m_combo->IsKeyPopupToggle(event))
     {
         StopPartialCompletion();
         Dismiss();
     }
-    else if(event.AltDown())
+    else if (event.AltDown())
     {
         // On both wxGTK and wxMSW, pressing Alt down seems to
         // completely freeze things in popup (ie. arrow keys and
@@ -445,7 +487,7 @@ void SharedComboPopup::OnKey(wxKeyEvent &event)
         return;
     }
     // Select item if ENTER is pressed
-    else if(event.GetKeyCode() == WXK_RETURN || event.GetKeyCode() == WXK_NUMPAD_ENTER)
+    else if (event.GetKeyCode() == WXK_RETURN || event.GetKeyCode() == WXK_NUMPAD_ENTER)
     {
         DismissWithEvent();
     }
@@ -458,7 +500,7 @@ void SharedComboPopup::OnKey(wxKeyEvent &event)
 
 void SharedComboPopup::OnChar(wxKeyEvent &event)
 {
-    if(m_combo->GetWindowStyle() & wxCB_READONLY)
+    if (m_combo->GetWindowStyle() & wxCB_READONLY)
     {
         // Process partial completion key codes here, but not the arrow keys as
         // the base class will do that for us
@@ -467,11 +509,11 @@ void SharedComboPopup::OnChar(wxKeyEvent &event)
 #else
         const wxChar charcode = (wxChar)event.GetKeyCode();
 #endif
-        if(wxIsprint(charcode))
+        if (wxIsprint(charcode))
         {
             OnComboCharEvent(event);
             SetSelection(m_value); // ensure the highlight bar moves
-            return; // don't skip the event
+            return;                // don't skip the event
         }
     }
 
@@ -489,34 +531,47 @@ void SharedComboPopup::Clear()
 
     m_value = wxNOT_FOUND;
 
-    if(IsCreated())
+    if (IsCreated())
+    {
         wxVListBox::SetItemCount(0);
+    }
 }
 
 bool SharedComboPopup::FindItem(const wxString &item, wxString *trueItem)
 {
     int idx = s_strings->Index(item, false);
-    if(idx == wxNOT_FOUND)
+    if (idx == wxNOT_FOUND)
+    {
         return false;
-    if(trueItem != NULL)
+    }
+
+    if (trueItem != NULL)
+    {
         *trueItem = (*s_strings)[idx];
+    }
     return true;
 }
 
 void SharedComboPopup::SetSelection(int item)
 {
     wxCHECK_RET(item == wxNOT_FOUND || ((unsigned int)item < GetCount()),
-                 wxT("invalid index in SharedComboPopup::SetSelection"));
+        wxT("invalid index in SharedComboPopup::SetSelection"));
 
     m_value = item;
 
-    if(item >= 0)
+    if (item >= 0)
+    {
         m_stringValue = (*s_strings)[item];
+    }
     else
+    {
         m_stringValue = wxEmptyString;
+    }
 
-    if(IsCreated())
+    if (IsCreated())
+    {
         wxVListBox::SetSelection(item);
+    }
 }
 
 void SharedComboPopup::SetStringValue(const wxString &value)
@@ -525,7 +580,7 @@ void SharedComboPopup::SetStringValue(const wxString &value)
 
     m_stringValue = value;
 
-    if(index >= 0 && index < (int)wxVListBox::GetItemCount())
+    if (index >= 0 && index < (int)wxVListBox::GetItemCount())
     {
         wxVListBox::SetSelection(index);
         m_value = index;
@@ -537,7 +592,7 @@ void SharedComboPopup::CalcWidths()
     bool doFindWidest = m_findWidest;
 
     // Measure items with dirty width.
-    if(m_widthsDirty)
+    if (m_widthsDirty)
     {
         unsigned int n = s_strings->GetCount();
         int dirtyHandled = 0;
@@ -548,20 +603,20 @@ void SharedComboPopup::CalcWidths()
         // for all calls, as we do here).
         wxClientDC dc(m_combo);
 
-        for(unsigned int i=0; i<n; ++i)
+        for (unsigned int i = 0; i < n; ++i)
         {
-            if(widths[i] < 0)
+            if (widths[i] < 0)
             {
                 wxCoord x = OnMeasureItemWidth(i);
 
-                if(x < 0)
+                if (x < 0)
                 {
                     const wxString &text = (*s_strings)[i];
 
                     // To make sure performance won't suck in extreme scenarios,
                     // we'll estimate length after some arbitrary number of items
                     // have been checked precily.
-                    if(dirtyHandled < 1024)
+                    if (dirtyHandled < 1024)
                     {
                         wxCoord y;
                         dc.GetTextExtent(text, &x, &y, 0, 0);
@@ -569,18 +624,18 @@ void SharedComboPopup::CalcWidths()
                     }
                     else
                     {
-                        x = text.length() * (dc.GetCharWidth()+1);
+                        x = text.length() * (dc.GetCharWidth() + 1);
                     }
                 }
 
                 widths[i] = x;
 
-                if(x >= m_widestWidth)
+                if (x >= m_widestWidth)
                 {
                     m_widestWidth = x;
                     m_widestItem = (int)i;
                 }
-                else if((int)i == m_widestItem)
+                else if ((int)i == m_widestItem)
                 {
                     // Width of previously widest item has been decreased, so
                     // we'll have to check all to find current widest item.
@@ -594,17 +649,17 @@ void SharedComboPopup::CalcWidths()
         m_widthsDirty = false;
     }
 
-    if(doFindWidest)
+    if (doFindWidest)
     {
         unsigned int n = s_strings->GetCount();
 
         int bestWidth = -1;
         int bestIndex = -1;
 
-        for(unsigned int i=0; i<n; ++i)
+        for (unsigned int i = 0; i < n; ++i)
         {
             int w = m_widths[i];
-            if(w > bestWidth)
+            if (w > bestWidth)
             {
                 bestIndex = (int)i;
                 bestWidth = w;
@@ -622,19 +677,23 @@ wxSize SharedComboPopup::GetAdjustedSize(int minWidth, int prefHeight, int maxHe
 {
     int height = 250;
 
-    maxHeight -= 2;  // Must take borders into account
+    maxHeight -= 2; // Must take borders into account
 
-    if(s_strings->GetCount())
+    if (s_strings->GetCount())
     {
-        if(prefHeight > 0)
+        if (prefHeight > 0)
+        {
             height = prefHeight;
+        }
 
-        if(height > maxHeight)
+        if (height > maxHeight)
+        {
             height = maxHeight;
+        }
 
         int totalHeight = GetTotalHeight(); // + 3;
 
-        if(height >= totalHeight)
+        if (height >= totalHeight)
         {
             height = totalHeight;
         }
@@ -648,13 +707,15 @@ wxSize SharedComboPopup::GetAdjustedSize(int minWidth, int prefHeight, int maxHe
         }
     }
     else
+    {
         height = 50;
+    }
 
     CalcWidths();
 
     // Take scrollbar into account in width calculations
     int widestWidth = m_widestWidth + wxSystemSettings::GetMetric(wxSYS_VSCROLL_X);
-    return wxSize(minWidth > widestWidth ? minWidth : widestWidth, height+2);
+    return wxSize(minWidth > widestWidth ? minWidth : widestWidth, height + 2);
 }
 
 void SharedComboPopup::Imbue(wxArrayString *choices)
@@ -671,5 +732,8 @@ void SharedComboPopup::Flash()
     m_widths.SetCount(n, -1);
     m_widthsDirty = true;
 
-    if(IsCreated()) wxVListBox::SetItemCount(n);
+    if (IsCreated())
+    {
+        wxVListBox::SetItemCount(n);
+    }
 }

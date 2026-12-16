@@ -27,10 +27,7 @@ extern size_t cache_size;
 class CachedSprite
 {
 public:
-    CachedSprite(size_t batch, wxString key, genie::SpriteFilePtr slp) :
-        batch(batch), key(key), slp(slp)
-    {
-    }
+    CachedSprite(size_t batch, wxString key, genie::SpriteFilePtr slp) : batch(batch), key(key), slp(slp) {}
     size_t batch;
     std::string key;
     genie::SpriteFilePtr slp;

@@ -10,8 +10,11 @@ class ProperList : public wxVListBox
 public:
     ProperList(wxWindow *parent, const wxSize &size);
     void EnsureVisible(size_t n);
-    inline void Sweep() { names.clear(); indexes.clear(); }
-    //inline void Add(const wxString &name, size_t i);
+    inline void Sweep()
+    {
+        names.clear();
+        indexes.clear();
+    }
 
     wxArrayString names;
     std::vector<size_t> indexes;

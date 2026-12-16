@@ -3,7 +3,8 @@
 #include "../Main.h"
 #include "../Loaders.h"
 
-const std::string MirrorHelp = "Angle count clockwise from east after mirroring starts.\n"
+const std::string MirrorHelp =
+    "Angle count clockwise from east after mirroring starts.\n"
     "Angles before south are mirrored too.\nFrom the graphics scanner, if the graphic mirror is > 0,\n"
     "mirror = (angle_count >> 1) + (angle_count >> 2)";
 
@@ -45,7 +46,10 @@ void AGE_Frame::PrepGraphicSearch()
     for (size_t loop = 0; loop < 2; ++loop)
     {
         int selection = Graphics_SearchFilters[loop]->GetSelection();
-        if (selection < 1) continue;
+        if (selection < 1)
+        {
+            continue;
+        }
         wxString label = graphic_filters[selection];
 
         if (label.compare("Sprite Name") == 0)
@@ -54,133 +58,173 @@ void AGE_Frame::PrepGraphicSearch()
             continue;
         }
         else if (label.compare("Particle Effect Name") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "PE " + graphic_ptr->ParticleEffectName;
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "PE " + graphic_ptr->ParticleEffectName;
+            });
+        }
         else if (label.compare("Sprite") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "SLP " + FormatInt(graphic_ptr->SLP);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "SLP " + FormatInt(graphic_ptr->SLP);
+            });
+        }
         else if (label.compare("Disabler") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "IL " + FormatInt(graphic_ptr->IsLoaded);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "IL " + FormatInt(graphic_ptr->IsLoaded);
+            });
+        }
         else if (label.compare("Old Color Flag") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "CF " + FormatInt(graphic_ptr->OldColorFlag);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "CF " + FormatInt(graphic_ptr->OldColorFlag);
+            });
+        }
         else if (label.compare("Layer") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "L " + FormatInt(graphic_ptr->Layer);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "L " + FormatInt(graphic_ptr->Layer);
+            });
+        }
         else if (label.compare("Player Color Forcer") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "PC " + FormatInt(graphic_ptr->PlayerColor);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "PC " + FormatInt(graphic_ptr->PlayerColor);
+            });
+        }
         else if (label.compare("Transparent Picking") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "TP " + FormatInt(graphic_ptr->TransparentSelection);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "TP " + FormatInt(graphic_ptr->TransparentSelection);
+            });
+        }
         else if (label.compare("Sound") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "S " + FormatInt(graphic_ptr->SoundID);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "S " + FormatInt(graphic_ptr->SoundID);
+            });
+        }
         else if (label.compare("Wave Works Sound") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "WS " + FormatInt(graphic_ptr->WwiseSoundID);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "WS " + FormatInt(graphic_ptr->WwiseSoundID);
+            });
+        }
         else if (label.compare("Coordinates") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return std::format("xy {} {} {} {}",
-                FormatInt(graphic_ptr->Coordinates[0]),
-                FormatInt(graphic_ptr->Coordinates[1]),
-                FormatInt(graphic_ptr->Coordinates[2]),
-                FormatInt(graphic_ptr->Coordinates[3]));
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return std::format("xy {} {} {} {}", FormatInt(graphic_ptr->Coordinates[0]),
+                    FormatInt(graphic_ptr->Coordinates[1]), FormatInt(graphic_ptr->Coordinates[2]),
+                    FormatInt(graphic_ptr->Coordinates[3]));
+            });
+        }
         else if (label.compare("Delta Count") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "DC " + FormatInt(graphic_ptr->Deltas.size());
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "DC " + FormatInt(graphic_ptr->Deltas.size());
+            });
+        }
         else if (label.compare("Angle Sounds Used") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "U " + FormatInt(graphic_ptr->AngleSoundsUsed);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "U " + FormatInt(graphic_ptr->AngleSoundsUsed);
+            });
+        }
         else if (label.compare("Angle Sounds") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            if (graphic_ptr->AngleSoundsUsed)
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
             {
-                return std::format("AS {}, AS {}, AS {}",
-                    FormatInt(graphic_ptr->AngleSounds[0].SoundID),
-                    FormatInt(graphic_ptr->AngleSounds[0].SoundID2),
-                    FormatInt(graphic_ptr->AngleSounds[0].SoundID3));
-            }
-            return std::string("None");
-        });
+                if (graphic_ptr->AngleSoundsUsed)
+                {
+                    return std::format("AS {}, AS {}, AS {}", FormatInt(graphic_ptr->AngleSounds[0].SoundID),
+                        FormatInt(graphic_ptr->AngleSounds[0].SoundID2),
+                        FormatInt(graphic_ptr->AngleSounds[0].SoundID3));
+                }
+                return std::string("None");
+            });
+        }
         else if (label.compare("Angle Wave Works Sounds") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            if (graphic_ptr->AngleSoundsUsed)
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
             {
-                return std::format("AWS {}, AWS {}, AWS {}",
-                    FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID),
-                    FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID2),
-                    FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID3));
-            }
-            return std::string("None");
-        });
+                if (graphic_ptr->AngleSoundsUsed)
+                {
+                    return std::format("AWS {}, AWS {}, AWS {}", FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID),
+                        FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID2),
+                        FormatInt(graphic_ptr->AngleSounds[0].WwiseSoundID3));
+                }
+                return std::string("None");
+            });
+        }
         else if (label.compare("Frames per Angle") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "FC " + FormatInt(graphic_ptr->FrameCount);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "FC " + FormatInt(graphic_ptr->FrameCount);
+            });
+        }
         else if (label.compare("Angle Count") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "AC " + FormatInt(graphic_ptr->AngleCount);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "AC " + FormatInt(graphic_ptr->AngleCount);
+            });
+        }
         else if (label.compare("New Speed") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "SM " + FormatFloat(graphic_ptr->SpeedMultiplier);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "SM " + FormatFloat(graphic_ptr->SpeedMultiplier);
+            });
+        }
         else if (label.compare("Animation Duration") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "AD " + FormatFloat(graphic_ptr->AnimationDuration);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "AD " + FormatFloat(graphic_ptr->AnimationDuration);
+            });
+        }
         else if (label.compare("Replay Delay") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "RD " + FormatFloat(graphic_ptr->ReplayDelay);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "RD " + FormatFloat(graphic_ptr->ReplayDelay);
+            });
+        }
         else if (label.compare("Sequence Type") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "ST " + FormatInt(graphic_ptr->SequenceType);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "ST " + FormatInt(graphic_ptr->SequenceType);
+            });
+        }
         else if (label.compare("Mirroring Mode") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "M " + FormatInt(graphic_ptr->MirroringMode);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "M " + FormatInt(graphic_ptr->MirroringMode);
+            });
+        }
         else if (label.compare("Old Editor Flag") == 0)
-            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
         {
-            return "EF " + FormatInt(graphic_ptr->EditorFlag);
-        });
+            GraphicFilterFunctions.push_back([this](genie::Graphic *graphic_ptr)
+            {
+                return "EF " + FormatInt(graphic_ptr->EditorFlag);
+            });
+        }
     }
 }
 
@@ -243,14 +287,20 @@ void AGE_Frame::OnGraphicSelect(wxCommandEvent &event)
 {
     size_t selections = Graphics_Graphics_ListV->GetSelectedCount();
     wxBusyCursor WaitCursor;
-    for (AGETextCtrl *box : uiGroupGraphic) box->clear();
+    for (AGETextCtrl *box : uiGroupGraphic)
+    {
+        box->clear();
+    }
     Graphics_ID->clear();
     getSelectedItems(selections, Graphics_Graphics_ListV, GraphicIDs);
 
     genie::Graphic *GraphicPointer = 0;
     for (size_t sel = selections; sel-- > 0;)
     {
-        if (GenieVersion >= genie::GV_AoE && !dataset->GraphicPointers[GraphicIDs[sel]]) continue;
+        if (GenieVersion >= genie::GV_AoE && !dataset->GraphicPointers[GraphicIDs[sel]])
+        {
+            continue;
+        }
         GraphicPointer = &dataset->Graphics[GraphicIDs[sel]];
 
         Graphics_Name->prepend(&GraphicPointer->Name);
@@ -285,10 +335,12 @@ void AGE_Frame::OnGraphicSelect(wxCommandEvent &event)
         Graphics_ID->prepend(&GraphicPointer->ID);
         Graphics_MirroringMode->prepend(&GraphicPointer->MirroringMode);
         if (GenieVersion >= genie::GV_AoKB)
+        {
             Graphics_EditorFlag->prepend(&GraphicPointer->EditorFlag);
+        }
     }
-    SetStatusText(wxString::Format("Selections: %zu    Selected graphic: %d",
-        selections, selections > 0 ? GraphicIDs.front() : -1), 0);
+    SetStatusText(
+        std::format("Selections: {}    Selected graphic: {}", selections, selections > 0 ? GraphicIDs.front() : -1), 0);
 
     if (selections > 0)
     {
@@ -298,18 +350,25 @@ void AGE_Frame::OnGraphicSelect(wxCommandEvent &event)
     if (GraphicPointer)
     {
         int GoodMirrorMode = (GraphicPointer->AngleCount >> 1) + (GraphicPointer->AngleCount >> 2);
-        Graphics_MirroringMode->SetToolTip(std::format("If used, should be {} for this sprite.\n{}", GoodMirrorMode, MirrorHelp));
+        Graphics_MirroringMode->SetToolTip(
+            std::format("If used, should be {} for this sprite.\n{}", GoodMirrorMode, MirrorHelp));
         gallery.datID = GraphicIDs.front();
         gallery.reload(); // Force reloading delta graphics.
     }
     setbearing = 1u;
-    for (AGETextCtrl *box : uiGroupGraphic) box->update();
+    for (AGETextCtrl *box : uiGroupGraphic)
+    {
+        box->update();
+    }
 
     Graphics_ID->refill();
     Deltas_Add->Enable(selections);
     ListGraphicDeltas();
     ListGraphicAngleSounds();
-    if (slp_window) slp_view->Refresh();
+    if (slp_window)
+    {
+        slp_view->Refresh();
+    }
 }
 
 void AGE_Frame::CalcDrawCenter(wxWindowBase *canvas, int &centerX, int &centerY)
@@ -321,7 +380,7 @@ void AGE_Frame::CalcDrawCenter(wxWindowBase *canvas, int &centerX, int &centerY)
 
 void AGE_Frame::OnDrawGraphicSLP(wxPaintEvent &event)
 {
-    APanel *canvas = static_cast<APanel*>(event.GetEventObject());
+    APanel *canvas = static_cast<APanel *>(event.GetEventObject());
     wxBufferedPaintDC dc(canvas);
     dc.SetBackground(slp_background_brush);
     dc.Clear();
@@ -333,21 +392,22 @@ void AGE_Frame::OnDrawGraphicSLP(wxPaintEvent &event)
     dc.SetUserScale(slp_zoom, slp_zoom);
     int centerX, centerY, text_pos = 5 / slp_zoom;
     CalcDrawCenter(canvas, centerX, centerY);
-    if(DrawTerrain && tileSLP.bitmap.IsOk())
+    if (DrawTerrain && tileSLP.bitmap.IsOk())
     {
         dc.DrawBitmap(tileSLP.bitmap, centerX - tileSLP.xpos, centerY - tileSLP.ypos, true);
     }
     unsigned c8 = unsigned((bearing + 0.392699f) * 1.27324f) % 8u;
     unsigned c16 = unsigned((bearing + 0.19635f) * 2.54648f) % 16u;
-    dc.DrawLabel("Angle "+FormatInt(c8)+"/8 "+FormatInt(c16)+"/16", wxRect((centerX << 1) - 80, text_pos, 80, 20));
-    if(slp_extra_info.size())
+    dc.DrawLabel(std::format("Angle {}/8 {}/16", c8, c16), wxRect((centerX << 1) - 80, text_pos, 80, 20));
+    if (slp_extra_info.size())
     {
         dc.DrawLabel(slp_extra_info, wxRect(text_pos, text_pos * 6, 100, 40));
         slp_extra_info = "";
     }
-    if(6 == TabBar_Main->GetSelection())
+
+    if (6 == TabBar_Main->GetSelection())
     {
-        if(currentDisplay != SHOW::GRAPHIC)
+        if (currentDisplay != SHOW::GRAPHIC)
         {
             currentDisplay = SHOW::GRAPHIC;
             gallery.reload();
@@ -359,9 +419,9 @@ void AGE_Frame::OnDrawGraphicSLP(wxPaintEvent &event)
             slp_selection->Enable(false);
         }
     }
-    else if(4 == TabBar_Main->GetSelection())
+    else if (4 == TabBar_Main->GetSelection())
     {
-        if(currentDisplay != SHOW::UNIT)
+        if (currentDisplay != SHOW::UNIT)
         {
             currentDisplay = SHOW::UNIT;
             museum.reload();
@@ -374,123 +434,158 @@ void AGE_Frame::OnDrawGraphicSLP(wxPaintEvent &event)
         }
     }
     size_t spriteMemoryInUse = 0u;
-    if(currentDisplay == SHOW::GRAPHIC)
+    if (currentDisplay == SHOW::GRAPHIC)
     {
         if (gallery.datID >= dataset->Graphics.size() || dataset->Graphics[gallery.datID].FrameCount == 0)
         {
             dc.DrawLabel("No frames", wxRect(text_pos, text_pos, 100, 40));
             return;
         }
-        if(gallery.slpID != dataset->Graphics[gallery.datID].SLP) // SLP changed
+        if (gallery.slpID != dataset->Graphics[gallery.datID].SLP) // SLP changed
         {
             setbearing = 1u;
             bool has_base = initArt(gallery, gallery.datID);
             // SLP cache reduces reloading times.
             gallery.deltas.clear();
             // Load possible delta graphics.
-            if(ShowDeltas)
-            for(const genie::GraphicDelta &delta: dataset->Graphics[gallery.datID].Deltas)
+            if (ShowDeltas)
             {
-                AGE_SLP art;
-                if(delta.GraphicID < dataset->Graphics.size())
+                for (const genie::GraphicDelta &delta : dataset->Graphics[gallery.datID].Deltas)
                 {
-                    if(initArt(art, delta.GraphicID))
+                    AGE_SLP art;
+                    if (delta.GraphicID < dataset->Graphics.size())
                     {
-                        gallery.angles = std::max(gallery.angles, art.angles);
+                        if (initArt(art, delta.GraphicID))
+                        {
+                            gallery.angles = std::max(gallery.angles, art.angles);
+                        }
+                        else
+                        {
+                            continue;
+                        }
                     }
-                    else continue;
+                    else if (has_base)
+                    {
+                        initArt(art, gallery.datID);
+                    }
+                    else
+                    {
+                        continue;
+                    }
+                    art.xdelta = delta.OffsetX;
+                    art.ydelta = delta.OffsetY;
+                    SetDisplayBearings(art, delta);
+                    gallery.deltas.emplace(std::move(std::make_pair(0, std::move(art))));
                 }
-                else if(has_base)
-                {
-                    initArt(art, gallery.datID);
-                }
-                else continue;
-                art.xdelta = delta.OffsetX;
-                art.ydelta = delta.OffsetY;
-                SetDisplayBearings(art, delta);
-                gallery.deltas.emplace(std::move(std::make_pair(0, std::move(art))));
             }
         }
         DrawGraphics(dc, gallery, centerX, centerY);
         spriteMemoryInUse = gallery.getMemoryInUse();
     }
-    else if(currentDisplay == SHOW::UNIT)
+    else if (currentDisplay == SHOW::UNIT)
     {
         if (UnitCivID >= dataset->Civs.size())
         {
             return;
         }
         Pixels collision, clearance, selection;
-        if(UnitIDs.size())
+        if (UnitIDs.size())
         {
-            wxPen pen(wxColour(255 - ViewBackgroundColor.Red(), 255 - ViewBackgroundColor.Green(), 255 - ViewBackgroundColor.Blue()));
+            wxPen pen(wxColour(
+                255 - ViewBackgroundColor.Red(), 255 - ViewBackgroundColor.Green(), 255 - ViewBackgroundColor.Blue()));
             dc.SetPen(pen);
             genie::Unit *unit = &dataset->Civs[UnitCivID].Units[UnitIDs.front()];
-            if(DrawCollisionShape)
+            if (DrawCollisionShape)
             {
                 tileToPixels(unit->CollisionSize.x, unit->CollisionSize.y, collision, centerX, centerY);
                 dc.DrawLine(collision.x1, collision.y1, collision.x4, collision.y4);
                 dc.DrawLine(collision.x3, collision.y3, collision.x4, collision.y4);
             }
-            if(DrawClearanceShape)
+
+            if (DrawClearanceShape)
             {
                 tileToPixels(unit->ClearanceSize.first, unit->ClearanceSize.second, clearance, centerX, centerY);
                 dc.DrawLine(clearance.x1, clearance.y1, clearance.x4, clearance.y4);
                 dc.DrawLine(clearance.x3, clearance.y3, clearance.x4, clearance.y4);
             }
-            if(DrawOutline)
+
+            if (DrawOutline)
             {
                 tileToPixels(unit->OutlineSize.x, unit->OutlineSize.y, selection, centerX, centerY);
                 dc.DrawLine(selection.x1, selection.y1, selection.x4, selection.y4);
                 dc.DrawLine(selection.x3, selection.y3, selection.x4, selection.y4);
             }
         }
-        if(UnitIDs.size() == 0 || museum.datID >= dataset->Graphics.size())
+
+        if (UnitIDs.size() == 0 || museum.datID >= dataset->Graphics.size())
         {
             dc.DrawLabel("No graphic " + FormatInt(museum.datID), wxRect(text_pos, text_pos, 100, 40));
             return;
         }
-        if(museum.slpID != dataset->Graphics[museum.datID].SLP) // SLP changed
+
+        if (museum.slpID != dataset->Graphics[museum.datID].SLP) // SLP changed
         {
             setbearing = 1u;
             initArt(museum, museum.datID);
             museum.deltas.clear();
-            if(ShowDeltas)
+            if (ShowDeltas)
             {
                 unsigned int unitID = UnitIDs.front();
                 // Load possible delta and annex graphics.
-                if(dataset->Civs[UnitCivID].Units[unitID].Type == 80)
+                if (dataset->Civs[UnitCivID].Units[unitID].Type == 80)
                 {
                     // Start drawing from head unit instead.
-                    if(ShowStack && dataset->Civs[UnitCivID].Units[unitID].Building.HeadUnit < dataset->Civs[UnitCivID].Units.size())
+                    if (ShowStack &&
+                        dataset->Civs[UnitCivID].Units[unitID].Building.HeadUnit <
+                            dataset->Civs[UnitCivID].Units.size())
+                    {
                         unitID = dataset->Civs[UnitCivID].Units[unitID].Building.HeadUnit;
+                    }
+
                     // Draw this building only if it will stay up after built.
-                    if(dataset->Civs[UnitCivID].Units[unitID].Building.DisappearsWhenBuilt == 0 || !ShowStack)
+                    if (dataset->Civs[UnitCivID].Units[unitID].Building.DisappearsWhenBuilt == 0 || !ShowStack)
                     {
                         AddAnnexAndStackGraphics(unitID);
-                        if(ShowAnnexes)
-                        for(int i=0; i < 4; ++i)
-                        CalcAnnexCoords(&dataset->Civs[UnitCivID].Units[unitID].Building.Annexes[i]);
+                        if (ShowAnnexes)
+                        {
+                            for (int i = 0; i < 4; ++i)
+                            {
+                                CalcAnnexCoords(&dataset->Civs[UnitCivID].Units[unitID].Building.Annexes[i]);
+                            }
+                        }
                     }
-                    if(ShowStack && dataset->Civs[UnitCivID].Units[unitID].Building.StackUnitID < dataset->Civs[UnitCivID].Units.size())
+
+                    if (ShowStack &&
+                        dataset->Civs[UnitCivID].Units[unitID].Building.StackUnitID <
+                            dataset->Civs[UnitCivID].Units.size())
                     {
                         unitID = dataset->Civs[UnitCivID].Units[unitID].Building.StackUnitID;
                         AddAnnexAndStackGraphics(unitID);
-                        if(ShowAnnexes)
-                        for(int i=0; i < 4; ++i)
-                        CalcAnnexCoords(&dataset->Civs[UnitCivID].Units[unitID].Building.Annexes[i]);
+                        if (ShowAnnexes)
+                        {
+                            for (int i = 0; i < 4; ++i)
+                            {
+                                CalcAnnexCoords(&dataset->Civs[UnitCivID].Units[unitID].Building.Annexes[i]);
+                            }
+                        }
                     }
                 }
-                else AddAnnexAndStackGraphics(unitID);
-                if(slp_garrison->GetValue()) // Garrison
+                else
+                {
+                    AddAnnexAndStackGraphics(unitID);
+                }
+
+                if (slp_garrison->GetValue()) // Garrison
                 {
                     AddAnnexAndStackGraphics(unitID, 0, 0, 3);
                 }
-                if(slp_snow->GetValue()) // Snow
+
+                if (slp_snow->GetValue()) // Snow
                 {
                     AddAnnexAndStackGraphics(unitID, 0, 0, 2);
                 }
-                if(slp_dmg_unit->GetValue()) // Damage
+
+                if (slp_dmg_unit->GetValue()) // Damage
                 {
                     AddAnnexAndStackGraphics(unitID, 0, 0, 1);
                 }
@@ -498,26 +593,29 @@ void AGE_Frame::OnDrawGraphicSLP(wxPaintEvent &event)
         }
         DrawGraphics(dc, museum, centerX, centerY);
         spriteMemoryInUse = museum.getMemoryInUse();
-        if(UnitIDs.size())
+        if (UnitIDs.size())
         {
-            if(DrawCollisionShape)
+            if (DrawCollisionShape)
             {
                 dc.DrawLine(collision.x1, collision.y1, collision.x2, collision.y2);
                 dc.DrawLine(collision.x3, collision.y3, collision.x2, collision.y2);
             }
-            if(DrawClearanceShape)
+
+            if (DrawClearanceShape)
             {
                 dc.DrawLine(clearance.x1, clearance.y1, clearance.x2, clearance.y2);
                 dc.DrawLine(clearance.x3, clearance.y3, clearance.x2, clearance.y2);
             }
-            if(DrawOutline)
+
+            if (DrawOutline)
             {
                 dc.DrawLine(selection.x1, selection.y1, selection.x2, selection.y2);
                 dc.DrawLine(selection.x3, selection.y3, selection.x2, selection.y2);
             }
         }
     }
-    if(DrawHot)
+
+    if (DrawHot)
     {
         wxPen pen = wxPen(wxColour(255, 242, 0));
         dc.SetPen(pen);
@@ -526,11 +624,13 @@ void AGE_Frame::OnDrawGraphicSLP(wxPaintEvent &event)
         dc.DrawLine(centerX - 1, centerY + 1, centerX - 25, centerY + 13);
         dc.DrawLine(centerX + 1, centerY + 1, centerX + 25, centerY + 13);
     }
+
     if (GG::cache_size < spriteMemoryInUse)
     {
         // Have to delay the message.
-        popUp.post(wxString::Format("Increasing cache size from %zu to %zu megabytes in order to display current sprites.",
-            GG::cache_size / 1000000u, spriteMemoryInUse / 1000000u), "Warning");
+        popUp.post(std::format("Increasing cache size from {} to {} megabytes in order to display current sprites.",
+                       GG::cache_size / 1000000u, spriteMemoryInUse / 1000000u),
+            "Warning");
         GG::cache_size = spriteMemoryInUse;
     }
 }
@@ -547,10 +647,10 @@ bool AGE_Frame::initArt(AGE_SLP &art, unsigned graphicID)
     art.slpID = valid ? graphic.SLP : -1;
 
     // Might wanna make this into another thread.
-    if(PlaySounds)
+    if (PlaySounds)
     {
         initSounds(art, graphic.SoundID, 0);
-        if(graphic.AngleSoundsUsed && graphic.AngleSounds.size())
+        if (graphic.AngleSoundsUsed && graphic.AngleSounds.size())
         {
             // Is it worth to figure out sounds for each angle? I think not.
             art.delays[1] = graphic.AngleSounds[0].FrameNum;
@@ -575,11 +675,11 @@ bool AGE_Frame::initArt(AGE_SLP &art, unsigned graphicID)
 void AGE_Frame::initSounds(AGE_SLP &art, unsigned sound_num, size_t slot)
 {
     art.sounds[slot].reset();
-    if(sound_num < dataset->Sounds.size() && dataset->Sounds[sound_num].Items.size())
+    if (sound_num < dataset->Sounds.size() && dataset->Sounds[sound_num].Items.size())
     {
         // TODO: Handle randomization, civ sounds.
         genie::SoundItem &sound_item = dataset->Sounds[sound_num].Items[0];
-        if(LooseHD)
+        if (LooseHD)
         {
             std::string soundname = GG::LoadSound(soundfolders, sound_item.FileName, sound_item.ResourceID);
             if (!soundname.empty())
@@ -609,13 +709,13 @@ void AGE_Frame::initSounds(AGE_SLP &art, unsigned sound_num, size_t slot)
 
 void AGE_Frame::SetDisplayBearings(AGE_SLP &graphic, const genie::GraphicDelta &delta)
 {
-    if(delta.DisplayAngle != -1 && graphic.angles)
+    if (delta.DisplayAngle != -1 && graphic.angles)
     {
         float quarter = FillMissingFrames ? 1.5708f : 0.f;
-        float anglesize = PI2A / graphic.angles,
-            properangle = anglesize * delta.DisplayAngle - quarter;// -anglesize / 2;
+        float anglesize = PI2A / graphic.angles;
+        float properangle = anglesize * delta.DisplayAngle - quarter; // -anglesize / 2;
         graphic.beginbearing = properangle < 0.f ? properangle + PI2A : properangle;
-            properangle += anglesize;
+        properangle += anglesize;
         graphic.endbearing = properangle < 0.f ? properangle + PI2A : properangle;
     }
     else
@@ -628,9 +728,9 @@ void AGE_Frame::CalcAngle(AGE_SLP &graphic)
 {
     float result = bearing + 3.14159f / graphic.angles;
     float bearing = result > PI2A ? result - PI2A : result;
-    if(graphic.beginbearing < graphic.endbearing)
+    if (graphic.beginbearing < graphic.endbearing)
     {
-        if(graphic.beginbearing > bearing || bearing > graphic.endbearing)
+        if (graphic.beginbearing > bearing || bearing > graphic.endbearing)
         {
             graphic.startframe = graphic.frameID = -0xC000;
             return;
@@ -638,7 +738,7 @@ void AGE_Frame::CalcAngle(AGE_SLP &graphic)
     }
     else
     {
-        if(graphic.beginbearing > bearing && bearing > graphic.endbearing)
+        if (graphic.beginbearing > bearing && bearing > graphic.endbearing)
         {
             graphic.startframe = graphic.frameID = -0xC000;
             return;
@@ -648,12 +748,12 @@ void AGE_Frame::CalcAngle(AGE_SLP &graphic)
     graphic.flip = false;
     if (FillMissingFrames && graphic.mirror)
     {
-        if(angle > graphic.angles >> 1)
+        if (angle > graphic.angles >> 1)
         {
             angle = graphic.angles - angle;
             graphic.flip = true;
         }
-        else if(graphic.angles == 2)
+        else if (graphic.angles == 2)
         {
             graphic.flip = angle == 1;
             angle = 0;
@@ -671,9 +771,9 @@ void AGE_Frame::DrawAngle(wxBufferedPaintDC &dc, int x, int y, int centerX, int 
 
 void AGE_Frame::DrawGraphics(wxBufferedPaintDC &dc, AGE_SLPs &spritemap, int centerX, int centerY)
 {
-    if(DrawAngles)
+    if (DrawAngles)
     {
-        if(spritemap.angles)
+        if (spritemap.angles)
         {
             uint16_t angles = spritemap.angles;
             float anglesize = PI2A / angles;
@@ -681,7 +781,7 @@ void AGE_Frame::DrawGraphics(wxBufferedPaintDC &dc, AGE_SLPs &spritemap, int cen
             int x = sin(direction) * 512.f;
             int y = cos(direction) * 256.f;
             dc.DrawLine(-x + centerX, y + centerY, centerX, centerY);
-            while(--angles > 0)
+            while (--angles > 0)
             {
                 direction += anglesize;
                 x = sin(direction) * 512.f;
@@ -693,13 +793,13 @@ void AGE_Frame::DrawGraphics(wxBufferedPaintDC &dc, AGE_SLPs &spritemap, int cen
     bool framesleft = false;
     int text_pos = 5 / slp_zoom;
     wxRect banner(text_pos, text_pos, 100, 40);
-    if(spritemap.deltas.size())
+    if (spritemap.deltas.size())
     {
         int fpms = 0x7FFF;
         wxString text = "Sprites";
-        for(std::pair<const int, AGE_SLP> &delta: spritemap.deltas)
+        for (std::pair<const int, AGE_SLP> &delta : spritemap.deltas)
         {
-            if(setbearing)
+            if (setbearing)
             {
                 CalcAngle(delta.second);
             }
@@ -707,7 +807,7 @@ void AGE_Frame::DrawGraphics(wxBufferedPaintDC &dc, AGE_SLPs &spritemap, int cen
             {
                 FrameToBitmap(&delta.second);
             }
-            if(delta.second.bitmap.IsOk())
+            if (delta.second.bitmap.IsOk())
             {
                 int xdelta = delta.second.xdelta;
                 int ydelta = delta.second.ydelta;
@@ -716,19 +816,20 @@ void AGE_Frame::DrawGraphics(wxBufferedPaintDC &dc, AGE_SLPs &spritemap, int cen
                     xdelta *= 2;
                     ydelta *= 2;
                 }
-                dc.DrawBitmap(delta.second.bitmap, centerX + delta.second.xpos + xdelta, centerY + delta.second.ypos + ydelta, true);
-                if(PlaySounds)
+                dc.DrawBitmap(delta.second.bitmap, centerX + delta.second.xpos + xdelta,
+                    centerY + delta.second.ypos + ydelta, true);
+                if (PlaySounds)
                 {
                     Listen(delta.second);
                 }
-                if(AnimSLP)
+                if (AnimSLP)
                 {
                     fpms = std::min(fpms, ShouldAnimate(delta.second, framesleft));
                 }
                 text += "\n" + FormatInt(delta.second.slpID) + " " + delta.second.filename;
             }
         }
-        if(AnimSLP)
+        if (AnimSLP)
         {
             animater.Start(fpms);
         }
@@ -736,11 +837,14 @@ void AGE_Frame::DrawGraphics(wxBufferedPaintDC &dc, AGE_SLPs &spritemap, int cen
         {
             dc.DrawLabel(text, banner);
         }
-        else dc.DrawLabel("No sprites associated with " + FormatInt(spritemap.slpID) + " " + spritemap.filename, banner);
+        else
+        {
+            dc.DrawLabel("No sprites associated with " + FormatInt(spritemap.slpID) + " " + spritemap.filename, banner);
+        }
     }
     else
     {
-        if(setbearing)
+        if (setbearing)
         {
             CalcAngle(spritemap);
         }
@@ -748,28 +852,31 @@ void AGE_Frame::DrawGraphics(wxBufferedPaintDC &dc, AGE_SLPs &spritemap, int cen
         {
             FrameToBitmap(&spritemap);
         }
-        if(spritemap.bitmap.IsOk())
+        if (spritemap.bitmap.IsOk())
         {
             dc.DrawBitmap(spritemap.bitmap, spritemap.xpos + centerX, spritemap.ypos + centerY, true);
             // Ideally sound starts playing after timer is running.
-            if(PlaySounds)
+            if (PlaySounds)
             {
                 Listen(spritemap);
             }
-            if(AnimSLP)
+            if (AnimSLP)
             {
                 animater.Start(ShouldAnimate(spritemap, framesleft));
             }
             dc.DrawLabel("Sprite " + FormatInt(spritemap.slpID) + " " + spritemap.filename, banner);
         }
-        else dc.DrawLabel("No sprite " + FormatInt(spritemap.slpID) + " " + spritemap.filename, banner);
+        else
+        {
+            dc.DrawLabel("No sprite " + FormatInt(spritemap.slpID) + " " + spritemap.filename, banner);
+        }
     }
-    if(AnimSLP)
+    if (AnimSLP)
     {
-        if(!framesleft && !spritemap.pause)
+        if (!framesleft && !spritemap.pause)
         {
             int rdms = dataset->Graphics[spritemap.datID].ReplayDelay * 1000;
-            if(rdms)
+            if (rdms)
             {
                 animater.Start(rdms);
                 spritemap.pause = true;
@@ -820,24 +927,36 @@ void AGE_Frame::HandleLastFrame(const uint16_t angles, bool framesleft, unsigned
 int AGE_Frame::ShouldAnimate(AGE_SLP &graphic, bool &framesleft)
 {
     int fpms = graphic.fpa ? dataset->Graphics[graphic.datID].AnimationDuration / graphic.fpa * 1000 : 0;
-    if((graphic.frames > 1 && fpms == 0) || graphic.fpa == 1) fpms = 700;
-    if(fpms) ChooseNextFrame(graphic, framesleft);
+    if ((graphic.frames > 1 && fpms == 0) || graphic.fpa == 1)
+    {
+        fpms = 700;
+    }
+
+    if (fpms)
+    {
+        ChooseNextFrame(graphic, framesleft);
+    }
     return fpms;
 }
 
 void AGE_Frame::Listen(AGE_SLP &art)
 {
-    if(art.fpa) for(size_t i = 0; i < 4; ++i)
-    if(art.delays[i] == art.frameID % art.fpa)
+    if (art.fpa)
     {
-        art.sounds[i].play(false);
+        for (size_t i = 0; i < 4; ++i)
+        {
+            if (art.delays[i] == art.frameID % art.fpa)
+            {
+                art.sounds[i].play(false);
+            }
+        }
     }
 }
 
 void AGE_Frame::ChooseNextFrame(AGE_SLP &graphic, bool &framesleft)
 {
     int32_t nextframe = graphic.frameID + 1; // Rotate through frames.
-    if(nextframe < graphic.startframe + graphic.fpa)
+    if (nextframe < graphic.startframe + graphic.fpa)
     {
         graphic.frameID = nextframe;
         framesleft = true;
@@ -847,7 +966,7 @@ void AGE_Frame::ChooseNextFrame(AGE_SLP &graphic, bool &framesleft)
 void AGE_Frame::ChoosePreviousFrame(AGE_SLP &graphic, bool &framesleft)
 {
     int32_t prevframe = graphic.frameID - 1;
-    if(prevframe >= graphic.startframe)
+    if (prevframe >= graphic.startframe)
     {
         graphic.frameID = prevframe;
         framesleft = true;
@@ -857,11 +976,16 @@ void AGE_Frame::ChoosePreviousFrame(AGE_SLP &graphic, bool &framesleft)
 void AGE_Frame::OnGraphicAnim(wxTimerEvent &event)
 {
     animater.Stop();
-    if(slp_window)
+    if (slp_window)
     {
-        if(slp_view->IsShownOnScreen())
-        slp_view->Refresh();
-        else animater.Start(1000);
+        if (slp_view->IsShownOnScreen())
+        {
+            slp_view->Refresh();
+        }
+        else
+        {
+            animater.Start(1000);
+        }
     }
 }
 
@@ -879,7 +1003,10 @@ void AGE_Frame::tileToPixels(float sizeX, float sizeY, Pixels &p, int centerX, i
 
 void AGE_Frame::OnGraphicsAdd(wxCommandEvent &event)
 {
-    if(!dataset) return;
+    if (!dataset)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     dataset->GraphicPointers.push_back(1);
@@ -889,7 +1016,10 @@ void AGE_Frame::OnGraphicsAdd(wxCommandEvent &event)
 
 void AGE_Frame::OnGraphicsInsert(wxCommandEvent &event)
 {
-    if(!Graphics_Graphics_ListV->GetSelectedCount()) return;
+    if (!Graphics_Graphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     dataset->GraphicPointers.insert(dataset->GraphicPointers.begin() + GraphicIDs.front(), 1);
@@ -899,7 +1029,10 @@ void AGE_Frame::OnGraphicsInsert(wxCommandEvent &event)
 
 void AGE_Frame::OnGraphicsDelete(wxCommandEvent &event)
 {
-    if(!Graphics_Graphics_ListV->GetSelectedCount()) return;
+    if (!Graphics_Graphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->GraphicPointers, GraphicIDs);
@@ -909,7 +1042,10 @@ void AGE_Frame::OnGraphicsDelete(wxCommandEvent &event)
 
 void AGE_Frame::OnGraphicsCopy(wxCommandEvent &event)
 {
-    if(!Graphics_Graphics_ListV->GetSelectedCount()) return;
+    if (!Graphics_Graphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->GraphicPointers, GraphicIDs, copies.GraphicPointer);
@@ -919,7 +1055,10 @@ void AGE_Frame::OnGraphicsCopy(wxCommandEvent &event)
 
 void AGE_Frame::OnGraphicsPaste(wxCommandEvent &event)
 {
-    if(!Graphics_Graphics_ListV->GetSelectedCount()) return;
+    if (!Graphics_Graphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->GraphicPointers, GraphicIDs, copies.GraphicPointer);
@@ -929,7 +1068,10 @@ void AGE_Frame::OnGraphicsPaste(wxCommandEvent &event)
 
 void AGE_Frame::OnGraphicsPasteInsert(wxCommandEvent &event)
 {
-    if(!Graphics_Graphics_ListV->GetSelectedCount()) return;
+    if (!Graphics_Graphics_ListV->GetSelectedCount())
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->GraphicPointers, GraphicIDs.front(), copies.GraphicPointer);
@@ -940,10 +1082,13 @@ void AGE_Frame::OnGraphicsPasteInsert(wxCommandEvent &event)
 void AGE_Frame::OnGraphicsEnable(wxCommandEvent &event)
 {
     size_t selections = Graphics_Graphics_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(size_t loop = 0; loop < selections; ++loop)
+    for (size_t loop = 0; loop < selections; ++loop)
     {
         dataset->GraphicPointers[GraphicIDs[loop]] = 1;
         dataset->Graphics[GraphicIDs[loop]].ID = GraphicIDs[loop]; // ID Fix
@@ -955,11 +1100,16 @@ void AGE_Frame::OnGraphicsEnable(wxCommandEvent &event)
 void AGE_Frame::OnGraphicsDisable(wxCommandEvent &event)
 {
     size_t selections = Graphics_Graphics_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
-    for(size_t loop = 0; loop < selections; ++loop)
-    dataset->GraphicPointers[GraphicIDs[loop]] = 0;
+    for (size_t loop = 0; loop < selections; ++loop)
+    {
+        dataset->GraphicPointers[GraphicIDs[loop]] = 0;
+    }
     How2List = ListMode::ENABLE;
     ListGraphics();
 }
@@ -1008,13 +1158,17 @@ void AGE_Frame::OnGraphicDeltaSelect(wxCommandEvent &event)
 {
     size_t selections = Graphics_Deltas_ListV->GetSelectedCount();
     wxBusyCursor WaitCursor;
-    for (AGETextCtrl *box : uiGroupGraphicDelta) box->clear();
-    if(selections > 0)
+    for (AGETextCtrl *box : uiGroupGraphicDelta)
+    {
+        box->clear();
+    }
+
+    if (selections > 0)
     {
         getSelectedItems(selections, Graphics_Deltas_ListV, DeltaIDs);
 
-        genie::GraphicDelta * DeltaPointer;
-        for(size_t sel = selections; sel--> 0;)
+        genie::GraphicDelta *DeltaPointer;
+        for (size_t sel = selections; sel-- > 0;)
         {
             DeltaPointer = &dataset->Graphics[GraphicIDs.front()].Deltas[DeltaIDs[sel]];
 
@@ -1027,49 +1181,73 @@ void AGE_Frame::OnGraphicDeltaSelect(wxCommandEvent &event)
             GraphicDeltas_Padding2->prepend(&DeltaPointer->Padding2);
         }
     }
-    for (AGETextCtrl *box : uiGroupGraphicDelta) box->update();
+    for (AGETextCtrl *box : uiGroupGraphicDelta)
+    {
+        box->update();
+    }
 }
 
 void AGE_Frame::OnGraphicDeltasAdd(wxCommandEvent &event)
 {
     size_t selections = Graphics_Graphics_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     AddToList(dataset->Graphics[GraphicIDs.front()].Deltas);
     gallery.reload();
     ListGraphicDeltas();
-    if(slp_window && ShowDeltas) slp_view->Refresh();
+    if (slp_window && ShowDeltas)
+    {
+        slp_view->Refresh();
+    }
 }
 
 void AGE_Frame::OnGraphicDeltasInsert(wxCommandEvent &event)
 {
     size_t selections = Graphics_Deltas_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     InsertToList(dataset->Graphics[GraphicIDs.front()].Deltas, DeltaIDs.front());
     gallery.reload();
     ListGraphicDeltas();
-    if(slp_window && ShowDeltas) slp_view->Refresh();
+    if (slp_window && ShowDeltas)
+    {
+        slp_view->Refresh();
+    }
 }
 
 void AGE_Frame::OnGraphicDeltasDelete(wxCommandEvent &event)
 {
     size_t selections = Graphics_Deltas_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     DeleteFromList(dataset->Graphics[GraphicIDs.front()].Deltas, DeltaIDs);
     gallery.reload();
     ListGraphicDeltas();
-    if(slp_window && ShowDeltas) slp_view->Refresh();
+    if (slp_window && ShowDeltas)
+    {
+        slp_view->Refresh();
+    }
 }
 
 void AGE_Frame::OnGraphicDeltasCopy(wxCommandEvent &event)
 {
     size_t selections = Graphics_Deltas_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     CopyFromList(dataset->Graphics[GraphicIDs.front()].Deltas, DeltaIDs, copies.GraphicDelta);
@@ -1079,30 +1257,42 @@ void AGE_Frame::OnGraphicDeltasCopy(wxCommandEvent &event)
 void AGE_Frame::OnGraphicDeltasPaste(wxCommandEvent &event)
 {
     size_t selections = Graphics_Deltas_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteToList(dataset->Graphics[GraphicIDs.front()].Deltas, DeltaIDs, copies.GraphicDelta);
     gallery.reload();
     ListGraphicDeltas();
-    if(slp_window && ShowDeltas) slp_view->Refresh();
+    if (slp_window && ShowDeltas)
+    {
+        slp_view->Refresh();
+    }
 }
 
 void AGE_Frame::OnGraphicDeltasPasteInsert(wxCommandEvent &event)
 {
     size_t selections = Graphics_Deltas_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     PasteInsertToList(dataset->Graphics[GraphicIDs.front()].Deltas, DeltaIDs.front(), copies.GraphicDelta);
     gallery.reload();
     ListGraphicDeltas();
-    if(slp_window && ShowDeltas) slp_view->Refresh();
+    if (slp_window && ShowDeltas)
+    {
+        slp_view->Refresh();
+    }
 }
 
 void AGE_Frame::OnGraphicDeltasCopyToGraphics(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < GraphicIDs.size(); ++loop)
+    for (size_t loop = 1; loop < GraphicIDs.size(); ++loop)
     {
         dataset->Graphics[GraphicIDs[loop]].Deltas = dataset->Graphics[GraphicIDs.front()].Deltas;
     }
@@ -1112,9 +1302,8 @@ std::string AGE_Frame::GetGraphicAngleSoundName(int index) const
 {
     // Sounds 1, 2, 3 - Delays 1, 2, 3
     genie::GraphicAngleSound &angle = dataset->Graphics[GraphicIDs.front()].AngleSounds[index];
-    return std::format("Sounds: {}, {}, {}, Delays: {}, {}, {}",
-        FormatInt(angle.SoundID), FormatInt(angle.SoundID2), FormatInt(angle.SoundID3),
-        FormatInt(angle.FrameNum), FormatInt(angle.FrameNum2), FormatInt(angle.FrameNum3));
+    return std::format("Sounds: {}, {}, {}, Delays: {}, {}, {}", FormatInt(angle.SoundID), FormatInt(angle.SoundID2),
+        FormatInt(angle.SoundID3), FormatInt(angle.FrameNum), FormatInt(angle.FrameNum2), FormatInt(angle.FrameNum3));
 }
 
 void AGE_Frame::OnGraphicAngleSoundsSearch(wxCommandEvent &event)
@@ -1131,7 +1320,8 @@ void AGE_Frame::ListGraphicAngleSounds()
     {
         for (size_t loop = 0; loop < dataset->Graphics[GraphicIDs.front()].AngleSounds.size(); ++loop)
         {
-            Graphics_AngleSounds_ListV->names.Add(std::format("{} - {}", FormatInt(loop), GetGraphicAngleSoundName(loop)));
+            Graphics_AngleSounds_ListV->names.Add(
+                std::format("{} - {}", FormatInt(loop), GetGraphicAngleSoundName(loop)));
             Graphics_AngleSounds_ListV->indexes.push_back(loop);
         }
     }
@@ -1146,67 +1336,84 @@ void AGE_Frame::OnGraphicAngleSoundSelect(wxCommandEvent &event)
 {
     size_t selections = Graphics_AngleSounds_ListV->GetSelectedCount();
     wxBusyCursor WaitCursor;
-    for (AGETextCtrl *box : uiGroupGraphicSound) box->clear();
-    if(selections > 0)
+    for (AGETextCtrl *box : uiGroupGraphicSound)
+    {
+        box->clear();
+    }
+
+    if (selections > 0)
     {
         getSelectedItems(selections, Graphics_AngleSounds_ListV, AttackSoundIDs);
 
-        genie::GraphicAngleSound * angle_ptr;
-        if(AutoCopyAngles)
-        for(size_t loop = dataset->Graphics[GraphicIDs.front()].AngleSounds.size(); loop--> 0;)
+        genie::GraphicAngleSound *angle_ptr;
+        if (AutoCopyAngles)
         {
-            angle_ptr = &dataset->Graphics[GraphicIDs.front()].AngleSounds[loop];
-
-            Graphics_AngleSoundID[0]->prepend(&angle_ptr->SoundID);
-            Graphics_AngleSoundID[1]->prepend(&angle_ptr->SoundID2);
-            Graphics_AngleSoundID[2]->prepend(&angle_ptr->SoundID3);
-            Graphics_AngleFrameNum[0]->prepend(&angle_ptr->FrameNum);
-            Graphics_AngleFrameNum[1]->prepend(&angle_ptr->FrameNum2);
-            Graphics_AngleFrameNum[2]->prepend(&angle_ptr->FrameNum3);
-            if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+            for (size_t loop = dataset->Graphics[GraphicIDs.front()].AngleSounds.size(); loop-- > 0;)
             {
-                Graphics_WwiseAngleSoundID[0]->prepend(&angle_ptr->WwiseSoundID);
-                Graphics_WwiseAngleSoundID[1]->prepend(&angle_ptr->WwiseSoundID2);
-                Graphics_WwiseAngleSoundID[2]->prepend(&angle_ptr->WwiseSoundID3);
+                angle_ptr = &dataset->Graphics[GraphicIDs.front()].AngleSounds[loop];
+
+                Graphics_AngleSoundID[0]->prepend(&angle_ptr->SoundID);
+                Graphics_AngleSoundID[1]->prepend(&angle_ptr->SoundID2);
+                Graphics_AngleSoundID[2]->prepend(&angle_ptr->SoundID3);
+                Graphics_AngleFrameNum[0]->prepend(&angle_ptr->FrameNum);
+                Graphics_AngleFrameNum[1]->prepend(&angle_ptr->FrameNum2);
+                Graphics_AngleFrameNum[2]->prepend(&angle_ptr->FrameNum3);
+                if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                {
+                    Graphics_WwiseAngleSoundID[0]->prepend(&angle_ptr->WwiseSoundID);
+                    Graphics_WwiseAngleSoundID[1]->prepend(&angle_ptr->WwiseSoundID2);
+                    Graphics_WwiseAngleSoundID[2]->prepend(&angle_ptr->WwiseSoundID3);
+                }
             }
         }
-        else for(size_t sel = selections; sel--> 0;)
+        else
         {
-            angle_ptr = &dataset->Graphics[GraphicIDs.front()].AngleSounds[AttackSoundIDs[sel]];
-
-            Graphics_AngleSoundID[0]->prepend(&angle_ptr->SoundID);
-            Graphics_AngleSoundID[1]->prepend(&angle_ptr->SoundID2);
-            Graphics_AngleSoundID[2]->prepend(&angle_ptr->SoundID3);
-            Graphics_AngleFrameNum[0]->prepend(&angle_ptr->FrameNum);
-            Graphics_AngleFrameNum[1]->prepend(&angle_ptr->FrameNum2);
-            Graphics_AngleFrameNum[2]->prepend(&angle_ptr->FrameNum3);
-            if(GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+            for (size_t sel = selections; sel-- > 0;)
             {
-                Graphics_WwiseAngleSoundID[0]->prepend(&angle_ptr->WwiseSoundID);
-                Graphics_WwiseAngleSoundID[1]->prepend(&angle_ptr->WwiseSoundID2);
-                Graphics_WwiseAngleSoundID[2]->prepend(&angle_ptr->WwiseSoundID3);
+                angle_ptr = &dataset->Graphics[GraphicIDs.front()].AngleSounds[AttackSoundIDs[sel]];
+
+                Graphics_AngleSoundID[0]->prepend(&angle_ptr->SoundID);
+                Graphics_AngleSoundID[1]->prepend(&angle_ptr->SoundID2);
+                Graphics_AngleSoundID[2]->prepend(&angle_ptr->SoundID3);
+                Graphics_AngleFrameNum[0]->prepend(&angle_ptr->FrameNum);
+                Graphics_AngleFrameNum[1]->prepend(&angle_ptr->FrameNum2);
+                Graphics_AngleFrameNum[2]->prepend(&angle_ptr->FrameNum3);
+                if (GenieVersion >= genie::GV_C2 && GenieVersion <= genie::GV_LatestDE2)
+                {
+                    Graphics_WwiseAngleSoundID[0]->prepend(&angle_ptr->WwiseSoundID);
+                    Graphics_WwiseAngleSoundID[1]->prepend(&angle_ptr->WwiseSoundID2);
+                    Graphics_WwiseAngleSoundID[2]->prepend(&angle_ptr->WwiseSoundID3);
+                }
             }
         }
     }
-    for (AGETextCtrl *box : uiGroupGraphicSound) box->update();
+    for (AGETextCtrl *box : uiGroupGraphicSound)
+    {
+        box->update();
+    }
 }
 
 void AGE_Frame::OnGraphicAngleSoundsCopy(wxCommandEvent &event)
 {
     size_t selections = Graphics_AngleSounds_ListV->GetSelectedCount();
-    if (!selections) return;
+    if (!selections)
+    {
+        return;
+    }
 
     wxBusyCursor WaitCursor;
     genie::GraphicAngleSound Copy = dataset->Graphics[GraphicIDs.front()].AngleSounds[AttackSoundIDs.front()];
-    for(size_t loop2 = 0; loop2 < dataset->Graphics[GraphicIDs.front()].AngleSounds.size(); ++loop2)
-    dataset->Graphics[GraphicIDs.front()].AngleSounds[loop2] = Copy;
+    for (size_t loop2 = 0; loop2 < dataset->Graphics[GraphicIDs.front()].AngleSounds.size(); ++loop2)
+    {
+        dataset->Graphics[GraphicIDs.front()].AngleSounds[loop2] = Copy;
+    }
     ListGraphicAngleSounds();
     Graphics_AngleSounds_ListV->SetFocus();
 }
 
 void AGE_Frame::OnGraphicAngleSoundsCopyToGraphics(wxCommandEvent &event)
 {
-    for(size_t loop=1; loop < GraphicIDs.size(); ++loop)
+    for (size_t loop = 1; loop < GraphicIDs.size(); ++loop)
     {
         dataset->Graphics[GraphicIDs[loop]].AngleSounds = dataset->Graphics[GraphicIDs.front()].AngleSounds;
     }
@@ -1222,7 +1429,7 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_Graphics_UseAnd[0] = new wxCheckBox(Tab_Graphics, wxID_ANY, "And");
     Graphics_Graphics_Search_R = new wxTextCtrl(Tab_Graphics, wxID_ANY);
     Graphics_Graphics_UseAnd[1] = new wxCheckBox(Tab_Graphics, wxID_ANY, "And");
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Graphics_Graphics_Searches[loop] = new wxBoxSizer(wxHORIZONTAL);
         Graphics_SearchFilters[loop] = new AGEComboBox(Tab_Graphics, &graphic_filters);
@@ -1237,7 +1444,7 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_PasteInsert = new wxButton(Tab_Graphics, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
     Graphics_NoMirror = new wxButton(Tab_Graphics, wxID_ANY, "Shatter *", wxDefaultPosition, wxSize(10, -1));
     Graphics_NoMirror->SetToolTip("Export SLP file with mirrored angles saved in it.\n"
-        "Remember to set mirroring mode to 0 on the graphic.");
+                                  "Remember to set mirroring mode to 0 on the graphic.");
     Graphics_Enable = new wxButton(Tab_Graphics, wxID_ANY, "Exist", wxDefaultPosition, wxSize(10, -1));
     Graphics_Disable = new wxButton(Tab_Graphics, wxID_ANY, "Wipe Out", wxDefaultPosition, wxSize(10, -1));
     Graphics_CopyToEnd = new wxButton(Tab_Graphics, wxID_ANY, "Double *", wxDefaultPosition, wxSize(10, -1));
@@ -1255,10 +1462,10 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_Name = new StringControl(Graphics_Scroller, this, &uiGroupGraphic, false);
     Graphics_FileName_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_FileName_Text = new SolidText(Graphics_Scroller, " Sprite Name");
-    Graphics_FileName = new StringControl(Graphics_Scroller,  this, &uiGroupGraphic, false);
+    Graphics_FileName = new StringControl(Graphics_Scroller, this, &uiGroupGraphic, false);
     Graphics_ParticleEffectName_Holder = new wxBoxSizer(wxHORIZONTAL);
     Graphics_ParticleEffectName_Text = new SolidText(Graphics_Scroller, " Particle Effect Name");
-    Graphics_ParticleEffectName = new StringControl(Graphics_Scroller,  this, &uiGroupGraphic);
+    Graphics_ParticleEffectName = new StringControl(Graphics_Scroller, this, &uiGroupGraphic);
     Graphics_ParticleEffectName_Browse = new wxButton(Graphics_Scroller, wxID_ANY, "Browse");
     Graphics_ID_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_ID_Text = new SolidText(Graphics_Scroller, " ID");
@@ -1270,7 +1477,10 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_DrawLevel_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_DrawLevel_Text = new SolidText(Graphics_Scroller, " Layer *");
     Graphics_DrawLevel = new NumberControl(CUByte, Graphics_Scroller, this, &uiGroupGraphic);
-    Graphics_DrawLevel->SetToolTip("Draw Level\n0   Terrain\n5   Shadows, farms\n6   Rubble\n10   Constructions, corpses, shadows, flowers, ruins\n11   Fish\n19   Rugs, craters\n20   Buildings, units, damage flames, mill animation\n21   Blacksmith smoke\n22   Hawk\n30   Projectiles, explosions");
+    Graphics_DrawLevel->SetToolTip(
+        "Draw Level\n0   Terrain\n5   Shadows, farms\n6   Rubble\n10   Constructions, corpses, shadows, flowers, "
+        "ruins\n11   Fish\n19   Rugs, craters\n20   Buildings, units, damage flames, mill animation\n21   Blacksmith "
+        "smoke\n22   Hawk\n30   Projectiles, explosions");
     Graphics_TransparentPicking_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_TransparentPicking_Text = new SolidText(Graphics_Scroller, " Transparent Pick *");
     Graphics_TransparentPicking = new NumberControl(CUByte, Graphics_Scroller, this, &uiGroupGraphic);
@@ -1290,7 +1500,8 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_SequenceType_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_SequenceType_Text = new SolidText(Graphics_Scroller, " Sequence Type *");
     Graphics_SequenceType = new NumberControl(CUByte, Graphics_Scroller, this, &uiGroupGraphic);
-    Graphics_SequenceType->SetToolTip("Combinable bit field\n0x1   Animated\n0x2   Directional\n0x4   Sprite randomized\n0x8   Loop once");
+    Graphics_SequenceType->SetToolTip(
+        "Combinable bit field\n0x1   Animated\n0x2   Directional\n0x4   Sprite randomized\n0x8   Loop once");
     Graphics_Type_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_Type_Text = new SolidText(Graphics_Scroller, " Mirroring Mode *");
     Graphics_MirroringMode = new NumberControl(CUByte, Graphics_Scroller, this, &uiGroupGraphic, false);
@@ -1315,8 +1526,11 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_Coordinates_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_CoordinateGrid_Holder = new wxBoxSizer(wxHORIZONTAL);
     Graphics_Coordinates_Text = new SolidText(Graphics_Scroller, " Bounding Box Coordinates (X1, Y1, X2, Y2)");
-    for(size_t loop = 0; loop < 4; ++loop)
-    Graphics_Coordinates[loop] = new NumberControl(CShort, Graphics_Scroller, this, &uiGroupGraphic, true, AGETextCtrl::MEDIUM);
+    for (size_t loop = 0; loop < 4; ++loop)
+    {
+        Graphics_Coordinates[loop] =
+            new NumberControl(CShort, Graphics_Scroller, this, &uiGroupGraphic, true, AGETextCtrl::MEDIUM);
+    }
 
     Graphics_Loaded_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_Loaded_Text = new SolidText(Graphics_Scroller, " Is Loaded *");
@@ -1348,11 +1562,13 @@ void AGE_Frame::CreateGraphicsControls()
     Deltas_Copy = new wxButton(Graphics_Scroller, wxID_ANY, "Copy", wxDefaultPosition, wxSize(10, -1));
     Deltas_Paste = new wxButton(Graphics_Scroller, wxID_ANY, "Paste", wxDefaultPosition, wxSize(10, -1));
     Deltas_PasteInsert = new wxButton(Graphics_Scroller, wxID_ANY, "Ins Copies", wxDefaultPosition, wxSize(10, -1));
-    Deltas_CopyToGraphics = new wxButton(Graphics_Scroller, wxID_ANY, "Copy all to selected graphics", wxDefaultPosition, wxSize(10, -1));
+    Deltas_CopyToGraphics =
+        new wxButton(Graphics_Scroller, wxID_ANY, "Copy all to selected graphics", wxDefaultPosition, wxSize(10, -1));
     GraphicDeltas_GraphicID_Holder = new wxBoxSizer(wxVERTICAL);
     GraphicDeltas_GraphicID_Text = new SolidText(Graphics_Scroller, " Graphic");
     GraphicDeltas_GraphicID = new NumberControl(CShort, Graphics_Scroller, this, &uiGroupGraphicDelta, false);
-    GraphicDeltas_GraphicID_ComboBox = new LinkedComboBox(Graphics_Scroller, GraphicDeltas_GraphicID, &graphic_names, false);
+    GraphicDeltas_GraphicID_ComboBox =
+        new LinkedComboBox(Graphics_Scroller, GraphicDeltas_GraphicID, &graphic_names, false);
     GraphicComboBoxList.push_back(GraphicDeltas_GraphicID_ComboBox);
     wxString OffsetTip = "You can click on SLP view and use WASD to change these";
     GraphicDeltas_OffsetX_Holder = new wxBoxSizer(wxVERTICAL);
@@ -1366,7 +1582,8 @@ void AGE_Frame::CreateGraphicsControls()
     GraphicDeltas_DisplayAngle_Holder = new wxBoxSizer(wxVERTICAL);
     GraphicDeltas_DisplayAngle_Text = new SolidText(Graphics_Scroller, " Display Angle *");
     GraphicDeltas_DisplayAngle = new NumberControl(CShort, Graphics_Scroller, this, &uiGroupGraphicDelta, false);
-    GraphicDeltas_DisplayAngle->SetToolTip("The angle where this delta will be displayed.\n"
+    GraphicDeltas_DisplayAngle->SetToolTip(
+        "The angle where this delta will be displayed.\n"
         "Angle 0 is always east. Angles increase clocwise.\nIn a graphic with 8 angles would be,\n"
         "0 east, 1 south-east, 2 south, 3 south-west,\n4 west, 5 north-west, 6 north, 7 north-east.");
     GraphicDeltas_SpritePtr_Holder = new wxBoxSizer(wxVERTICAL);
@@ -1401,16 +1618,20 @@ void AGE_Frame::CreateGraphicsControls()
     wxBoxSizer *AngleSounds_CopySizer = new wxBoxSizer(wxHORIZONTAL);
     AngleSounds_AutoCopy = new wxCheckBox(Graphics_Scroller, wxID_ANY, "Automatically");
     AngleSounds_Copy = new wxButton(Graphics_Scroller, wxID_ANY, "Copy to all", wxDefaultPosition, wxSize(10, -1));
-    AngleSounds_CopyToGraphics = new wxButton(Graphics_Scroller, wxID_ANY, "Copy all to selected graphics", wxDefaultPosition, wxSize(10, -1));
+    AngleSounds_CopyToGraphics =
+        new wxButton(Graphics_Scroller, wxID_ANY, "Copy all to selected graphics", wxDefaultPosition, wxSize(10, -1));
     Graphics_AngleSounds_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_AngleSounds_Text = new SolidText(Graphics_Scroller, " Sound");
     Graphics_AngleFrameNums_Holder = new wxBoxSizer(wxVERTICAL);
     Graphics_AngleFrameNums_Text = new SolidText(Graphics_Scroller, " Frame Delay");
-    for(size_t loop = 0; loop < 3; ++loop)
+    for (size_t loop = 0; loop < 3; ++loop)
     {
-        Graphics_WwiseAngleSoundID[loop] = new NumberControl(CULong, Graphics_Scroller, this, &uiGroupGraphicSound, false);
-        Graphics_AngleSoundID[loop] = new NumberControl(CShort, Graphics_Scroller, this, &uiGroupGraphicSound, false, AGETextCtrl::SMALL);
-        Graphics_AngleSoundID_ComboBox[loop] = new LinkedComboBox(Graphics_Scroller, Graphics_AngleSoundID[loop], &sound_names, false);
+        Graphics_WwiseAngleSoundID[loop] =
+            new NumberControl(CULong, Graphics_Scroller, this, &uiGroupGraphicSound, false);
+        Graphics_AngleSoundID[loop] =
+            new NumberControl(CShort, Graphics_Scroller, this, &uiGroupGraphicSound, false, AGETextCtrl::SMALL);
+        Graphics_AngleSoundID_ComboBox[loop] =
+            new LinkedComboBox(Graphics_Scroller, Graphics_AngleSoundID[loop], &sound_names, false);
         SoundComboBoxList.push_back(Graphics_AngleSoundID_ComboBox[loop]);
         Graphics_AngleFrameNum[loop] = new NumberControl(CShort, Graphics_Scroller, this, &uiGroupGraphicSound, false);
     }
@@ -1438,10 +1659,14 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_Graphics_Searches[0]->Add(Graphics_Graphics_UseAnd[0], 0, wxLEFT, 2);
     Graphics_Graphics_Searches[1]->Add(Graphics_Graphics_Search_R, 1, wxEXPAND);
     Graphics_Graphics_Searches[1]->Add(Graphics_Graphics_UseAnd[1], 0, wxLEFT, 2);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Graphics_Graphics->Add(Graphics_Graphics_Searches[loop], 0, wxEXPAND);
-    for(size_t loop = 0; loop < 2; ++loop)
-    Graphics_Graphics->Add(Graphics_SearchFilters[loop], 0, wxEXPAND);
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Graphics_Graphics->Add(Graphics_Graphics_Searches[loop], 0, wxEXPAND);
+    }
+    for (size_t loop = 0; loop < 2; ++loop)
+    {
+        Graphics_Graphics->Add(Graphics_SearchFilters[loop], 0, wxEXPAND);
+    }
     Graphics_Graphics->Add(Graphics_Graphics_ListV, 1, wxEXPAND | wxBOTTOM | wxTOP, 2);
     Graphics_Graphics->Add(Graphics_Graphics_Buttons, 0, wxEXPAND);
 
@@ -1460,8 +1685,10 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_PlayerColor_Holder->Add(Graphics_PlayerColor_Text);
     Graphics_PlayerColor_Holder->Add(Graphics_PlayerColor, 0, wxEXPAND);
     Graphics_PlayerColor_Holder->Add(Graphics_PlayerColor_ComboBox);
-    for(size_t loop = 0; loop < 4; ++loop)
-    Graphics_CoordinateGrid_Holder->Add(Graphics_Coordinates[loop]);
+    for (size_t loop = 0; loop < 4; ++loop)
+    {
+        Graphics_CoordinateGrid_Holder->Add(Graphics_Coordinates[loop]);
+    }
     Graphics_Coordinates_Holder->Add(Graphics_Coordinates_Text);
     Graphics_Coordinates_Holder->Add(Graphics_CoordinateGrid_Holder);
     Graphics_SpeedMultiplier_Holder->Add(Graphics_SpeedMultiplier_Text);
@@ -1572,7 +1799,7 @@ void AGE_Frame::CreateGraphicsControls()
 
     Graphics_AngleSounds_Holder->Add(Graphics_AngleSounds_Text);
     Graphics_AngleFrameNums_Holder->Add(Graphics_AngleFrameNums_Text);
-    for(size_t loop = 0; loop < 3; ++loop)
+    for (size_t loop = 0; loop < 3; ++loop)
     {
         sizer = new wxBoxSizer(wxHORIZONTAL);
         sizer->Add(Graphics_AngleSoundID[loop], 1, wxEXPAND);
@@ -1616,7 +1843,7 @@ void AGE_Frame::CreateGraphicsControls()
 
     Graphics_Graphics_Search->Bind(wxEVT_TEXT, &AGE_Frame::OnGraphicsSearch, this);
     Graphics_Graphics_Search_R->Bind(wxEVT_TEXT, &AGE_Frame::OnGraphicsSearch, this);
-    for(size_t loop = 0; loop < 2; ++loop)
+    for (size_t loop = 0; loop < 2; ++loop)
     {
         Graphics_Graphics_UseAnd[loop]->Bind(wxEVT_CHECKBOX, &AGE_Frame::OnGraphicsSearch, this);
         Graphics_SearchFilters[loop]->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnSelection_SearchFilters, this);
@@ -1628,29 +1855,38 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_Copy->Bind(wxEVT_BUTTON, &AGE_Frame::OnGraphicsCopy, this);
     Graphics_Paste->Bind(wxEVT_BUTTON, &AGE_Frame::OnGraphicsPaste, this);
     Graphics_PasteInsert->Bind(wxEVT_BUTTON, &AGE_Frame::OnGraphicsPasteInsert, this);
-    Graphics_NoMirror->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+    Graphics_NoMirror->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
     {
-        if(!dataset) return;
+        if (!dataset)
+        {
+            return;
+        }
         wxBusyCursor WaitCursor;
         // Choose folder where to save.
         wxDirDialog dd(this, wxDirSelectorPromptStr, wxGetCwd());
-        if(dd.ShowModal() != wxID_OK) return;
+        if (dd.ShowModal() != wxID_OK)
+        {
+            return;
+        }
         wxString path = dd.GetPath() + "\\";
 
         // Export SLP file from each selected graphic.
         for (int i : GraphicIDs)
         {
-            if(dataset->Graphics[i].SLP != -1)
+            if (dataset->Graphics[i].SLP != -1)
             {
                 AGE_SLP source;
                 source.slpID = dataset->Graphics[i].SLP;
                 source.filename = dataset->Graphics[i].FileName;
-                if (!LoadSLP(&source) || !source.slp->isSLP()) continue;
+                if (!LoadSLP(&source) || !source.slp->isSLP())
+                {
+                    continue;
+                }
                 genie::SlpFile *slp = static_cast<genie::SlpFile *>(source.slp.get());
                 size_t north = dataset->Graphics[i].MirroringMode;
                 wxString name = path + source.filename + ".slp";
 
-                if(north)
+                if (north)
                 {
                     size_t south = dataset->Graphics[i].AngleCount >> 2;
                     size_t angles = dataset->Graphics[i].AngleCount;
@@ -1659,15 +1895,15 @@ void AGE_Frame::CreateGraphicsControls()
                     genie::SlpFile target;
                     target.setFrameCount(angles * frames);
 
-                    for(size_t a = 0; a < angles; ++a)
+                    for (size_t a = 0; a < angles; ++a)
                     {
                         // Calculate the angles that need to be mirrored.
-                        if(south > a || a > north)
+                        if (south > a || a > north)
                         {
                             source.flip = true;
                             source.frameID = (south + angles - a) % angles * frames;
                         }
-                        else if(angles == 2)
+                        else if (angles == 2)
                         {
                             source.flip = a == 1;
                             source.frameID = 0;
@@ -1677,13 +1913,13 @@ void AGE_Frame::CreateGraphicsControls()
                             source.flip = false;
                             source.frameID = (a - south) * frames;
                         }
-                        for(size_t f = 0; f < frames; ++f)
+                        for (size_t f = 0; f < frames; ++f)
                         {
                             size_t frame_pos = a * frames + f;
                             try
                             {
                                 genie::SlpFramePtr src_frame = slp->getFrame(source.frameID);
-                                if(source.flip)
+                                if (source.flip)
                                 {
                                     target.setFrame(frame_pos, src_frame->mirrorX());
                                 }
@@ -1692,7 +1928,7 @@ void AGE_Frame::CreateGraphicsControls()
                                     target.setFrame(frame_pos, src_frame);
                                 }
                             }
-                            catch(const std::out_of_range&)
+                            catch (const std::out_of_range &)
                             {
                                 // Less frames than is displayed.
                                 frames = f;
@@ -1703,7 +1939,7 @@ void AGE_Frame::CreateGraphicsControls()
                     }
 
                     // Save only sprites that have content in them.
-                    if(angles && frames)
+                    if (angles && frames)
                     {
                         // Set correct total frame count.
                         target.setFrameCount(angles * frames);
@@ -1723,7 +1959,10 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_Disable->Bind(wxEVT_BUTTON, &AGE_Frame::OnGraphicsDisable, this);
     Graphics_CopyToEnd->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        if(!dataset) return;
+        if (!dataset)
+        {
+            return;
+        }
         wxBusyCursor WaitCursor;
         OnGraphicsCopy(event);
         wxString search = Graphics_Graphics_Search->GetValue();
@@ -1737,20 +1976,23 @@ void AGE_Frame::CreateGraphicsControls()
     });
     Graphics_MakeLast->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        if(!dataset) return;
+        if (!dataset)
+        {
+            return;
+        }
         wxBusyCursor WaitCursor;
-        for(size_t lg = 0; lg < GraphicIDs.size(); ++lg)
+        for (size_t lg = 0; lg < GraphicIDs.size(); ++lg)
         {
             size_t d_cnt = dataset->Graphics[GraphicIDs[lg]].Deltas.size();
             // Save delta #s
             std::set<uint16_t> d_nums;
-            for(size_t ld = 0; ld < d_cnt; ++ld)
+            for (size_t ld = 0; ld < d_cnt; ++ld)
             {
                 d_nums.emplace(dataset->Graphics[GraphicIDs[lg]].Deltas[ld].GraphicID);
             }
             // Give back sorted
             std::vector<uint16_t> d_snums(d_nums.begin(), d_nums.end());
-            for(size_t ld = 0; ld < d_cnt; ++ld)
+            for (size_t ld = 0; ld < d_cnt; ++ld)
             {
                 dataset->Graphics[GraphicIDs[lg]].Deltas[ld].GraphicID = d_snums[ld];
             }
@@ -1758,15 +2000,18 @@ void AGE_Frame::CreateGraphicsControls()
     });
     Graphics_Rename->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        if(!dataset) return;
+        if (!dataset)
+        {
+            return;
+        }
         wxString replacement;
         wxTextEntryDialog ted(this, "Enter a letter to replace the last one with", "Rename");
-        if(ted.ShowModal() == wxID_OK)
+        if (ted.ShowModal() == wxID_OK)
         {
             replacement = ted.GetValue();
         }
         wxBusyCursor WaitCursor;
-        for(size_t lg = 0; lg < GraphicIDs.size(); ++lg)
+        for (size_t lg = 0; lg < GraphicIDs.size(); ++lg)
         {
             genie::Graphic &sprite = dataset->Graphics[GraphicIDs[lg]];
             sprite.Name = sprite.Name.substr(0, sprite.Name.length() - 1) + replacement;
@@ -1799,9 +2044,9 @@ void AGE_Frame::CreateGraphicsControls()
     AngleSounds_CopyToGraphics->Bind(wxEVT_BUTTON, &AGE_Frame::OnGraphicAngleSoundsCopyToGraphics, this);
     animater.Bind(wxEVT_TIMER, &AGE_Frame::OnGraphicAnim, this);
 
-    GraphicDeltas_GraphicID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& event)
+    GraphicDeltas_GraphicID_ComboBox->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
         gallery.reload();
         ListGraphicDeltas();
         if (slp_window && ShowDeltas)
@@ -1810,45 +2055,45 @@ void AGE_Frame::CreateGraphicsControls()
         }
     });
     Graphics_SoundID_ComboBox->Bind(wxEVT_COMBOBOX, &AGE_Frame::OnUpdateCombo_Graphics, this);
-    Graphics_AngleSoundsUsed_CheckBox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& event)
+    Graphics_AngleSoundsUsed_CheckBox->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent &event)
     {
-        static_cast<LinkedCheckBox*>(event.GetEventObject())->OnChoose(event);
+        static_cast<LinkedCheckBox *>(event.GetEventObject())->OnChoose(event);
         ResizeAngles();
     });
 
     // Need handling for both kill focus and enter events.
-    Graphics_Name->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    Graphics_Name->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ListGraphics();
         }
     });
-    Graphics_Name->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    Graphics_Name->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ListGraphics();
     });
-    Graphics_FileName->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    Graphics_FileName->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             wxCommandEvent e;
             OnGraphicSelect(e);
         }
     });
-    Graphics_FileName->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    Graphics_FileName->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         wxCommandEvent e;
         OnGraphicSelect(e);
     });
-    GraphicDeltas_GraphicID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent& event)
+    GraphicDeltas_GraphicID->Bind(wxEVT_KILL_FOCUS, [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             gallery.reload();
             ListGraphicDeltas();
@@ -1858,9 +2103,9 @@ void AGE_Frame::CreateGraphicsControls()
             }
         }
     });
-    GraphicDeltas_GraphicID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent& event)
+    GraphicDeltas_GraphicID->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         gallery.reload();
         ListGraphicDeltas();
         if (slp_window && ShowDeltas)
@@ -1868,17 +2113,17 @@ void AGE_Frame::CreateGraphicsControls()
             slp_view->Refresh();
         }
     });
-    auto TrySaveThenResizeAngles = [this](wxFocusEvent& event)
+    auto TrySaveThenResizeAngles = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ResizeAngles();
         }
     };
-    auto SaveThenResizeAngles = [this](wxCommandEvent& event)
+    auto SaveThenResizeAngles = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ResizeAngles();
     };
     Graphics_AngleCount->Bind(wxEVT_KILL_FOCUS, &AGE_Frame::OnKillFocus_Graphics, this);
@@ -1906,20 +2151,20 @@ void AGE_Frame::CreateGraphicsControls()
     Graphics_WwiseSoundID->Bind(wxEVT_KILL_FOCUS, &AGE_Frame::OnKillFocus_Graphics, this);
     Graphics_WwiseSoundID->Bind(wxEVT_TEXT_ENTER, &AGE_Frame::OnEnter_Graphics, this);
 
-    auto TrySaveThenReloadAngles = [this](wxFocusEvent& event)
+    auto TrySaveThenReloadAngles = [this](wxFocusEvent &event)
     {
         event.Skip();
-        if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+        if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
         {
             ReloadAngles();
         }
     };
-    auto SaveThenReloadAngles = [this](wxCommandEvent& event)
+    auto SaveThenReloadAngles = [this](wxCommandEvent &event)
     {
-        static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+        static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
         ReloadAngles();
     };
-    for(size_t loop = 0; loop < 3; ++loop)
+    for (size_t loop = 0; loop < 3; ++loop)
     {
         Graphics_AngleSoundID[loop]->Bind(wxEVT_KILL_FOCUS, TrySaveThenReloadAngles);
         Graphics_WwiseAngleSoundID[loop]->Bind(wxEVT_KILL_FOCUS, TrySaveThenReloadAngles);
@@ -1932,9 +2177,9 @@ void AGE_Frame::CreateGraphicsControls()
 
     Graphics_ParticleEffectName_Browse->Bind(wxEVT_BUTTON, [this](wxCommandEvent &event)
     {
-        wxFileDialog md(this, "Select particle effect file", "", "",
-        "Particle effect files (*.json)|*.json", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-        if(md.ShowModal() == wxID_OK)
+        wxFileDialog md(this, "Select particle effect file", "", "", "Particle effect files (*.json)|*.json",
+            wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+        if (md.ShowModal() == wxID_OK)
         {
             Graphics_ParticleEffectName->ChangeValue(md.GetFilename().BeforeLast('.'));
             Graphics_ParticleEffectName->SaveEdits(true);
@@ -1945,7 +2190,7 @@ void AGE_Frame::CreateGraphicsControls()
 void AGE_Frame::ReloadAngles()
 {
     ListGraphicAngleSounds();
-    if(PlaySounds)// Need to reload displaying graphic sounds.
+    if (PlaySounds) // Need to reload displaying graphic sounds.
     {
         UpdateGraphicsView();
     }
@@ -1953,12 +2198,12 @@ void AGE_Frame::ReloadAngles()
 
 void AGE_Frame::ResizeAngles()
 {
-    if(dataset->Graphics[GraphicIDs.front()].AngleSoundsUsed != 0)
+    if (dataset->Graphics[GraphicIDs.front()].AngleSoundsUsed != 0)
     {
-        for(size_t loop = 0; loop < GraphicIDs.size(); ++loop)
+        for (size_t loop = 0; loop < GraphicIDs.size(); ++loop)
         {
             genie::Graphic &graphic = dataset->Graphics[GraphicIDs[loop]];
-            if(graphic.AngleSounds.size())
+            if (graphic.AngleSounds.size())
             {
                 graphic.AngleSounds.resize(graphic.AngleCount, graphic.AngleSounds.front());
             }
@@ -1984,14 +2229,14 @@ void AGE_Frame::UpdateGraphicsView(void)
 
 void AGE_Frame::OnEnter_Graphics(wxCommandEvent &event)
 {
-    static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits(true);
+    static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits(true);
     UpdateGraphicsView();
 }
 
 void AGE_Frame::OnKillFocus_Graphics(wxFocusEvent &event)
 {
     event.Skip();
-    if (static_cast<AGETextCtrl*>(event.GetEventObject())->SaveEdits() == 0)
+    if (static_cast<AGETextCtrl *>(event.GetEventObject())->SaveEdits() == 0)
     {
         UpdateGraphicsView();
     }
@@ -1999,7 +2244,7 @@ void AGE_Frame::OnKillFocus_Graphics(wxFocusEvent &event)
 
 void AGE_Frame::OnUpdateCombo_Graphics(wxCommandEvent &event)
 {
-    static_cast<LinkedComboBox*>(event.GetEventObject())->OnChoose(event);
+    static_cast<LinkedComboBox *>(event.GetEventObject())->OnChoose(event);
     ReloadAngles();
 }
 
@@ -2012,8 +2257,8 @@ void AGE_Frame::LoadSpriteDeltaFileWithDialog(wxCommandEvent &event)
     }
 
     wxString cwd = wxGetCwd();
-    wxFileDialog dd(this, "Open sprite change list", cwd, "tr_spred.txt",
-        "Sprite editor files (*.txt)|*.txt", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    wxFileDialog dd(this, "Open sprite change list", cwd, "tr_spred.txt", "Sprite editor files (*.txt)|*.txt",
+        wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 
     if (dd.ShowModal() == wxID_OK && dataset)
     {
